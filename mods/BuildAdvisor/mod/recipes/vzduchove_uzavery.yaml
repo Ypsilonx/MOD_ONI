@@ -1,0 +1,145 @@
+# Vzduchové uzávěry. Ověřeno v kódu hry (U59, 2026-11-08): Door (DoorType Internal = obyčejné dveře nikdy
+# nezablokují buňku, plyn i kapalina procházejí; Pressure a ManualPressure jsou zavřené pevná buňka),
+# DoorConfig, ManualPressureDoorConfig, PressureDoorConfig (120 W, automatizační vstup, rychlejší s proudem).
+# Mokré nohy u tekutého uzávěru jsou z wiki (efekt WetFeet v datech hry).
+id: airlocks
+name: Vzduchové uzávěry a dveře
+problem: >-
+  Mezi základnou a okolím (bažina, chlórová místnost, horký biom, CO₂ jímka) se mísí plyny. Do základny teče
+  znečištěný kyslík, chlór nebo teplo a kyslík utíká ven.
+principle: >-
+  Obyčejné dveře plyn ani kapalinu nezadrží, ani když jsou zavřené. Těsní jen přetlakové dveře (ruční nebo
+  mechanizované), a to jen zavřené. Při každém průchodu se trochu plynu promíchá. Úplně těsný průchod udělá
+  tekutý uzávěr: kapalina v prohlubni, přes kterou plyn neprojde, ale dupliňák ano.
+pitfalls:
+  - "Obyčejné dveře nejsou těsné ani zavřené. Na hranici plynů vždy přetlakové dveře nebo tekutý uzávěr."
+  - "Přetlakové dveře na chvíli otevřené pustí plyn. Kde se chodí často, použij dvoje dveře za sebou nebo tekutý uzávěr."
+  - "Tekutý uzávěr: znečištěná voda vypouští znečištěný kyslík a voda se v horku odpaří. Vyber kapalinu podle teploty místa."
+  - "Dupliňák, který projde kapalinou, má mokré nohy a horší náladu. U častých cest volí přetlakové dveře."
+sources:
+  - "Kód hry (U59): Door, DoorConfig, ManualPressureDoorConfig, PressureDoorConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Airlock
+levels:
+  - name: Ruční přetlakové dveře
+    note: >-
+      Nejjednodušší těsná hranice. Zavřené dveře nepustí plyn ani kapalinu. Při průchodu se otevřou a malá
+      část plynu se promíchá.
+    buildings:
+      - buildingId: ManualPressureDoor
+        count: 2
+    steps:
+      - "Na každý průchod mezi základnou a jiným prostředím (bažina, chlór, horko) postav ruční přetlakové dveře."
+      - "Obyčejné dveře na těchto místech vyměň: plyn jimi prochází, i když jsou zavřené."
+      - "Dveře stav ve svislé chodbě (vstup do místnosti zboku), ne v podlaze nebo stropu, ať se jimi dá projít."
+    settings:
+      - "Ruční přetlakové dveře: nech automatické (otevřou se při průchodu). Zamknout je můžeš, když tudy nikdo chodit nemá."
+    troubleshooting:
+      - "Plyn dál prosakuje → někde zůstaly obyčejné dveře nebo díra v zdi: projdi hranici v přehledu plynů."
+      - "Dupliňáci nemůžou projít → dveře jsou zamčené: přepni je na automatické."
+    schema:
+      - 'WWWWWWWWWWWW'
+      - 'základna  D  bažina'
+      - 'základna  D  bažina'
+      - 'WWWWWWWWWWWW'
+    legend:
+      D: ruční přetlakové dveře (1×2)
+      W: zeď
+    icons:
+      D: ManualPressureDoor
+      W: Tile
+  - name: Dvojité dveře (komora)
+    note: >-
+      Dvoje přetlakové dveře za sebou s malou komorou mezi nimi. Většinou je otevřené jen jedno křídlo,
+      plyny se mísí mnohem méně.
+    buildings:
+      - buildingId: ManualPressureDoor
+        count: 2
+      - buildingId: Tile
+        count: 6
+    steps:
+      - "Postav dvoje ruční přetlakové dveře za sebou s mezerou 1–2 buňky."
+      - "Komoru mezi nimi uzavři zdí nahoře i dole, ať je malá."
+      - "Komora časem naplní směsí plynů, to je v pořádku. Důležité je, že se dveře neotevírají naráz."
+    settings:
+      - "Obojí dveře: automatické."
+    troubleshooting:
+      - "Plyn stejně prochází → dveře jsou moc blízko (otevírají se současně): dej mezi ně aspoň 1 buňku."
+    schema:
+      - 'WWWWWWWWWWWWWW'
+      - 'základna D  D bažina'
+      - 'základna D  D bažina'
+      - 'WWWWWWWWWWWWWW'
+    legend:
+      D: ruční přetlakové dveře
+      W: zeď
+    icons:
+      D: ManualPressureDoor
+      W: Tile
+  - name: Tekutý uzávěr (ověř v sandboxu)
+    note: >-
+      Úplně těsný průchod bez dveří. V podlaze chodby je prohlubeň s kapalinou a nad ní visí ze stropu dlaždice.
+      Plyn pod dlaždicí neprojde, protože tam je kapalina, dupliňák ano. Tvar je podle wiki, v kódu se ověřit nedá
+      (chování kapalin řeší simulace): vyzkoušej ho v sandboxu.
+    buildings:
+      - buildingId: Tile
+        count: 10
+      - buildingId: LiquidVent
+      - buildingId: LiquidConduit
+        count: 10
+    roles:
+      - id: liquid
+        name: Kapalina do uzávěru
+        category: Water
+        state: Liquid
+    steps:
+      - "Chodba 2 buňky vysoká. V podlaze vykopej prohlubeň 1 buňku hlubokou a 3 buňky širokou."
+      - "Nad prostředkem prohlubně postav ze stropu jednu visící dlaždici. Pod ní zůstane průchod 2 buňky vysoký (o 1 buňku níž)."
+      - "Do prohlubně napusť kapalinu ({liquid}) dočasnou výpustí kapaliny, dokud hladina nesahá až ke spodku visící dlaždice."
+      - "Výpusť pak rozeber. Pod visící dlaždicí nesmí zůstat buňka s plynem, jinak uzávěr netěsní."
+      - "V horku (nad 80 °C) použij místo vody ropu nebo solanku, voda by se odpařila."
+    settings:
+      - "Bez nastavení. Hladinu občas zkontroluj, kapalina se pomalu vypařuje nebo ji dupliňáci roznesou."
+    troubleshooting:
+      - "Plyn stejně prochází → pod visící dlaždicí je mezera s plynem: dolij kapalinu."
+      - "Kapalina ubývá → odpařuje se v horku: použij ropu nebo solanku."
+      - "Kolem uzávěru je znečištěný kyslík → je v něm znečištěná voda: vyměň ji za čistou."
+    schema:
+      - 'WWWWWWWWWWWWW'
+      - 'základna  W  bažina'
+      - '         ~~~'
+      - 'WWWWWWWWW~~~WWWWWWW'
+      - '         WWW'
+    legend:
+      W: dlaždice (strop, visící dlaždice, podlaha)
+      "~": kapalina v prohlubni a pod visící dlaždicí
+    icons:
+      W: Tile
+  - name: Mechanizované dveře s automatizací
+    note: >-
+      Mechanizované přetlakové dveře (120 W) se s proudem otevírají a zavírají rychleji a dají se řídit automatizací.
+      Hodí se, kde se má otevírat jen za podmínky (např. jen když je za nimi vakuum nebo dost chlóru).
+    buildings:
+      - buildingId: PressureDoor
+      - buildingId: LogicElementSensorGas
+      - buildingId: LogicWire
+        count: 5
+    steps:
+      - "Místo ručních postav mechanizované přetlakové dveře a přiveď k nim elektřinu (120 W)."
+      - "Do automatizačního vstupu dveří přiveď signál: zelená = otevřít, červená = zavřít."
+      - "Příklad: senzor plynu za dveřmi nastavený na kyslík. Dveře se otevřou, jen když je za nimi dýchatelný vzduch."
+      - "Bez drátu fungují jako ruční přetlakové dveře, jen rychleji."
+    settings:
+      - "Mechanizované dveře s drátem: řídí je signál (zelená otevře). Bez drátu automatické."
+      - "Senzor plynu: nastav plyn, při kterém se má otevírat."
+    troubleshooting:
+      - "Dveře se neotevřou → signál je červený, nebo chybí elektřina: bez proudu jsou pomalé."
+      - "Dupliňáci zůstanou stát u dveří → automatizace je drží zavřené: zkontroluj senzor."
+    schema:
+      - '[S] --drát--> D'
+      - '              D  -> za dveřmi'
+    legend:
+      D: mechanizované přetlakové dveře
+      S: senzor plynu
+    icons:
+      D: PressureDoor
+      S: LogicElementSensorGas
