@@ -1,0 +1,138 @@
+# Chov zvířat. Čísla ověřena v kódu hry (U59, 2026-11-08): HatchConfig + BaseHatchConfig + HatchTuning (140 kg kamene
+# za cyklus, polovina na uhlí, jídlo za 75 %), PuftConfig + PuftTuning (50 kg znečištěného kyslíku → 95 % slizu),
+# DreckoConfig + DreckoTuning (jí rostliny, fosforit, vlákno jen ve vodíku), TUNING.CREATURES (velikost na kus,
+# účinnosti), Database.RoomTypes (ohrada 12–96 buněk), ShearingStationConfig (stříhací stanice jen v ohradě).
+id: ranching
+name: Chov zvířat
+problem: >-
+  Chceš uhlí bez kopání, maso na lepší jídlo, nebo zpracovat odpad (kámen, znečištěný kyslík) na užitečné suroviny.
+principle: >-
+  Ochočená zvířata v ohradě se množí a přeměňují potravu: hatch sní 140 kg kamene za cyklus a vyloučí 70 kg uhlí,
+  puft vdechne 50 kg znečištěného kyslíku a vyloučí 47,5 kg slizu, drecko spásá rostliny, vylučuje fosforit
+  a ve vodíku mu roste rákosové vlákno. Ohrada má 12–96 buněk a krmnou stanici, na které chovatel zvířata češe.
+pitfalls:
+  - "Na každé zvíře počítej místo: hatch a drecko 12 buněk, puft 16. Přeplněná ohrada zvířata stresuje a nemnoží se."
+  - "Krmnou stanici a stříhací stanici obsluhuje jen dupliňák s dovedností chovatele."
+  - "Zvířata mají rozsah teplot: hatch 10–40 °C, puft 15–55 °C, drecko 10–60 °C. Mimo něj trpí a nemnoží se."
+  - "Puft vylučuje sliz a ten nese bakterie slimelungu. Ohradu s pufty dej mimo základnu (návod Slimelung)."
+sources:
+  - "Kód hry (U59): HatchConfig, BaseHatchConfig, PuftConfig, DreckoConfig, TUNING.CREATURES, Database.RoomTypes"
+  - https://oxygennotincluded.wiki.gg/wiki/Critter_Ranching
+levels:
+  - name: Hatche (kámen na uhlí)
+    note: >-
+      Nejjednodušší chov. Hatch sní 140 kg kamene nebo hlíny za cyklus a vyloučí polovinu jako uhlí (70 kg).
+      Uhlí pak spálíš v uhelném generátoru. Jí i jídlo (to přemění na uhlí za 75 %), proto jim nedávej jídlo dupliňáků.
+    buildings:
+      - buildingId: RanchStation
+      - buildingId: CreatureFeeder
+      - buildingId: CreatureDeliveryPoint
+      - buildingId: EggIncubator
+      - buildingId: Door
+        count: 2
+    roles:
+      - id: rock
+        name: Krmivo pro hatche
+        category: SandStone
+        state: Solid
+        minKg: 1400
+    steps:
+      - "Postav ohradu 12–96 buněk (na 8 hatchů 96 buněk). Hatche umí hrabat, podlahu dej z dlaždic."
+      - "Do ohrady postav krmnou stanici pro zvířata a krmítko. Do krmítka nosí dupliňáci krmivo: {rock} (nebo hlínu, jíl, písek)."
+      - "Divoké hatche chyť sítí nebo pastí a vypusť je do ohrady přes místo pro vypuštění zvířat."
+      - "Chovatel hatche češe na krmné stanici. Ochočené rostou a snáší vejce."
+      - "Uhlí z podlahy ať dupliňáci nosí do skladu u uhelných generátorů."
+    settings:
+      - "Krmítko: povol jen kámen nebo hlínu ({rock}), zakaž jídlo."
+      - "Místo pro vypuštění zvířat: nastav hatche a počet podle velikosti ohrady (12 buněk na kus)."
+      - "Inkubátor: vyber vejce hatche, zapni opakované líhnutí."
+    troubleshooting:
+      - "Hatche hladoví → krmítko je prázdné: zvyš prioritu dodávky {rock}."
+      - "Hatche se nemnoží → ohrada je přeplněná (víc než 1 na 12 buněk) nebo nejsou učesané: zkontroluj chovatele."
+      - "Hatche jedí jídlo dupliňáků → v krmítku je povolené jídlo: zakaž ho."
+    schema:
+      - 'WWWWWWWWWWWW'
+      - 'W  h   h   W'
+      - 'W R   F  X D'
+      - 'WWWWWWWWWWWW'
+    legend:
+      h: hatch
+      R: krmná stanice (česání)
+      F: krmítko
+      X: místo pro vypuštění zvířat
+      D: dveře
+  - name: Pufty (znečištěný kyslík na sliz)
+    note: >-
+      Puft vdechne 50 kg znečištěného kyslíku za cyklus a vyloučí 47,5 kg slizu. Ze slizu se v rafinérii řas dělají řasy.
+      Ohrada pro pufty je zároveň čistička vzduchu pro bažinu nebo toalety.
+    buildings:
+      - buildingId: RanchStation
+      - buildingId: CreatureDeliveryPoint
+      - buildingId: GasPump
+      - buildingId: GasVent
+      - buildingId: GasConduit
+        count: 20
+      - buildingId: StorageLocker
+    steps:
+      - "Postav ohradu 12–96 buněk, na každého pufta 16 buněk (do 96 buněk se jich vejde 6). Teplota 15–55 °C."
+      - "Znečištěný kyslík do ohrady přiveď čerpadlem z toalet nebo bažiny a výpustí plynu."
+      - "Pufty chyť nebo přines vejce a vypusť je do ohrady. Chovatel je češe na krmné stanici."
+      - "Sliz z podlahy nech ukládat do truhly zalité vodou (návod Slimelung, úroveň 1), jinak vypouští bakterie."
+    settings:
+      - "Místo pro vypuštění zvířat: pufty, počet podle velikosti ohrady (16 buněk na kus)."
+      - "Truhla na sliz: povolený jen sliz."
+    troubleshooting:
+      - "Pufti hladoví → v ohradě není znečištěný kyslík: zkontroluj přívod."
+      - "Kolem ohrady je slimelung → sliz leží na zemi: uklízej ho do truhly pod vodou."
+    schema:
+      - 'WWWWWWWWWW'
+      - 'W p   p  W'
+      - 'W   V    D  <== znečištěný kyslík z čerpadla'
+      - 'W R   X  W'
+      - 'WWWWWWWWWW'
+    legend:
+      p: puft
+      V: výpusť plynu
+      R: krmná stanice
+      X: místo pro vypuštění zvířat
+  - name: Drecka (rostliny na fosforit a vlákno)
+    note: >-
+      Drecko spásá rostliny přímo z farmy (jídloplevel, balzámovou lilii, pepř) a vylučuje fosforit (asi 10 kg za cyklus).
+      Ve vodíkové atmosféře mu za 8 cyklů naroste rákosové vlákno, které se ostříhá na stříhací stanici.
+    buildings:
+      - buildingId: RanchStation
+      - buildingId: ShearingStation
+      - buildingId: FarmTile
+        count: 8
+      - buildingId: CreatureDeliveryPoint
+    roles:
+      - id: hydrogen
+        name: Vodík do ohrady
+        category: Hydrogen
+        state: Gas
+    steps:
+      - "Postav ohradu 12–96 buněk (12 buněk na drecko) s teplotou 10–60 °C."
+      - "Na stěny nebo podlahu ohrady postav zemědělské dlaždice s jídloplevelem. Drecka spásají rostliny přímo, farmáře nepotřebují."
+      - "Pro rákosové vlákno naplň ohradu vodíkem ({hydrogen}), např. přebytkem ze SPOMu (návod Zdroje kyslíku)."
+      - "Postav krmnou stanici a stříhací stanici. Chovatel drecka češe a stříhá."
+      - "Fosforit z podlahy využij jako hnojivo (dýchavka, lékárnička)."
+    settings:
+      - "Stříhací stanice: bez nastavení, funguje jen uvnitř ohrady."
+      - "Zemědělské dlaždice: jídloplevel."
+    troubleshooting:
+      - "Drecku neroste vlákno → v ohradě není vodík: vlákno roste jen ve vodíku."
+      - "Drecka hladoví → nemají co spásat: přidej rostliny, nebo rostliny nerostou (teplota, hnojivo)."
+      - "Stříhací stanice nefunguje → není uvnitř ohrady, nebo chybí chovatel."
+    schema:
+      - 'WWWWWWWWWWWW'
+      - 'W*  vodík  *W'
+      - 'W  d    d   D'
+      - 'W R  S   X  W'
+      - 'WFFFFFFFFFFFW'
+    legend:
+      d: drecko
+      "*": jídloplevel na dlaždici
+      R: krmná stanice
+      S: stříhací stanice
+      X: místo pro vypuštění zvířat
+      F: zemědělská dlaždice
