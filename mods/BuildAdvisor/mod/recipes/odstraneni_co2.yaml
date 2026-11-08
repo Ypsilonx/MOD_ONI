@@ -1,0 +1,199 @@
+# Odstranění CO₂. Čísla ověřena v kódu hry (U59, 2026-11-08): CO2ScrubberConfig, DUPLICANTSTATS
+# (OXYGEN_TO_CO2_CONVERSION 0,02), GeneratorConfig, MethaneGeneratorConfig, PetroleumGeneratorConfig, GasPumpConfig,
+# LogicElementSensor, OilFloaterConfig/BaseOilFloaterConfig, TUNING.CREATURES, Database.RoomTypes (CreaturePen).
+# Mazání plynu ve vesmíru je chování simulace (C++), v C# kódu ověřit nejde: úroveň 5 je z wiki.
+id: co2_removal
+name: Odstranění CO₂
+problem: >-
+  Ve spodní části základny se hromadí oxid uhličitý. Dupliňáci v něm nemůžou dýchat, dusí se a jsou nespokojení.
+principle: >-
+  CO₂ je nejtěžší běžný plyn a klesá vždy na dno. Stačí mu dát jedno nejnižší místo (jímku) mimo obytnou část
+  a tam ho zpracovat. Dupliňák vydechne jen 2 g/s, hlavní zdroj jsou generátory: uhelný 20 g/s,
+  na zemní plyn 22,5 g/s, ropný 500 g/s. Uhlíkový skimmer pohltí až 300 g/s, to stačí na celou základnu.
+pitfalls:
+  - "CO₂ vždy steče do nejnižšího místa, kam se dostane. Když je nejnižší místo ložnice nebo jídelna, dupliňáci se tam dusí."
+  - "Uhlíkový skimmer sbírá CO₂ jen v okruhu 3 buněk od svého levého spodního rohu. Musí stát na dně jímky, ne vedle ní."
+  - "Skimmer spotřebuje 1 kg/s čisté vody (600 kg za cyklus) a vrací znečištěnou vodu. Bez sítka v okruhu ti voda dojde."
+  - "Výfuk z generátorů má 110 °C. Jímka u generátorů se ohřívá."
+sources:
+  - "Kód hry (U59): CO2ScrubberConfig, DUPLICANTSTATS, GeneratorConfig, MethaneGeneratorConfig, OilFloaterConfig, Database.RoomTypes"
+  - https://oxygennotincluded.wiki.gg/wiki/Carbon_Skimmer
+  - https://oxygennotincluded.wiki.gg/wiki/Slickster
+levels:
+  - name: Jímka na CO₂ (bez budov)
+    note: >-
+      Začátek hry. Nic nestavíš, jen plánuješ tvar základny: CO₂ steče do slepé díry pod základnou.
+    buildings: []
+    steps:
+      - "Najdi nejnižší místo, kam se z obytné části dá dostat plyn. Pod ním vykopej slepou šachtu (díru) aspoň 2 buňky širokou a 6–10 buněk hlubokou."
+      - "Šachtu nech otevřenou nahoru do základny, ať do ní CO₂ může stékat. Dupliňáci do ní nemusí, žebřík nestav."
+      - "Ložnice, jídelnu a pracoviště stav výš než jímku. Nic, kde dupliňáci tráví čas, nesmí být nejníž."
+      - "Až se jímka zaplní (v přehledu kyslíku vidíš CO₂ vylézat nahoru), přidej skimmer (úroveň 2) nebo čerpadlo (úroveň 3)."
+    settings:
+      - "Bez budov a bez nastavení."
+    troubleshooting:
+      - "CO₂ je v obytné části → jímka je plná nebo není nejnižším místem: prohlub ji nebo přidej skimmer."
+      - "CO₂ nestéká do jímky → v cestě je dlaždice, dveře nebo kapalina: otevři cestu shora."
+    schema:
+      - '  základna (výš)'
+      - '==========  ======'
+      - '         |cc|'
+      - '         |cc|'
+      - '         |cc|'
+      - '         ===='
+    legend:
+      c: CO₂ v jímce
+      "=": podlaha / skála
+  - name: Uhlíkový skimmer v jímce
+    note: >-
+      Skimmer na dně jímky mění CO₂ s vodou na znečištěnou vodu. Jeden stačí na celou základnu (300 g/s CO₂).
+    buildings:
+      - buildingId: CO2Scrubber
+      - buildingId: LiquidConduit
+        count: 30
+    roles:
+      - id: water
+        name: Voda do skimmeru
+        category: Water
+        state: Liquid
+    steps:
+      - "Jímku rozšiř dole na 4 buňky šířky, ať se do ní vejde skimmer (2×2)."
+      - "Postav uhlíkový skimmer na dno jímky. CO₂ sbírá v okruhu 3 buněk, takže musí stát úplně dole."
+      - "Přiveď k němu vodu ({water}) potrubím, spotřebuje až 1 kg/s. Vstup je vlevo dole."
+      - "Výstup (vpravo nahoře) veď pryč: znečištěná voda do nádrže, do sítka nebo do koloběhu toalet."
+      - "Elektřinu (120 W) přiveď shora. Skimmer je hlučný a průmyslový, ať nestojí v místnosti s bonusem."
+    settings:
+      - "Uhlíkový skimmer: bez nastavení. Automatizační port nepotřebuje, vodu bere jen při zpracování CO₂."
+    troubleshooting:
+      - "Skimmer stojí → chybí voda ({water}) nebo elektřina, nebo je ucpaný výstup znečištěné vody."
+      - "Skimmer běží, ale CO₂ v jímce přibývá → stojí moc vysoko: CO₂ sbírá jen do 3 buněk od levého spodního rohu."
+      - "Dochází voda → skimmer bere 600 kg za cyklus: zařaď za něj sítko a vracej vodu zpět (úroveň 4 návodu Čištění znečištěné vody)."
+    schema:
+      - '       |cc|'
+      - '       |cc|'
+      - '    ===|  |==='
+      - '    |c  SS  c|'
+      - '    |c  SS  c| ==> znečištěná voda pryč'
+      - '    =========='
+    legend:
+      S: uhlíkový skimmer (2×2)
+      c: CO₂
+  - name: Čerpadlo a skimmerová komora
+    note: >-
+      Když základna nemá jedno nejnižší místo, CO₂ odčerpáváš z několika dolních míst a sváděš do jedné komory se skimmerem.
+      Senzor plynu zapne čerpadlo, jen když je u něj CO₂, takže neodsává kyslík.
+    buildings:
+      - buildingId: GasPump
+        count: 2
+      - buildingId: LogicElementSensorGas
+        count: 2
+      - buildingId: GasVent
+      - buildingId: CO2Scrubber
+      - buildingId: GasConduit
+        count: 30
+      - buildingId: LogicWire
+        count: 6
+      - buildingId: LiquidConduit
+        count: 20
+    roles:
+      - id: water
+        name: Voda do skimmeru
+        category: Water
+        state: Liquid
+    steps:
+      - "Mimo obytnou část postav uzavřenou komoru 4×3 buňky. Na dno dej uhlíkový skimmer a přiveď mu vodu ({water})."
+      - "Do komory dej výpusť plynu. Skimmer CO₂ z výpusti pohltí."
+      - "Do každého místa, kde se CO₂ drží (spodní chodby, dno ložnic), postav plynové čerpadlo (240 W, 0,5 kg/s) na podlahu."
+      - "Hned vedle čerpadla, ve stejné výšce, postav senzor plynu nastavený na CO₂ a drátem ho připoj do automatizačního vstupu čerpadla."
+      - "Výstupy čerpadel spoj plynovým potrubím a veď je do výpusti v komoře."
+      - "Generátory (uhelné, na zemní plyn) stav rovnou do komory nebo nad ni, ať jejich výfuk stéká ke skimmeru."
+    settings:
+      - "Senzor plynu u čerpadla: CO₂. Dává zelenou, když je v jeho buňce CO₂, a čerpadlo pak běží."
+      - "Plynové čerpadlo: bez nastavení, ovládá ho senzor."
+      - "Uhlíkový skimmer: bez nastavení."
+    troubleshooting:
+      - "Čerpadlo nasává i kyslík → senzor je nastavený na jiný plyn nebo stojí výš než čerpadlo: nastav CO₂ a dej ho do výšky čerpadla."
+      - "Čerpadlo neběží, i když je kolem CO₂ → chybí drát ze senzoru, nebo je senzor o buňku výš, kde je ještě kyslík."
+      - "Výpusť hlásí přetlak → komora je plná CO₂, skimmer nestíhá nebo nemá vodu: zkontroluj vodu a výstup skimmeru."
+    schema:
+      - 'chodba:  [P][s]       komora:  WWWWWW'
+      - '            ==============>    W  V W'
+      - '                               W SS W'
+      - '                               W SS W ==> znečištěná voda'
+      - '                               WWWWWW'
+    legend:
+      P: plynové čerpadlo
+      s: senzor plynu (CO₂), drátem do čerpadla
+      V: výpusť plynu
+      S: uhlíkový skimmer
+      W: zeď
+  - name: Slicksteři (CO₂ na ropu)
+    note: >-
+      Slickster sní 20 kg CO₂ za cyklus a vyloučí asi 10 kg ropy. Je to živé zpracování CO₂ bez vody a elektřiny,
+      ropa navíc poslouží jako palivo. Slicksteři mají rádi teplo: dobře jim je mezi 50 a 140 °C.
+    buildings:
+      - buildingId: RanchStation
+      - buildingId: CreatureDeliveryPoint
+      - buildingId: Door
+        count: 2
+      - buildingId: GasVent
+      - buildingId: GasConduit
+        count: 20
+    steps:
+      - "Postav ohradu (uzavřenou místnost) 12–96 buněk, nejlíp v teplé části základny nebo vedle generátorů. Na každého slickstera počítej 12 buněk (do 96 buněk se vejde 8)."
+      - "Do ohrady postav krmnou stanici pro zvířata (RanchStation, vyžaduje dupliňáka s dovedností chovatele) a dveře."
+      - "CO₂ do ohrady sveď výpustí plynu z čerpadla v jímce, nebo ohradu postav jako jímku pod generátory."
+      - "Divoké slickstery chyť (síť na zvířata) nebo přines vajíčka a vypusť je do ohrady přes místo pro vypuštění zvířat."
+      - "Ropu na podlaze nech čerpat čerpadlem kapalin, nebo ji dupliňáci nasbírají ručně."
+    settings:
+      - "Místo pro vypuštění zvířat: nastav slickstery a počet podle velikosti ohrady (12 buněk na kus)."
+      - "Krmná stanice: bez nastavení, potřebuje chovatele."
+    troubleshooting:
+      - "Slicksteři hladoví → v ohradě není CO₂: zkontroluj přívod plynu z jímky."
+      - "Slicksteři jsou ve stresu nebo strádají → je jim zima nebo horko: drž ohradu mezi 50 a 140 °C."
+      - "Ohrada nemá bonus → je menší než 12 nebo větší než 96 buněk, nebo chybí krmná stanice."
+      - "Slicksteři se nemnoží → je jich víc, než unese velikost ohrady: na kus 12 buněk."
+    schema:
+      - 'WWWWWWWWWW'
+      - 'W  ~  ~  W'
+      - 'W  V     D'
+      - 'W     R  W'
+      - 'WWWWWWWWWW'
+    legend:
+      "~": slicksteři
+      V: výpusť CO₂
+      R: krmná stanice pro zvířata
+      D: dveře
+      W: zeď
+  - name: Vypouštění do vesmíru (neověřeno)
+    note: >-
+      Pozdní hra. Podle wiki plyn, který se dostane do buňky otevřené do vesmíru (bez zadní stěny, ve vesmírném biomu),
+      zmizí. CO₂ pak stačí čerpadlem dovést nahoru a vypustit ven. Ověř si to ve hře v sandboxu, než na tom postavíš základnu.
+    buildings:
+      - buildingId: GasPump
+      - buildingId: LogicElementSensorGas
+      - buildingId: GasVent
+      - buildingId: GasConduit
+        count: 60
+      - buildingId: LogicWire
+        count: 3
+    steps:
+      - "Dno jímky osaď plynovým čerpadlem se senzorem plynu na CO₂ (zapojení jako v úrovni 3)."
+      - "Plynové potrubí veď až k povrchu, do vesmírného biomu."
+      - "Výpusť plynu postav do buňky, která nemá zadní stěnu a je otevřená do vesmíru."
+      - "Nic nevracej, CO₂ zmizí. Přijdeš ale o materiál pro slickstery a o vodu, kterou by vyrobil skimmer."
+    settings:
+      - "Senzor plynu u čerpadla: CO₂."
+    troubleshooting:
+      - "CO₂ u výpusti nemizí → buňka má zadní stěnu nebo není ve vesmírném biomu: posuň výpusť jinam."
+      - "Výpusť hlásí přetlak → plyn se drží kolem: buňka nejspíš není otevřená do vesmíru."
+    schema:
+      - '  vesmír:   V  <- výpusť bez zadní stěny'
+      - '            |'
+      - '  potrubí   |'
+      - '            |'
+      - '  jímka:  [P][s]'
+    legend:
+      V: výpusť plynu
+      P: plynové čerpadlo
+      s: senzor plynu (CO₂)
