@@ -1,0 +1,164 @@
+# Morálka a pokoje. Podmínky místností ověřeny v kódu hry (U59, 2026-11-08): Database.RoomTypes, RoomConstraints
+# (velikosti, park 2 divoké rostliny, přírodní rezervace 4, vlastní ložnice: zadní stěna, 2 dekorace, strop 4).
+# Číselné bonusy morálky hra načítá z vlastních dat mimo C# kód, proto tu nejsou: ukáže je okno místnosti ve hře.
+id: morale_rooms
+name: Morálka a pokoje
+problem: >-
+  Dupliňáci jsou ve stresu, mají záchvaty (zvracení, ničení, přejídání) nebo nechtějí pracovat. Jejich morálka nestačí
+  na nároky, které rostou s každou naučenou dovedností.
+principle: >-
+  Morálku zvedá kvalitní jídlo, dekor v okolí a místnosti s bonusem. Místnost dává bonus, jen když splní všechny
+  podmínky (velikost, správné budovy, žádné průmyslové stroje). Vyšší typ místnosti (velká jídelna, vlastní ložnice)
+  dá větší bonus než základní. Přehled podmínek a bonus ukáže ve hře přehled místností.
+pitfalls:
+  - "Jeden průmyslový stroj (čerpadlo, generátor, drtič) v místnosti zruší bonus. Stroje drž za zdí."
+  - "Místnost se počítá jen uzavřená zdmi, dlaždicemi a dveřmi. Díra nebo žebřík ven ji rozdělí."
+  - "Každá dovednost zvyšuje nárok na morálku. Před dalším učením přidej bonusy, jinak přijde stres."
+  - "Velikost místnosti se počítá v buňkách vnitřního prostoru, ne včetně zdí."
+sources:
+  - "Kód hry (U59): Database.RoomTypes, RoomConstraints"
+  - https://oxygennotincluded.wiki.gg/wiki/Morale
+levels:
+  - name: Kasárna a jídelna
+    note: Začátek hry. Dvě nejjednodušší místnosti s bonusem.
+    buildings:
+      - buildingId: Bed
+        count: 4
+      - buildingId: DiningTable
+        count: 4
+      - buildingId: Door
+        count: 2
+    steps:
+      - "Kasárna: místnost 12–64 buněk s postelemi. Bez průmyslových strojů."
+      - "Jídelna: jiná místnost 12–64 buněk s jídelními stoly (jeden na dupliňáka). Bez průmyslových strojů."
+      - "Obě místnosti uzavři dveřmi. Toalety a kuchyni (mikrobiální drtič je průmyslový stroj) dej mimo ně."
+      - "Kasárna dej daleko od hluku (generátory, drtiče), hluk ruší spánek."
+    settings:
+      - "Postele a stoly: v okně dupliňáků je přiřaď (nebo nech automatické přiřazení)."
+    troubleshooting:
+      - "Místnost nemá bonus → je menší než 12 nebo větší než 64 buněk, nebo je v ní průmyslový stroj: zkontroluj přehled místností."
+      - "Místnost se nerozpozná → není uzavřená: chybí dveře, nebo vede ven žebřík či díra."
+    schema:
+      - 'WWWWWWWWW WWWWWWWWW'
+      - 'W B B B BD W T T T D'
+      - 'WWWWWWWWW WWWWWWWWW'
+    legend:
+      B: postel
+      T: jídelní stůl
+      D: dveře
+      W: zeď
+  - name: Ložnice s pohodlnými postelemi
+    note: >-
+      Ložnice (pohodlné postele, žádná obyčejná) dá víc než kasárna. Podmínky: 12–64 buněk, strop aspoň 4 buňky,
+      aspoň 1 dekorace, žádné obyčejné postele, žádné průmyslové stroje.
+    buildings:
+      - buildingId: LuxuryBed
+        count: 4
+      - buildingId: FlowerVase
+      - buildingId: Door
+    steps:
+      - "Kasárna přestav: obyčejné postele nahraď pohodlnými (stačí jedna obyčejná a bonus zmizí)."
+      - "Místnost musí mít strop vysoko aspoň 4 buňky."
+      - "Dej do ní aspoň jednu dekoraci: květináč s rostlinou, sochu nebo obraz."
+      - "Velikost drž v rozmezí 12–64 buněk."
+    settings:
+      - "Květináč: zasaď do něj okrasnou rostlinu, jinak se nepočítá jako dekorace."
+    troubleshooting:
+      - "Ložnice se tváří jako kasárna → je v ní obyčejná postel, nízký strop (pod 4) nebo chybí dekorace."
+    schema:
+      - 'WWWWWWWWWW'
+      - 'W        W'
+      - 'W        W  <- strop aspoň 4 buňky'
+      - 'W LL LL vD'
+      - 'WWWWWWWWWW'
+    legend:
+      L: pohodlná postel
+      v: dekorace (květináč, socha)
+      D: dveře
+  - name: Velká jídelna a odpočívárna
+    note: >-
+      Velká jídelna: 32–120 buněk, jídelní stoly, aspoň 1 dekorace a 1 zábavní budova (výdejník vody, kávovar).
+      Odpočívárna: 12–96 buněk, zábavní budova a dekorace, bez průmyslových strojů.
+    buildings:
+      - buildingId: DiningTable
+        count: 6
+      - buildingId: WaterCooler
+      - buildingId: Sculpture
+      - buildingId: EspressoMachine
+      - buildingId: Canvas
+    steps:
+      - "Jídelnu zvětši na 32–120 buněk. Přidej výdejník vody (zábavní budova) a sochu nebo obraz."
+      - "Na odpočívárnu vyhraď místnost 12–96 buněk. Dej do ní kávovar nebo jinou zábavní budovu a dekoraci."
+      - "Obě místnosti drž bez průmyslových strojů."
+    settings:
+      - "Výdejník vody a kávovar: dupliňáci k nim chodí v čase odpočinku v rozvrhu. Ověř, že rozvrh odpočinek má."
+    troubleshooting:
+      - "Velká jídelna se tváří jako obyčejná → má pod 32 buněk, nebo chybí zábavní budova či dekorace."
+      - "Nikdo nechodí ke kávovaru → v rozvrhu chybí čas odpočinku, nebo chybí suroviny."
+    schema:
+      - 'WWWWWWWWWWWWWWWW'
+      - 'W  T T T T T T  W'
+      - 'W s           c D'
+      - 'WWWWWWWWWWWWWWWW'
+    legend:
+      T: jídelní stůl
+      s: socha
+      c: výdejník vody
+      D: dveře
+  - name: Park a přírodní rezervace
+    note: >-
+      Dupliňák dostane bonus, když projde parkem. Park: 12–64 buněk, cedule parku, aspoň 2 divoké rostliny.
+      Přírodní rezervace: 32–120 buněk, cedule parku a aspoň 4 divoké rostliny, dává víc.
+    buildings:
+      - buildingId: ParkSign
+      - buildingId: Door
+        count: 2
+    steps:
+      - "Vyber chodbu, kudy dupliňáci denně chodí (mezi ložnicí a prací), a udělej z ní uzavřenou místnost."
+      - "Postav do ní ceduli parku."
+      - "Divoké rostliny (rostou samy, ne v květináči ani na farmě) nech růst nebo je zasaď do přírodních dlaždic. Pro park stačí 2, pro rezervaci 4."
+      - "Bez průmyslových strojů. Rezervace má mít 32–120 buněk."
+    settings:
+      - "Cedule parku: bez nastavení."
+    troubleshooting:
+      - "Park nemá bonus → rostliny jsou v květináči nebo na farmě (nepočítají se jako divoké), nebo je jich málo."
+      - "Dupliňáci bonus nemají → parkem nechodí: veď ho přes jejich každodenní cestu."
+    schema:
+      - 'WWWWWWWWWWWW'
+      - 'D * P   *  D  <- chodba jako park'
+      - 'WWWWWWWWWWWW'
+    legend:
+      "*": divoká rostlina
+      P: cedule parku
+      D: dveře
+  - name: Vlastní ložnice
+    note: >-
+      Nejvyšší bonus ke spánku. Jedna pohodlná postel, 24–64 buněk, strop aspoň 4, aspoň 2 dekorace,
+      zadní stěna v celé místnosti, žádné obyčejné postele a žádné průmyslové stroje.
+    buildings:
+      - buildingId: LuxuryBed
+      - buildingId: ExteriorWall
+        count: 30
+      - buildingId: FlowerVase
+        count: 2
+      - buildingId: Door
+    steps:
+      - "Pro každého dupliňáka místnost 24–64 buněk se stropem aspoň 4 buňky."
+      - "Jedna pohodlná postel, víc postelí bonus zruší."
+      - "Celou místnost vyplň zadní stěnou (sádrokartonem) tam, kde chybí přirozená stěna."
+      - "Dej do ní aspoň 2 dekorace (květináče s rostlinami, socha, obraz)."
+    settings:
+      - "Pohodlná postel: přiřaď konkrétnímu dupliňákovi."
+    troubleshooting:
+      - "Vlastní ložnice se tváří jako ložnice → chybí zadní stěna, má víc postelí, méně než 24 buněk nebo jen 1 dekoraci."
+    schema:
+      - 'WWWWWWWW'
+      - 'W######W'
+      - 'W######W'
+      - 'W#L v vD'
+      - 'WWWWWWWW'
+    legend:
+      "#": zadní stěna (sádrokarton)
+      L: pohodlná postel
+      v: dekorace
+      D: dveře
