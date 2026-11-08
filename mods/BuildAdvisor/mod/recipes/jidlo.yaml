@@ -1,0 +1,141 @@
+# Jídlo. Čísla ověřena v kódu hry (U59, 2026-11-08): TUNING.FOOD (kalorie, kvalita, teploty skladování),
+# TUNING.CROPS (doba růstu), BasicSingleHarvestPlantConfig, PrickleFlowerConfig (200 luxů), MicrobeMusherConfig,
+# CookingStationConfig, RefrigeratorConfig + RefrigeratorController (1 °C), Rottable (rychlost hnití podle teploty
+# a atmosféry), DUPLICANTSTATS (1000 kcal za cyklus).
+id: food
+name: Jídlo
+problem: >-
+  Dupliňáci hladoví a jídlo dochází. Nebo ho je dost, ale hnije dřív, než ho snědí.
+principle: >-
+  Dupliňák sní 1000 kcal za cyklus. Jídlo se dá vyrobit z hlíny a vody (mush bar), vypěstovat (jídloplevel,
+  ostnokvět) a uvařit na lepší a výživnější. Kvalitnější jídlo zvedá morálku. Jídlo hnije: v chladu pod 4 °C
+  zhruba dvakrát pomaleji, pod −18 °C v CO₂ nebo ve vakuu vůbec. Ve znečištěném kyslíku hnije dvakrát rychleji.
+pitfalls:
+  - "Rostliny rostou jen v rozsahu teplot: jídloplevel 10–30 °C, ostnokvět 5–30 °C. Mimo rozsah přestanou růst, pod −55 °C a nad 125 °C umřou."
+  - "Rostliny potřebují kolem sebe kyslík, znečištěný kyslík nebo CO₂. Ve vakuu, chlóru nebo pod vodou nerostou."
+  - "Ostnokvět potřebuje světlo aspoň 200 luxů. Bez lampy nad ním neroste."
+  - "Jídlo ležící ve znečištěném kyslíku hnije dvakrát rychleji. Sklad jídla nedávej k toaletám ani k bažinám."
+sources:
+  - "Kód hry (U59): TUNING.FOOD, TUNING.CROPS, BasicSingleHarvestPlantConfig, PrickleFlowerConfig, MicrobeMusherConfig, CookingStationConfig, Rottable, RefrigeratorController"
+  - https://oxygennotincluded.wiki.gg/wiki/Food
+levels:
+  - name: Mush bar z hlíny a vody
+    note: >-
+      Úplný začátek. Mikrobiální drtič udělá z 75 kg hlíny a 75 kg vody jeden mush bar (800 kcal).
+      Je to nouzové jídlo s horší kvalitou, dupliňáci z něj mají horší náladu.
+    buildings:
+      - buildingId: MicrobeMusher
+    roles:
+      - id: dirt
+        name: Hlína do drtiče
+        category: Dirt
+        state: Solid
+        minKg: 750
+      - id: water
+        name: Voda do drtiče
+        category: Water
+        state: Liquid
+    steps:
+      - "Postav mikrobiální drtič (2×3, 240 W) do kuchyňské části, mimo ložnice."
+      - "Dupliňáci do něj nosí hlínu ({dirt}) a vodu ({water}), 75 kg každého na jeden mush bar."
+      - "Na každého dupliňáka počítej s 1 a čtvrt mush baru za cyklus. Hlídej, ať nedojde hlína."
+      - "Mezitím zasaď jídloplevel (úroveň 2), mush bar je jen přechod."
+    settings:
+      - "Mikrobiální drtič: v seznamu receptů nastav mush bar na udržování zásoby, např. 2 kusy na dupliňáka."
+    troubleshooting:
+      - "Drtič nevyrábí → chybí {dirt} nebo {water}, nebo nemá elektřinu."
+      - "Dupliňáci mají špatnou náladu z jídla → mush bar má nízkou kvalitu: přejdi na pěstování a vaření."
+    schema:
+      - '  kuchyně:  [M]  stůl'
+    legend:
+      M: mikrobiální drtič (2×3)
+  - name: Jídloplevel v květináčích
+    note: >-
+      Jídloplevel roste 3 cykly a dá 600 kcal. Na jednoho dupliňáka potřebuješ asi 5 rostlin. Spotřebuje
+      10 kg hlíny za cyklus na rostlinu, vodu nepotřebuje.
+    buildings:
+      - buildingId: PlanterBox
+        count: 10
+      - buildingId: FarmTile
+        count: 10
+    roles:
+      - id: dirt
+        name: Hlína jako hnojivo
+        category: Dirt
+        state: Solid
+        minKg: 500
+    steps:
+      - "Vyhraď farmu v místě s teplotou 10–30 °C. Teplejší místa (u generátorů) jsou pro jídloplevel špatně."
+      - "Postav zemědělské dlaždice nebo květináče, na každého dupliňáka asi 5."
+      - "Do každé zasaď semeno jídloplevele. Semena dostaneš sklizní divokých rostlin."
+      - "Dupliňáci nosí do květináčů hlínu ({dirt}), 10 kg na rostlinu za cyklus."
+      - "Farma ať má kolem kyslík nebo CO₂, ne vakuum a ne vodu."
+    settings:
+      - "Zemědělské dlaždice a květináče: v nabídce vyber, co v nich má růst (jídloplevel)."
+      - "Sklizeň: nech ji automatickou (výchozí), ať se dupliňáci o rostliny starají sami."
+    troubleshooting:
+      - "Rostliny nerostou → je jim teplo nebo zima (mimo 10–30 °C), nebo došla hlína {dirt}."
+      - "Rostliny vadnou → kolem nich je vakuum, chlór nebo kapalina: zajisti dýchatelný plyn."
+      - "Jídla je málo → máš míň než 5 rostlin na dupliňáka: přidej dlaždice."
+    schema:
+      - '  * * * * *   <- jídloplevel'
+      - ' [F][F][F][F][F]'
+    legend:
+      F: zemědělská dlaždice nebo květináč
+  - name: Ostnokvět a elektrický gril
+    note: >-
+      Ostnokvět roste 6 cyklů a dá 1600 kcal, ugrilovaný 2000 kcal a lepší kvalitu (vyšší morálka).
+      Potřebuje vodu (20 kg za cyklus na rostlinu) a světlo nad 200 luxů.
+    buildings:
+      - buildingId: FarmTile
+        count: 12
+      - buildingId: CeilingLight
+        count: 4
+      - buildingId: CookingStation
+    roles:
+      - id: water
+        name: Voda na zálivku
+        category: Water
+        state: Liquid
+    steps:
+      - "Farmu postav v místě s teplotou 5–30 °C. Nad každé 3–4 rostliny dej stropní lampu (ostnokvět potřebuje 200 luxů)."
+      - "Na zemědělské dlaždice zasaď ostnokvět, na dupliňáka asi 3–4 rostliny."
+      - "Dupliňáci nosí zálivku ({water}), 20 kg na rostlinu za cyklus. Pro velkou farmu použij hydroponické dlaždice s potrubím."
+      - "Do kuchyně postav elektrický gril (3×2, 60 W). Grilovaný ostnokvět má víc kalorií a lepší kvalitu."
+      - "Ostnokvět rozptyluje pyl (bakterie, které nevadí). Farmu dej mimo jídelnu."
+    settings:
+      - "Stropní lampy: bez nastavení, svítí, když mají elektřinu."
+      - "Elektrický gril: recept grilovaný ostnokvět na udržování zásoby."
+    troubleshooting:
+      - "Ostnokvět neroste a hlásí málo světla → nad ním chybí lampa, nebo svítí moc daleko."
+      - "Ostnokvět neroste → došla zálivka {water}, nebo je teplota mimo 5–30 °C."
+      - "Gril nevaří → kuchař nemá dovednost vaření, nebo chybí elektřina."
+    schema:
+      - '   L       L'
+      - '  * * *   * * *'
+      - ' [F][F][F][F][F][F]'
+    legend:
+      L: stropní lampa
+      "*": ostnokvět
+      F: zemědělská dlaždice
+  - name: Skladování v lednici a v CO₂
+    note: >-
+      Lednice drží jídlo na 1 °C, takže hnije asi dvakrát pomaleji. Když lednice stojí v CO₂, hnije jídlo už jen pomalu,
+      a pod −18 °C v CO₂ se hnití zastaví úplně.
+    buildings:
+      - buildingId: Refrigerator
+        count: 3
+    steps:
+      - "Postav lednice (1×2, 120 W) do kuchyně, ideálně do spodní části, kde se drží CO₂."
+      - "Když máš jímku na CO₂ (návod Odstranění CO₂), dej lednice nebo sklad jídla na její dno. CO₂ hnití výrazně zpomalí."
+      - "Lednice nesmí stát ve znečištěném kyslíku, tam jídlo hnije dvakrát rychleji."
+      - "Lednice hřeje okolí (chladí jídlo a teplo vydává ven). Nedávej ji k farmám s jídloplevelem."
+    settings:
+      - "Lednice: v nastavení zaškrtni jídlo, které má skladovat (výchozí je všechno)."
+    troubleshooting:
+      - "Jídlo v lednici hnije rychle → lednice nemá elektřinu, nebo je kolem znečištěný kyslík."
+      - "Lednice je plná a jídlo leží na zemi → přidej lednici nebo sklad jídla v CO₂."
+    schema:
+      - '  kuchyně:  [R][R][R]  <- dole v CO₂'
+    legend:
+      R: lednice
