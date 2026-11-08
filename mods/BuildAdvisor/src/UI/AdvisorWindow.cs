@@ -47,6 +47,15 @@ namespace BuildAdvisor.UI
         private GUIStyle header;
         private GUIStyle mono;
         private GUIStyle window;
+        private GUIStyle listButton;
+        private Texture2D background;
+        private Font monoFont;
+
+        /// <summary>
+        /// Akce z tlačítka (výběr návodu, přepočet, znovunačtení) odložená do Update. Kdyby se report měnil
+        /// uprostřed OnGUI, druhý průchod (MouseUp) by kreslil jiný počet prvků než Layout a Unity hodí výjimku.
+        /// </summary>
+        private System.Action pending;
 
         /// <summary>Okno vycentruje na obrazovce.</summary>
         private void Awake()
@@ -54,9 +63,16 @@ namespace BuildAdvisor.UI
             windowRect = new Rect((Screen.width - WindowWidth) / 2, (Screen.height - WindowHeight) / 2, WindowWidth, WindowHeight);
         }
 
-        /// <summary>Hlídá zkratku Ctrl+Shift+klávesa.</summary>
+        /// <summary>Provede odloženou akci z tlačítka a hlídá zkratku Ctrl+Shift+klávesa.</summary>
         private void Update()
         {
+            if (pending != null)
+            {
+                var action = pending;
+                pending = null;
+                action();
+            }
+
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             if (ctrl && shift && Input.GetKeyDown(HotkeyKey))
@@ -118,9 +134,11 @@ namespace BuildAdvisor.UI
                 return;
             text = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = FontSize };
             header = new GUIStyle(text) { fontStyle = FontStyle.Bold, fontSize = FontSize + 4 };
-            mono = new GUIStyle(text) { wordWrap = false, font = Font.CreateDynamicFontFromOSFont("Consolas", FontSize) };
+            monoFont = Font.CreateDynamicFontFromOSFont("Consolas", FontSize);
+            mono = new GUIStyle(text) { wordWrap = false, font = monoFont };
+            listButton = new GUIStyle(GUI.skin.button) { richText = true, alignment = TextAnchor.MiddleLeft };
 
-            var background = new Texture2D(1, 1);
+            background = new Texture2D(1, 1);
             background.SetPixel(0, 0, BackgroundColor);
             background.Apply();
             window = new GUIStyle(GUI.skin.window) { fontSize = FontSize + 2, fontStyle = FontStyle.Bold };
@@ -128,22 +146,36 @@ namespace BuildAdvisor.UI
             window.onNormal.background = background; // okno s fokusem
         }
 
+        /// <summary>
+        /// Textura a font jsou nativní objekty Unity, se zničením GameObjectu nezmizí. Okno vzniká znovu
+        /// při každém načtení savu, bez úklidu by se hromadily.
+        /// </summary>
+        private void OnDestroy()
+        {
+            if (background != null)
+                Destroy(background);
+            if (monoFont != null)
+                Destroy(monoFont);
+        }
+
         /// <summary>Obsah okna: seznam návodů, detail, úchyt pro změnu velikosti; přesouvá se za titulek.</summary>
         private void DrawWindow(int id)
         {
-            GUILayout.BeginHorizontal();
-            DrawList();
-            DrawDetail();
-            GUILayout.EndHorizontal();
-
+            // Úchyt se testuje před obsahem: jinak klik sebere posuvník detailu, který pod úchytem končí.
             var handle = new Rect(windowRect.width - ResizeHandleSize, windowRect.height - ResizeHandleSize, ResizeHandleSize, ResizeHandleSize);
-            GUI.Label(handle, "◢", text);
             var ev = Event.current;
             if (ev.type == EventType.MouseDown && ev.button == 0 && handle.Contains(ev.mousePosition))
             {
                 resizing = true;
                 ev.Use();
             }
+
+            GUILayout.BeginHorizontal();
+            DrawList();
+            DrawDetail();
+            GUILayout.EndHorizontal();
+
+            GUI.Label(handle, "◢", text);
 
             // Jen titulek: tažení kdekoli by se pralo s posuvníky a úchytem.
             GUI.DragWindow(new Rect(0, 0, windowRect.width, TitleBarHeight));
@@ -158,23 +190,30 @@ namespace BuildAdvisor.UI
             for (int i = 0; i < recipes.Count; i++)
             {
                 string label = i == selected ? $"<b>▶ {recipes[i].Name}</b>" : recipes[i].Name;
-                if (GUILayout.Button(label, new GUIStyle(GUI.skin.button) { richText = true, alignment = TextAnchor.MiddleLeft }))
+                if (GUILayout.Button(label, listButton))
                 {
-                    selected = i;
-                    detailScroll = Vector2.zero;
-                    expanded.Clear();
-                    Refresh();
+                    int index = i;
+                    pending = () =>
+                    {
+                        selected = index;
+                        detailScroll = Vector2.zero;
+                        expanded.Clear();
+                        Refresh();
+                    };
                 }
             }
             GUILayout.EndScrollView();
 
             // Okno se přepočítá jen při otevření a výběru návodu; tímhle po změnách v kolonii (nový výzkum, zásoby).
             if (GUILayout.Button("Přepočítat podle kolonie"))
-                Refresh();
+                pending = Refresh;
             if (GUILayout.Button("Načíst návody znovu"))
             {
-                RecipeStore.Reload();
-                Refresh();
+                pending = () =>
+                {
+                    RecipeStore.Reload();
+                    Refresh();
+                };
             }
             if (GUILayout.Button("Zavřít (Ctrl+Shift+B)"))
                 visible = false;
@@ -285,13 +324,9 @@ namespace BuildAdvisor.UI
                 return;
             bool isOpen = expanded.Contains(key);
             string label = isOpen ? $"▼ Skrýt: {title}" : $"▶ {title} ({items.Count} {unit})";
+            // Rozbalení mění počet prvků, proto až v Update (viz pending).
             if (GUILayout.Button(label, GUILayout.ExpandWidth(false)))
-            {
-                if (isOpen)
-                    expanded.Remove(key);
-                else
-                    expanded.Add(key);
-            }
+                pending = () => { if (!expanded.Remove(key)) expanded.Add(key); };
             if (!isOpen)
                 return;
             for (int i = 0; i < items.Count; i++)

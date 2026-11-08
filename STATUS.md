@@ -33,7 +33,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 ## Rozpracováno
 
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: zbývá task 6 (nezávislá revize kódu), pak 1.0.
-- BuildAdvisor (rádce staveb podle stavu kolonie, plán `docs/plans/2026-11-08-buildadvisor.md`): okno (Ctrl+Shift+B, měnitelná velikost), materiály u budov a v postupu stavby (`{role}`), přehřátí materiálu. Task 5: návody `cisteni_vody.yaml` (6 úrovní), `kolobeh_vody_toalety.yaml` (4) a `parni_mistnost.yaml` (3, přepsán podle kódu), `kyslik.yaml` (5), fakta z kódu hry, čekají na ověření ve hře. Další návody: CO₂, odsolování, slimelung. Fáze 2 = most ke Claude Code (spec).
+- BuildAdvisor (rádce staveb podle stavu kolonie, plán `docs/plans/2026-11-08-buildadvisor.md`): okno (Ctrl+Shift+B, měnitelná velikost), materiály u budov a v postupu stavby (`{role}`), u každé úrovně nastavení budov a „Když to nefunguje“. 14 návodů v `mod/recipes/` (voda, toalety, parní místnost, kyslík, CO₂, odsolování, slimelung, elektřina, jídlo, chlazení, zdroje vody, morálka, chov zvířat, rafinace kovů), fakta z kódu hry, čekají na ověření ve hře. Revize kódu 2026-11-08 hotová, opravy nasazené. Zbývá z revize: okno nepohlcuje myš (klik a kolečko jdou i do hry), texty detailu se skládají při každém OnGUI (výkon). Fáze 2 = most ke Claude Code (spec).
 
 ## Další krok
 

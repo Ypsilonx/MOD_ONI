@@ -30,8 +30,11 @@ namespace BuildAdvisor.Colony
             foreach (var id in buildingIds)
             {
                 var def = Assets.GetBuildingDef(id);
-                // Neznámá budova nebo budova z DLC, které save nemá: ve snímku chybí = Unknown.
-                if (def == null || !(def.GetRequiredDlcIds() ?? new string[0]).All(IsDlcActive))
+                // Neznámá budova, budova z DLC, které save nemá, nebo budova, kterou aktivní DLC zakazuje
+                // (např. raketové díly základní hry ve Spaced Out): ve snímku chybí = Unknown.
+                if (def == null
+                    || !(def.GetRequiredDlcIds() ?? new string[0]).All(IsDlcActive)
+                    || (def.GetForbiddenDlcIds() ?? new string[0]).Any(d => !string.IsNullOrEmpty(d) && Game.IsDlcActiveForCurrentSave(d)))
                     continue;
                 // Budovy bez položky v tech stromu jsou dostupné od začátku.
                 // Pozor: IsTechItemComplete vrací true i pro neznámé ID, proto TryGet.

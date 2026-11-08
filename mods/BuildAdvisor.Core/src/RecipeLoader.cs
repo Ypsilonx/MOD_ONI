@@ -14,6 +14,9 @@ namespace BuildAdvisor.Core
     /// </summary>
     public static class RecipeLoader
     {
+        /// <summary>Platné ID role: stejné znaky, jaké pozná zástupný symbol „{id}“ v textech.</summary>
+        private static readonly System.Text.RegularExpressions.Regex ValidRoleId = new System.Text.RegularExpressions.Regex(@"^\w+$");
+
         /// <summary>Načte všechny návody (*.yaml) ze složky, abecedně podle názvu souboru.</summary>
         /// <param name="dir">Složka s návody.</param>
         /// <returns>Platné návody a seznam chyb ve tvaru „soubor: zpráva“.</returns>
@@ -72,11 +75,37 @@ namespace BuildAdvisor.Core
                 return null;
             }
 
+            Normalize(recipe);
             var problems = Validate(recipe);
             foreach (var p in problems)
                 errors.Add($"{file}: {p}");
             return problems.Count == 0 ? recipe : null;
         }
+
+        /// <summary>
+        /// Prázdný klíč (např. „steps:“ bez položek) nebo prázdná položka („- “) dá z YAML null.
+        /// Nahradí je prázdnými seznamy a null položky vyhodí, aby zbytek kódu mohl seznamům věřit.
+        /// </summary>
+        private static void Normalize(Recipe recipe)
+        {
+            recipe.Pitfalls = Clean(recipe.Pitfalls);
+            recipe.Sources = Clean(recipe.Sources);
+            recipe.Levels = Clean(recipe.Levels);
+            foreach (var level in recipe.Levels)
+            {
+                level.Buildings = Clean(level.Buildings);
+                level.Roles = Clean(level.Roles);
+                level.Steps = Clean(level.Steps);
+                level.Settings = Clean(level.Settings);
+                level.Troubleshooting = Clean(level.Troubleshooting);
+                level.Schema = Clean(level.Schema);
+                level.Legend ??= new Dictionary<string, string>();
+            }
+        }
+
+        /// <summary>Seznam bez null položek; null seznam = prázdný.</summary>
+        private static List<T> Clean<T>(List<T> list) where T : class =>
+            list == null ? new List<T>() : list.Where(x => x != null).ToList();
 
         /// <summary>Kontrola povinných polí a odkazů na role. Vrací seznam problémů (prázdný = v pořádku).</summary>
         private static List<string> Validate(Recipe recipe)
@@ -101,6 +130,9 @@ namespace BuildAdvisor.Core
                 {
                     if (string.IsNullOrWhiteSpace(role.Id))
                         problems.Add($"{where}: role bez 'id'");
+                    else if (!ValidRoleId.IsMatch(role.Id))
+                        // Jinak by „{id}“ v textu nešlo najít ani nahradit (zástupný symbol bere jen písmena, číslice a _).
+                        problems.Add($"{where}: id role '{role.Id}' smí obsahovat jen písmena, číslice a _");
                     else if (!roleIds.Add(role.Id))
                         problems.Add($"{where}: role '{role.Id}' je uvedená dvakrát");
                 }

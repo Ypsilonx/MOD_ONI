@@ -210,5 +210,17 @@ namespace BuildAdvisor.Core.Tests
             Assert.Equal(-1, report.HighestSatisfiedLevel);
             Assert.Equal("Izolace: nejbližší je Ceramic (máš jen 200 kg z 1000 kg)", Assert.Single(report.Levels[0].Missing));
         }
+
+        [Fact]
+        public void Evaluate_NoMinKgAndNoStock_SaysNoStockWithoutAmounts()
+        {
+            var role = new MaterialRole { Id = "r", Name = "Ruda", Category = "Metal", State = MaterialState.Solid };
+            var recipe = new Recipe { Id = "x", Name = "X", Levels = { new RecipeLevel { Name = "L", Roles = { role } } } };
+            var snap = Snapshot(Solid("Copper", 60f, 1084, 0, true, "Metal"));
+
+            var report = RecipeEvaluator.Evaluate(recipe, snap);
+
+            Assert.Equal("Ruda: nejbližší je Copper (nemáš ho ve skladu)", Assert.Single(report.Levels[0].Missing));
+        }
     }
 }

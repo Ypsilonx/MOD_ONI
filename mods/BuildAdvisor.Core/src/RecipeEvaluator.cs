@@ -95,9 +95,13 @@ namespace BuildAdvisor.Core
             var nearest = r.Candidates.FirstOrDefault();
             if (nearest == null)
                 return "žádný materiál ve hře nesplňuje podmínky";
-            string state = nearest.Availability == Availability.NotEnough
-                ? $"máš jen {nearest.Element.AvailableKg:F0} kg z {r.Role.MinKg:F0} kg"
-                : "zatím neobjeveno";
+            string state;
+            if (nearest.Availability != Availability.NotEnough)
+                state = "zatím neobjeveno";
+            else if (r.Role.MinKg > 0)
+                state = $"máš jen {nearest.Element.AvailableKg:F0} kg z {r.Role.MinKg:F0} kg";
+            else
+                state = "nemáš ho ve skladu";
             return $"nejbližší je {nearest.Element.Name} ({state})";
         }
     }

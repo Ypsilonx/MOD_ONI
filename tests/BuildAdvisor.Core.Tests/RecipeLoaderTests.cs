@@ -127,6 +127,31 @@ levels:
         }
 
         [Fact]
+        public void Parse_EmptyListsAndItems_BecomeEmptyNotNull()
+        {
+            // Prázdný klíč a prázdná položka dají z YAML null; dřív to shodilo Validate i okno.
+            string yaml = "id: x\nname: X\npitfalls:\nlevels:\n  - name: L\n    steps:\n    settings:\n      -\n      - nastav\n";
+            var errors = new List<string>();
+
+            var r = RecipeLoader.Parse(yaml, "x.yaml", errors);
+
+            Assert.Empty(errors);
+            Assert.Empty(r.Pitfalls);
+            Assert.Empty(r.Levels[0].Steps);
+            Assert.Equal("nastav", Assert.Single(r.Levels[0].Settings));
+        }
+
+        [Fact]
+        public void Parse_RoleIdWithDash_IsError()
+        {
+            string yaml = "id: x\nname: X\nlevels:\n  - name: L\n    roles:\n      - id: cool-pipe\n";
+            var errors = new List<string>();
+
+            Assert.Null(RecipeLoader.Parse(yaml, "x.yaml", errors));
+            Assert.Contains(errors, e => e.Contains("'cool-pipe'"));
+        }
+
+        [Fact]
         public void Parse_TypoInKey_IsYamlError()
         {
             // Překlep v klíči nesmí projít potichu – role by pak neměla požadavek.
