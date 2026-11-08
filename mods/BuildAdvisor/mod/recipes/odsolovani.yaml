@@ -1,0 +1,164 @@
+# Odsolování. Čísla ověřena v kódu hry (U59, 2026-11-08): DesalinatorConfig (5 kg/s, 480 W, 8 kW tepla,
+# maxSalt 945 kg), Desalinator (při plném zásobníku soli stojí), DesalinatorWorkableEmpty (90 s),
+# StreamingAssets/elements/liquid.yaml (SaltWater, Brine: body varu a tuhnutí, podíl soli), SteamTurbineConfig2.
+id: desalination
+name: Odsolování (slaná voda na čistou)
+problem: >-
+  Čisté vody je málo, ale v okolí je jezero slané vody nebo solanky. Ta se nedá pít, zalévat ani dát do elektrolyzéru.
+principle: >-
+  Odsolovač oddělí sůl od vody: z 5 kg/s slané vody udělá 4,65 kg/s čisté vody a 0,35 kg/s soli,
+  ze solanky 3,5 kg/s vody a 1,5 kg/s soli. Sůl se hromadí uvnitř a dupliňák ji musí vybrat.
+  Druhá možnost je slanou vodu vařit: nad 99,7 °C se změní na páru a sůl, z páry pak turbína udělá čistou vodu.
+pitfalls:
+  - "Odsolovač se zastaví, když v něm je 945 kg soli. U slané vody to trvá asi 4,5 cyklu, u solanky asi 1 cyklus. Pak ho musí dupliňák vyprázdnit (90 s práce)."
+  - "Odsolovač při práci vydá 8 kW tepla. Okolí i voda se ohřívají, nestav ho do obytné části ani k farmám."
+  - "Odsolovač nemá automatizační vstup. Řídí se tím, kolik vody mu pustíš: ovládej čerpadlo."
+  - "Slaná voda tuhne pod −7,5 °C (na led a solanku), solanka pod −22,5 °C. Potrubí v chladných místech může zamrznout a prasknout."
+sources:
+  - "Kód hry (U59): DesalinatorConfig, Desalinator, elements/liquid.yaml (SaltWater, Brine)"
+  - https://oxygennotincluded.wiki.gg/wiki/Desalinator
+levels:
+  - name: Odsolovač u jezírka
+    note: Nejjednodušší sestava. Čerpadlo v jezírku, odsolovač a nádrž na čistou vodu.
+    buildings:
+      - buildingId: LiquidPump
+      - buildingId: Desalinator
+      - buildingId: LiquidReservoir
+      - buildingId: LiquidConduit
+        count: 25
+    roles:
+      - id: saltwater
+        name: Slaná voda nebo solanka
+        category: SaltWater
+        state: Liquid
+    steps:
+      - "Do jezírka se slanou vodou ({saltwater}) postav čerpadlo kapalin (240 W, 10 kg/s) úplně na dno, ať je ponořené."
+      - "Mimo obytnou část postav odsolovač (4×3, 480 W). Vstup je vlevo dole, výstup uprostřed dole."
+      - "Výstup čerpadla veď potrubím do vstupu odsolovače. Čerpadlo dá 10 kg/s, odsolovač zpracuje 5 kg/s, zbytek počká v potrubí."
+      - "Výstup odsolovače (čistá voda) veď do nádrže na kapaliny. Z ní napoj spotřebiče (elektrolyzér, toalety, zálivku)."
+      - "Kolem odsolovače nech volno pro dupliňáka, který chodí vybírat sůl. Sůl se hodí do rezového deoxidizéru nebo na stolní sůl."
+    settings:
+      - "Odsolovač: bez nastavení. Vybírání soli má prioritu odsolovače: zvyš ji, když se zastavuje plný."
+      - "Čerpadlo a nádrž: bez nastavení."
+    troubleshooting:
+      - "Odsolovač stojí a hlásí plný zásobník soli → nikdo nevybral 945 kg soli: zvyš prioritu nebo zkontroluj, že k němu dupliňák dojde."
+      - "Odsolovač nedostává vodu → čerpadlo není ponořené: posuň ho na dno jezírka."
+      - "Voda z odsolovače je horká → odsolovač hřeje 8 kW: veď vodu chladnou částí nebo přes chlazení."
+      - "Prasklé potrubí → slaná voda v potrubí zamrzla (pod −7,5 °C): veď potrubí teplejší cestou."
+    schema:
+      - '  ~~~~~~~~        DDDD'
+      - '  ~~~~~~~~        DDDD'
+      - '  ~~~[P]~ ======> DDDD ==> nádrž R ==> spotřebiče'
+    legend:
+      "~": slaná voda
+      P: čerpadlo kapalin
+      D: odsolovač (4×3)
+      R: nádrž na kapaliny (čistá voda)
+  - name: Čerpadlo jen podle potřeby
+    note: >-
+      Rozšíření úrovně 1. Nádrž s čistou vodou zapíná čerpadlo jen tehdy, když vody ubývá. Odsolovač pak zbytečně
+      nehřeje, nežere elektřinu a sůl se hromadí pomaleji.
+    buildings:
+      - buildingId: LogicWire
+        count: 10
+    steps:
+      - "Automatizační port nádrže s čistou vodou propoj drátem s automatizačním vstupem čerpadla v jezírku."
+      - "Nádrž dává zelenou, když klesne pod dolní mez, a drží ji, dokud se nenaplní nad horní mez. Čerpadlo tedy běží, jen když vody ubývá."
+      - "Hradlo NOT tu nedávej: tady má čerpadlo běžet právě při prázdné nádrži."
+    settings:
+      - "Nádrž s čistou vodou: dolní mez 30 %, horní mez 90 %."
+      - "Čerpadlo: bez nastavení, ovládá ho nádrž."
+    troubleshooting:
+      - "Čerpadlo běží pořád, i když je nádrž plná → mezi nádrží a čerpadlem je hradlo NOT nebo je drát u jiné budovy."
+      - "Nádrž se nikdy nenaplní → odsolovač stojí kvůli soli nebo elektřině: zkontroluj ho."
+    schema:
+      - '[P] ===> odsolovač ===> [R nádrž]'
+      - ' ^                           |'
+      - ' +---------- drát -----------+'
+    legend:
+      P: čerpadlo kapalin
+      R: nádrž na kapaliny (meze 30 % / 90 %)
+  - name: Solanka
+    note: >-
+      Solanka (30 % soli) se odsoluje stejně, ale dá méně vody (3,5 kg/s) a čtyřikrát víc soli (1,5 kg/s).
+      Zásobník soli je plný asi za 1 cyklus, takže vybírání soli je hlavní starost.
+    buildings:
+      - buildingId: LiquidPump
+      - buildingId: Desalinator
+        count: 2
+      - buildingId: LiquidReservoir
+      - buildingId: StorageLocker
+        count: 2
+      - buildingId: LiquidConduit
+        count: 30
+    roles:
+      - id: brine
+        name: Solanka
+        category: Brine
+        state: Liquid
+    steps:
+      - "Zapoj jezírko se solankou ({brine}) stejně jako v úrovni 1. Na 10 kg/s z čerpadla postav dva odsolovače vedle sebe na jedno potrubí."
+      - "Hned vedle odsolovačů postav 2 truhly na sůl, ať dupliňák nosí sůl jen kousek."
+      - "Kdo vybírá sůl, potřebuje ji kam dát. Truhly nastav jen na sůl."
+      - "Sůl z jednoho cyklu (asi 900 kg z každého odsolovače) využij: rezový deoxidizér, stolní sůl, nebo ji skladuj."
+    settings:
+      - "Truhly na sůl: povolená jen sůl."
+      - "Odsolovače: vyšší priorita, ať se vybírají hned."
+    troubleshooting:
+      - "Odsolovače se často zastavují plné soli → dupliňáci nestíhají: zvyš prioritu, přidej dupliňáka nebo přiblíž truhly."
+      - "Truhly jsou plné → sůl se nemá kam ukládat: postav další truhlu nebo sůl zpracuj."
+    schema:
+      - '  ~~~[P] ===+===> DDDD   DDDD'
+      - '            +============^      ==> nádrž R'
+      - '                 [T]  [T]'
+    legend:
+      "~": solanka
+      P: čerpadlo kapalin
+      D: odsolovač
+      T: truhla na sůl
+      R: nádrž na čistou vodu
+  - name: Odpařování v parní místnosti (bez odsolovače)
+    note: >-
+      Pokročilé. Slanou vodu napustíš místo vody do parní místnosti z návodu „Parní místnost s aquatunerem“.
+      Teplo z aquatuneru ji odpaří, turbína z páry udělá čistou vodu o 95 °C a sůl zůstane na dně komory.
+      Teplo se tak zbavíš a k tomu získáš vodu a elektřinu.
+    buildings:
+      - buildingId: LiquidConditioner
+      - buildingId: SteamTurbine2
+      - buildingId: LiquidReservoir
+      - buildingId: LiquidConduit
+        count: 30
+    roles:
+      - id: saltwater
+        name: Slaná voda do komory
+        category: SaltWater
+        state: Liquid
+    steps:
+      - "Postav parní místnost podle návodu „Parní místnost s aquatunerem“, úroveň 1."
+      - "Do komory místo vody přiváděj slanou vodu ({saltwater}) výpustí kapaliny. Nad 99,7 °C se změní na páru a sůl."
+      - "Výstup turbíny (čistá voda 95 °C) už nevracej do komory. Veď ho do nádrže na čistou vodu, nejdřív přes chladné místo."
+      - "Přívod slané vody do komory dávkuj tak, aby na dně byla stále asi 1 dlaždice kapaliny. Sůl se usadí na dně."
+      - "Sůl z komory občas vyber. Komora je horká (přes 125 °C), dupliňák tam smí jen krátce, nebo vyber sůl automatickým zametačem."
+    settings:
+      - "Výpusť slané vody do komory: bez nastavení, dávkování řeš ručně uzávěrem nebo automatizací podle úrovně vody."
+    troubleshooting:
+      - "Turbína stojí → pára je studenější než 125 °C, v komoře je moc slané vody: přívod přiškrť."
+      - "Dno komory je plné soli → sůl nikdo nevybírá: vyber ji, jinak se zmenšuje místo pro kapalinu."
+      - "Voda z turbíny je moc horká na spotřebiče → 95 °C: veď ji přes chladné místo nebo přes chlazení."
+    schema:
+      - '  TTTTT  ==> čistá voda 95 °C do nádrže R'
+      - 'IIIIIIIII'
+      - 'I sssss I'
+      - 'I     V I  <== slaná voda'
+      - 'I  AA   I'
+      - 'I~~AA~~~I'
+      - 'I.......I  <- sůl na dně'
+      - 'IIIIIIIII'
+    legend:
+      T: parní turbína
+      I: izolační dlaždice
+      s: pára
+      V: výpusť slané vody
+      A: aquatuner
+      "~": slaná voda
+      ".": usazená sůl
