@@ -173,6 +173,7 @@ namespace BuildAdvisor.Core.Tests
                         Buildings = { new BuildingSlot { BuildingId = "Tuner", RoleId = "metal" } },
                         Roles = { metal, Coolant },
                         Steps = { "Postav aquatuner z {metal}.", "Napusť {cool}." },
+                        Settings = { "Aquatuner z {metal}: nic" },
                     },
                 },
             };
@@ -189,6 +190,7 @@ namespace BuildAdvisor.Core.Tests
             var level = RecipeEvaluator.Evaluate(recipe, snap).Levels[0];
 
             Assert.Equal(new[] { "Postav aquatuner z Steel.", "Napusť SuperCoolant (zatím nemáš)." }, level.Steps);
+            Assert.Equal("Aquatuner z Steel: nic", Assert.Single(level.Settings));
             Assert.Equal("Materiál na Aquatuner", RecipeEvaluator.RoleLabel(metal, level));
             Assert.Equal("Chladivo", RecipeEvaluator.RoleLabel(Coolant, level));
         }

@@ -48,6 +48,13 @@ levels:
       - "Do sítka nosí dupliňáci filtr: {filter}. Při plném provozu spotřebuje 1 kg/s, zhruba 600 kg za cyklus. Měj ho ve skladu dost."
       - "Znečištěnou hlínu ze sítka nech nosit do kompostu, ať zbytečně neleží na vzduchu."
       - "Výstup sítka nevoď do pitné vody, sprch ani do kuchyně. Na to jsou úrovně 2 a dál."
+    settings:
+      - "Sítko na vodu: nic se nenastavuje. Potřebuje filtr ({filter}) a 120 W."
+      - "Čerpadlo kapalin: bez nastavení, musí být celé pod hladinou."
+    troubleshooting:
+      - "Sítko stojí a hlásí chybějící filtr → dupliňáci nenosí {filter}: zkontroluj zásobu a priority."
+      - "Sítko stojí a hlásí plný výstup → čistá voda nemá kam odtékat: uvolni potrubí nebo přidej nádrž."
+      - "Kolem sítka je znečištěný kyslík → znečištěná hlína leží na zemi: dej kompostu vyšší prioritu."
     schema:
       - '~~~P    SSSS'
       - '~~~~ ===SSSS===> do toalet'
@@ -87,6 +94,13 @@ levels:
       - "Původní vzduch z místnosti odčerpej. Chlór musí být v buňkách přímo u nádrží, hlavně u jejich spodku."
       - "Pozor na CO₂: je těžší než chlór a klesá dolů. Když se dostane k nádržím, chlór nefunguje. Místnost musí být těsná."
       - "Kontrola: v přehledu bakterií (overlay) musí být výstup druhé nádrže bez bakterií."
+    settings:
+      - "Nádrže na kapaliny: bez nastavení, voda jimi jen protéká."
+      - "Plynové čerpadlo na plnění chlórem: až je místnost plná chlóru, vypni ho."
+    troubleshooting:
+      - "Za nádržemi jsou bakterie → u nádrží není chlór: v přehledu plynů zkontroluj buňky u spodku nádrží (CO₂ nebo kyslík tam znamená únik)."
+      - "Chlóru ubývá → místnost netěsní: zkontroluj dveře a zdi a nenech dupliňáky chodit dovnitř."
+      - "Bakterie projdou hned po spuštění → nádrže jsou skoro prázdné a voda v nich nestojí: nech je nejdřív naplnit, případně přidej třetí."
     schema:
       - 'WWWWWWWW'
       - 'W cccc W'
@@ -145,6 +159,13 @@ levels:
       - "Do nádrže postav čerpadlo kapalin. Jeho výstup vede už bez bakterií k pitné vodě, sprchám a kuchyni."
       - "Tepidizér hřeje, jen když nad ním je aspoň 400 kg vody. Nádrž proto nech nejdřív naplnit a čerpadlo zapni až potom."
       - "Voda odchází teplá (asi 80 °C). Potrubí ven veď izolovaným potrubím, ať nehřeje základnu."
+    settings:
+      - "Termosenzor v nádrži: zelená pod 80 °C. Drátem do tepidizéru."
+      - "Tepidizér: bez nastavení, zapíná ho termosenzor."
+    troubleshooting:
+      - "Tepidizér nehřeje → nad ním je méně než 400 kg vody: nech nádrž naplnit, čerpadlo zapni až potom."
+      - "Tepidizér hlásí přehřátí → termosenzor není propojený nebo má vyšší hodnotu: zkontroluj drát a 80 °C."
+      - "Voda z nádrže má bakterie → nestihla se prohřát: přidej pojistku z úrovně 4."
     schema:
       - 'IIIIII'
       - 'I V  I  <= ze sítka'
@@ -182,6 +203,12 @@ levels:
       - "Hned za nádrž na potrubí dej senzor bakterií v potrubí. Nastav ho, aby dával zelený signál pod 1 bakterií."
       - "Za senzor dej uzávěr kapalin a drátem ho propoj se senzorem. Otevře se, jen když je voda čistá."
       - "Když uzávěr zavře, voda stojí v potrubí uvnitř horké nádrže, dočistí se a pak teče dál. Nic dalšího není potřeba."
+    settings:
+      - "Senzor bakterií v potrubí: zelená pod 1 bakterií."
+      - "Uzávěr kapalin: bez nastavení, otevírá ho zelený signál ze senzoru."
+    troubleshooting:
+      - "Za uzávěrem neteče nic → senzor pořád vidí bakterie: potrubí před senzorem musí vést vnitřkem horké nádrže a nádrž musí mít 80 °C."
+      - "Bakterie projdou dál → senzor je nastavený obráceně (nad 1): přepni na pod 1."
     schema:
       - 'IIIIII'
       - 'I~~~PI'
@@ -232,8 +259,15 @@ levels:
       - "Potrubí ze sítka k horkému místu veď izolovaným potrubím z: {insulated}."
       - "Horkým místem proveď několik dlaždic tepelně vodivého potrubí z: {radiant}."
       - "Za horké místo dej senzor teploty v potrubí. Kdyby voda měla přes 95 °C, zkrať úsek tepelně vodivého potrubí."
-      - "Za něj senzor bakterií (zelená pod 1) a uzávěr kapalin, propojené drátem, stejně jako v úrovni 4."
+      - "Na konec horkého úseku (ještě v horkém místě) dej senzor bakterií (zelená pod 1) a uzávěr kapalin, propojené drátem. Zadržená voda tak zůstane horká a dočistí se."
       - "Dál veď vodu izolovaným potrubím k pitné vodě. Ochladí se až u spotřebičů."
+    settings:
+      - "Senzor teploty v potrubí: jen pro kontrolu, voda v horkém místě má mít 75–95 °C."
+      - "Senzor bakterií v potrubí: zelená pod 1. Uzávěr kapalin otevírá jeho signál."
+    troubleshooting:
+      - "Potrubí praská nebo se přehřívá → voda má přes 99 °C a vaří se: zkrať úsek tepelně vodivého potrubí."
+      - "Za uzávěrem neteče nic → voda má pod 75 °C: prodluž úsek v horkém místě nebo najdi teplejší místo."
+      - "Uzávěr zůstal zavřený natrvalo → senzor a uzávěr jsou za horkým místem a zadržená voda vychladla: přesuň je na konec horkého úseku."
     schema:
       - '  [ horké místo 80–95 °C ]'
       - 'S===rrrrrr===TGU=> pitná voda'
@@ -280,6 +314,12 @@ levels:
       - "Na strop komory postav parní turbínu tak, aby její vstupy byly v komoře. Z výstupu turbíny teče čistá voda 95 °C."
       - "Termosenzorem v komoře hlídej, ať teplota nepřesáhne to, co vydrží tepidizér. Při přehřátí ho vypni."
       - "Hlínu ze dna komory občas vykopej."
+    settings:
+      - "Termosenzor v komoře: zelená pod teplotou přehřátí tepidizéru − 30 °C (ocel: pod 290 °C). Drátem do tepidizéru."
+    troubleshooting:
+      - "Turbína stojí → pára má pod 125 °C nebo je jí málo: počkej, až se komora prohřeje, nebo přidej znečištěnou vodu."
+      - "Tepidizér nehřeje → nad ním je méně než 400 kg kapaliny: napouštěj víc znečištěné vody."
+      - "Turbína se vypíná přehřátím (nad 100 °C) → chlaď ji tepelně vodivým potrubím, jako v Parní místnosti."
     schema:
       - '  TTTTT  => voda 95 °C'
       - 'IIIIIIIII'

@@ -35,6 +35,11 @@ levels:
       - "Na každých 5 dupliňáků jeden difuzér."
       - "Nestav ho do uzavřené malé místnosti: při přetlaku nad 1,8 kg na buňku přestane vyrábět."
       - "Mezitím plánuj elektrolyzér (úroveň 3), řasy dojdou."
+    settings:
+      - "Kyslíkový difuzér: bez nastavení, potřebuje řasy ({algae}) a 120 W."
+    troubleshooting:
+      - "Difuzér nevyrábí a hlásí přetlak → kolem je přes 1,8 kg plynu na buňku: přesuň ho do většího prostoru."
+      - "Difuzér stojí bez řas → zásoba {algae} došla: hledej řasy nebo přejdi na elektrolyzér."
     schema:
       - 'obytná část:  dupl.  [D]  dupl.'
     legend:
@@ -61,6 +66,11 @@ levels:
       - "Dupliňáci do něj nosí řasy ({algae}) a vodu ({water}). Spotřebuje 0,3 kg/s vody."
       - "Znečištěnou vodu z terária musí dupliňáci vynášet. Vylij ji do nádrže, ne na podlahu."
       - "Terárium je doplněk. Hlavním zdrojem ať zůstane difuzér nebo elektrolyzér."
+    settings:
+      - "Terárium: bez nastavení, dupliňáci do něj nosí vodu a řasy."
+    troubleshooting:
+      - "Terárium stojí → je plné znečištěné vody: dupliňáci ji nevynášejí, zvyš prioritu."
+      - "Terárium nevyrábí → chybí {water} nebo {algae}: zkontroluj zásoby."
     schema:
       - '  * světlo'
       - ' [T] [T] [T]'
@@ -87,6 +97,12 @@ levels:
       - "Přiveď k němu potrubím vodu ({water}), 1 kg/s. Hodí se přebytek z koloběhu vody s toaletami."
       - "Vodík stoupá nahoru. Nad elektrolyzér, ke stropu místnosti, postav plynové čerpadlo a vodík odveď potrubím do výpusti plynu daleko od základny (nebo do úrovně 4)."
       - "Kyslík zůstane v místnosti a rozšíří se. Kdyby elektrolyzér hlásil přetlak, kyslík nemá kam odtékat: otevři místnost nebo ho rozveď."
+    settings:
+      - "Elektrolyzér: bez nastavení, 1 kg/s vody a 120 W."
+      - "Plynové čerpadlo u stropu: bez nastavení."
+    troubleshooting:
+      - "Elektrolyzér hlásí přetlak → kyslík ani vodík nemají kam odtékat: rozveď kyslík a vodík odčerpávej."
+      - "U dupliňáků je vodík → čerpadlo nestíhá nebo není u stropu: posuň ho výš nebo přidej druhé."
     schema:
       - ' P ==> vodík pryč'
       - '         '
@@ -126,6 +142,13 @@ levels:
       - "Hlavní výstup filtru (kyslík) veď do základny a rozveď výpustěmi plynu do obytných částí."
       - "Elektrolyzér vyrábí o trochu víc vodíku, než generátor spálí. Občas se proto na chvíli zastaví, to je normální. Pro plný výkon přidej druhý generátor."
       - "Kyslík má 70 °C. Výpusti dej do chladnějších míst nebo kyslíkové potrubí veď chladnou částí základny."
+    settings:
+      - "Plynový filtr: vodík. Odfiltrovaný výstup (vodík) do generátoru, hlavní výstup (kyslík) do základny."
+      - "Elektrolyzér, čerpadla a generátor: bez nastavení."
+    troubleshooting:
+      - "Elektrolyzér se pořád zastavuje → vodíkové potrubí je plné, generátor nestíhá: přidej druhý generátor."
+      - "Do základny jde i vodík → filtr je nastavený na jiný plyn: nastav vodík."
+      - "Sestava se nerozběhne → generátor potřebuje vodík a ten vyrobí až elektrolyzér: na začátku ji napájej z jiného zdroje."
     schema:
       - 'WWWWWW'
       - 'W P  W'
@@ -160,6 +183,11 @@ levels:
       - "Dupliňáci do něj nosí rez ({rust}) a sůl ({salt}). Za cyklus spotřebuje 450 kg rzi a 150 kg soli."
       - "Vedle kyslíku uvolní trochu chlóru. Chlór je těžší než kyslík, klesá dolů. Odčerpej ho ze dna místnosti, hodí se na čištění vody."
       - "Železnou rudu, kterou vyrobí, nech odnášet do skladu."
+    settings:
+      - "Rezový deoxidizér: bez nastavení, 60 W."
+    troubleshooting:
+      - "Deoxidizér stojí → chybí {rust} nebo {salt}, nebo je kolem přetlak (přes 1,8 kg na buňku)."
+      - "Dupliňáci se dusí u podlahy → drží se tam chlór: odčerpej ho ze dna místnosti."
     schema:
       - '   RR  -> kyslík'
       - '   RR'

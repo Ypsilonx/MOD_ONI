@@ -57,9 +57,15 @@ namespace BuildAdvisor.Core
                     report.Missing.Add($"{RoleLabel(role, report)}: {DescribeShortage(r)}");
             }
 
-            report.Steps = level.Steps.Select(step => RolePlaceholder.Replace(step, m => MaterialName(m.Groups[1].Value, report))).ToList();
+            report.Steps = ResolveTexts(level.Steps, report);
+            report.Settings = ResolveTexts(level.Settings, report);
+            report.Troubleshooting = ResolveTexts(level.Troubleshooting, report);
             return report;
         }
+
+        /// <summary>Dosadí do textů za „{role}“ konkrétní materiál.</summary>
+        private static System.Collections.Generic.List<string> ResolveTexts(System.Collections.Generic.List<string> texts, LevelReport level) =>
+            texts.Select(t => RolePlaceholder.Replace(t, m => MaterialName(m.Groups[1].Value, level))).ToList();
 
         /// <summary>
         /// Popisek role pro hráče: u stavebního materiálu „Materiál na X“ (název role je jen interní),

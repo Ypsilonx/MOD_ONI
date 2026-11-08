@@ -36,6 +36,12 @@ levels:
       - "Postav 1–2 latríny (na 4–6 dupliňáků). Dupliňáci do nich nosí hlínu: {dirt}."
       - "Ke dveřím, kudy se z místnosti odchází, postav umývadlo. Dupliňáci do něj nosí vodu v kbelících."
       - "Plné latríny se musí vybírat. Znečištěná hlína z nich ať jde do kompostu, ne na volno, protože uvolňuje znečištěný kyslík."
+    settings:
+      - "Latrína a umývadlo: bez nastavení."
+      - "Kompost: vyšší priorita, ať se znečištěná hlína odnáší hned."
+    troubleshooting:
+      - "Dupliňáci čurají na zem → latrína je plná nebo bez hlíny: zkontroluj zásobu {dirt} a vybírání latrín."
+      - "Místnost nedává bonus Latríny → má pod 12 nebo nad 64 buněk, chybí mycí místo, nebo je v ní průmyslový stroj."
     schema:
       - 'WWWWWWWWW'
       - 'W        W'
@@ -71,6 +77,13 @@ levels:
       - "Výstup sítka veď zpátky do vstupů záchodů. Na začátku smyčku naplň trochou čisté vody."
       - "Vstup umyvadla napoj na zdroj čisté vody bez bakterií (jezírko, pramen), ne na výstup sítka."
       - "Přebytek vody: po pár cyklech přibude. Řeší ho úroveň 4."
+    settings:
+      - "Záchody, umyvadlo a nádrž: bez nastavení."
+      - "Sítko na vodu: potřebuje filtr ({filter}) a 120 W."
+    troubleshooting:
+      - "Záchody nefungují a dupliňáci čurají na zem → výstup záchodů je ucpaný: zásobník je plný, sítko nestíhá nebo nemá filtr."
+      - "Záchody hlásí nedostatek vody → smyčka je prázdná: doplň čistou vodu."
+      - "Koupelna nemá bonus → chybí umyvadlo, je tam latrína nebo průmyslový stroj, nebo má místnost špatnou velikost (12–64 buněk)."
     schema:
       - '  koupelna:  T T U'
       - '             | | |'
@@ -113,6 +126,12 @@ levels:
       - "Výstup sítka veď přes 2 nádrže v uzavřené místnosti s plynem {chlorine}. Tam bakterie zmizí (detaily v návodu „Čištění znečištěné vody“, úroveň 2)."
       - "Čistou vodu sveď do další nádrže, zásobníku čisté vody. Z ní napoj záchody, umyvadla i sprchu."
       - "Na začátku smyčku naplň čistou vodou, aby měla z čeho brát, než se rozběhne."
+    settings:
+      - "Záchody, umyvadla, sprcha a nádrže: bez nastavení."
+      - "Chlórová místnost: viz Čištění znečištěné vody, úroveň 2."
+    troubleshooting:
+      - "V čisté vodě jsou bakterie → u nádrží v chlórové místnosti není chlór: zkontroluj přehled plynů."
+      - "Zásobník čisté vody se vyprazdňuje → voda někde uniká ze smyčky: projdi potrubí v přehledu kapalin."
     schema:
       - 'koupelna T T U U Sp'
       - '   ==> [R zásobník znečištěné] ==> sítko ==> [Cl: R R] ==> [R zásobník čisté]'
@@ -125,11 +144,12 @@ levels:
       "Cl": místnost s chlórem
   - name: Odvod přebytku vody
     note: >-
-      Smyčka vodu vyrábí. Nádrž s čistou vodou pošle signál, když je skoro plná, a uzávěr pustí přebytek
+      Smyčka vodu vyrábí. Když se nádrž s čistou vodou naplní, uzávěr pustí přebytek
       jinam (elektrolyzér na kyslík, zálivka, pítko).
     buildings:
       - buildingId: LiquidReservoir
       - buildingId: LiquidLogicValve
+      - buildingId: LogicGateNOT
       - buildingId: LogicWire
         count: 5
       - buildingId: LiquidConduit
@@ -137,13 +157,19 @@ levels:
     steps:
       - "Ze zásobníku čisté vody udělej odbočku na potrubí, které vede k jinému spotřebiči (elektrolyzér, zálivka)."
       - "Na odbočku dej uzávěr kapalin."
-      - "Automatizační port nádrže propoj drátem s uzávěrem. V nastavení nádrže zvol, aby dávala zelený signál, když je plná nad 90 % (a vypnula ho pod 70 %)."
+      - "Automatizační port nádrže propoj drátem přes hradlo NOT s uzávěrem. Nádrž sama dává zelenou, když je skoro prázdná, hradlo signál obrátí."
       - "Uzávěr se otevře jen při plné nádrži, takže koupelna má přednost a jinam teče jen přebytek."
       - "Zkontroluj i zásobník znečištěné vody. Pokud se plní, sítko nestíhá: přidej druhé sítko nebo zvyš zásobu filtru."
+    settings:
+      - "Nádrž s čistou vodou: dolní mez 70 %, horní mez 90 %. Nádrž dává zelenou, když klesne pod 70 %, a drží ji, dokud se nenaplní nad 90 %."
+      - "Hradlo NOT mezi nádrží a uzávěrem: obrátí signál, takže se uzávěr otevře, až je nádrž plná."
+    troubleshooting:
+      - "Přebytek neodtéká, nebo koupelně chybí voda → uzávěr se otvírá obráceně: mezi nádrží a uzávěrem chybí hradlo NOT."
+      - "Zásobník znečištěné vody se plní → sítko nestíhá: přidej druhé sítko nebo hlídej zásobu filtru."
     schema:
       - '[R zásobník čisté] ===+===> koupelna'
       - '        |            |'
-      - '      drát ------> [U] ===> elektrolyzér / zálivka'
+      - '      drát --NOT--> [U] ===> elektrolyzér / zálivka'
     legend:
-      R: nádrž na kapaliny (signál nad 90 %)
+      R: nádrž na kapaliny (meze 70 % / 90 %)
       U: uzávěr kapalin

@@ -83,6 +83,15 @@ levels:
       - "Chladicí smyčku naplň chladivem: {coolant}. Veď ji přes aquatuner a ven do místa, které chceš chladit."
       - "Kousek chladné smyčky (hned za aquatunerem) veď 5 dlaždicemi tepelně vodivého potrubí z: {radiant} přímo skrz turbínu, ať se nezahřeje nad 100 °C."
       - "Do komory napusť asi 1 dlaždici vody (zhruba 500–1000 kg) a aquatuner zapni. Prvních pár cyklů se komora zahřívá, turbína se rozběhne nad 125 °C."
+    settings:
+      - "Aquatuner: bez nastavení, běží, když má elektřinu a chladivo (hlídání teploty viz úroveň 2)."
+      - "Výpusť kapaliny (voda z turbíny): bez nastavení."
+    troubleshooting:
+      - "Turbína stojí a hlásí nízkou teplotu → pára má pod 125 °C: komora se ještě prohřívá, nebo je v ní moc vody. Počkej nebo vodu ubírej."
+      - "Turbína hlásí zablokované vstupy → v řadě 2 pod spodkem turbíny je dlaždice nebo budova: musí tam být volno."
+      - "Turbína se vypíná přehřátím (nad 100 °C) → skrz turbínu nevede chladné chladivo: veď tam smyčku hned za aquatunerem."
+      - "Aquatuner se přehřívá → komora je teplejší než jeho mez (125 °C + vliv materiálu): postav ho z lepšího materiálu ({tuner}) nebo přidej úroveň 2."
+      - "Prasklé potrubí s chladivem → chladivo v aquatuneru zamrzlo: použij znečištěnou vodu nebo hlídej teplotu (úroveň 2)."
     schema:
       - '  TTTTT  '
       - '  TrrrT  <- tepelně vodivé potrubí skrz turbínu'
@@ -116,6 +125,13 @@ levels:
       - "Do komory dej termosenzor. Nastav zelený signál pod teplotou o 30 °C nižší, než je teplota přehřátí aquatuneru (u oceli pod 290 °C)."
       - "Oba signály spoj hradlem AND a jeho výstup veď do automatizačního vstupu aquatuneru. Běží, jen když platí obě podmínky."
       - "Bez hradla stačí aspoň senzor teploty v potrubí. Hlídá, aby chladivo neklesalo moc nízko a nezamrzlo."
+    settings:
+      - "Senzor teploty v potrubí před aquatunerem: zelená nad 15 °C."
+      - "Termosenzor v komoře: zelená pod teplotou přehřátí aquatuneru − 30 °C (ocel: pod 290 °C)."
+      - "Hradlo AND: bez nastavení, výstup do automatizačního vstupu aquatuneru."
+    troubleshooting:
+      - "Aquatuner neběží vůbec → jeden ze signálů je pořád červený: zkontroluj obě hodnoty a dráty."
+      - "Chladivo je pořád moc teplé → 15 °C je na tvé potřeby vysoko: sniž hodnotu, ale drž ji aspoň 14 °C nad bodem tuhnutí chladiva."
     schema:
       - '[senzor teploty v potrubí] --+'
       - '                              AND --> aquatuner'
@@ -145,3 +161,7 @@ levels:
       - "Smyčku naplň: {coolant}. Každý kilogram nese dvakrát víc tepla než voda."
       - "Teplotu hlídej stejně jako v úrovni 2. Super chladivo nezamrzne, takže spodní hranici řešit nemusíš."
       - "Aquatuner z: {tuner}. S výkonnějším chladivem se komora zahřívá rychleji, materiál s vyšší teplotou přehřátí se vyplatí."
+    settings:
+      - "Senzor teploty v potrubí: zelená nad požadovanou teplotou chladiva. Zamrznutí hlídat nemusíš."
+    troubleshooting:
+      - "Komora se rychle přehřívá → super chladivo přenáší víc tepla: přidej druhou turbínu nebo postav aquatuner z odolnějšího materiálu ({tuner})."

@@ -48,6 +48,12 @@ namespace BuildAdvisor.Core.Model
         /// <summary>Postup stavby krok za krokem, v pořadí (v okně rozbalovací, číslovaný).</summary>
         public List<string> Steps { get; set; } = new List<string>();
 
+        /// <summary>Co nastavit v budovách, stručně „Budova: hodnota“ (v okně vždy vidět).</summary>
+        public List<string> Settings { get; set; } = new List<string>();
+
+        /// <summary>Řešení potíží „příznak → příčina → co udělat“ (v okně rozbalovací).</summary>
+        public List<string> Troubleshooting { get; set; } = new List<string>();
+
         /// <summary>Schéma rozmístění: řádky mřížky, znaky vysvětluje <see cref="Legend"/>.</summary>
         public List<string> Schema { get; set; } = new List<string>();
 

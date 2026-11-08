@@ -113,10 +113,10 @@ namespace BuildAdvisor.Core
                         problems.Add($"{where}: budova '{b.BuildingId}' odkazuje na neznámou roli '{b.RoleId}'");
                 }
 
-                foreach (var step in level.Steps)
-                    foreach (System.Text.RegularExpressions.Match m in RecipeEvaluator.RolePlaceholder.Matches(step))
+                foreach (var text in level.Steps.Concat(level.Settings).Concat(level.Troubleshooting))
+                    foreach (System.Text.RegularExpressions.Match m in RecipeEvaluator.RolePlaceholder.Matches(text))
                         if (!roleIds.Contains(m.Groups[1].Value))
-                            problems.Add($"{where}: postup odkazuje na neznámou roli '{m.Value}'");
+                            problems.Add($"{where}: text odkazuje na neznámou roli '{m.Value}'");
             }
             return problems;
         }

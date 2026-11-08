@@ -40,8 +40,8 @@ namespace BuildAdvisor.UI
         private int selected;
         private RecipeReport report;
 
-        /// <summary>Indexy úrovní vybraného návodu s rozbaleným postupem stavby.</summary>
-        private readonly HashSet<int> expandedSteps = new HashSet<int>();
+        /// <summary>Rozbalené sekce vybraného návodu, klíč „sekce:index úrovně“ (např. „steps:0“).</summary>
+        private readonly HashSet<string> expanded = new HashSet<string>();
 
         private GUIStyle text;
         private GUIStyle header;
@@ -162,7 +162,7 @@ namespace BuildAdvisor.UI
                 {
                     selected = i;
                     detailScroll = Vector2.zero;
-                    expandedSteps.Clear();
+                    expanded.Clear();
                     Refresh();
                 }
             }
@@ -253,7 +253,15 @@ namespace BuildAdvisor.UI
                 GUILayout.Label(string.Join("   ", level.Level.Legend.Select(kv => $"{kv.Key} = {kv.Value}")), text);
             }
 
-            DrawSteps(index, level);
+            if (level.Settings.Count > 0)
+            {
+                GUILayout.Label("<b>Nastavení budov</b>", text);
+                foreach (var setting in level.Settings)
+                    GUILayout.Label($"• {setting}", text);
+            }
+
+            DrawCollapsible($"steps:{index}", "Postup stavby", "kroků", level.Steps, numbered: true);
+            DrawCollapsible($"trouble:{index}", "Když to nefunguje", "bodů", level.Troubleshooting, numbered: false);
         }
 
         /// <summary>Řádek „popisek: nejlepší materiál“ a případně tip na lepší.</summary>
@@ -265,24 +273,29 @@ namespace BuildAdvisor.UI
                 GUILayout.Label($"        tip: lepší je {DescribeChoice(r.BetterOption)}", text);
         }
 
-        /// <summary>Tlačítko „Postup stavby“ a po rozbalení číslované kroky s dosazenými materiály.</summary>
-        private void DrawSteps(int index, LevelReport level)
+        /// <summary>Rozbalovací seznam: tlačítko „▶ Nadpis (N jednotek)“ a po rozbalení položky.</summary>
+        /// <param name="key">Klíč stavu rozbalení (sekce + úroveň).</param>
+        /// <param name="title">Nadpis sekce.</param>
+        /// <param name="unit">Jednotka počtu v tlačítku („kroků“).</param>
+        /// <param name="items">Položky; prázdný seznam = sekce se nezobrazí.</param>
+        /// <param name="numbered">Číslovat položky (postup), jinak odrážky.</param>
+        private void DrawCollapsible(string key, string title, string unit, List<string> items, bool numbered)
         {
-            if (level.Steps.Count == 0)
+            if (items.Count == 0)
                 return;
-            bool expanded = expandedSteps.Contains(index);
-            string label = expanded ? "▼ Skrýt postup stavby" : $"▶ Postup stavby ({level.Steps.Count} kroků)";
+            bool isOpen = expanded.Contains(key);
+            string label = isOpen ? $"▼ Skrýt: {title}" : $"▶ {title} ({items.Count} {unit})";
             if (GUILayout.Button(label, GUILayout.ExpandWidth(false)))
             {
-                if (expanded)
-                    expandedSteps.Remove(index);
+                if (isOpen)
+                    expanded.Remove(key);
                 else
-                    expandedSteps.Add(index);
+                    expanded.Add(key);
             }
-            if (!expanded)
+            if (!isOpen)
                 return;
-            for (int i = 0; i < level.Steps.Count; i++)
-                GUILayout.Label($"<b>{i + 1}.</b> {level.Steps[i]}", text);
+            for (int i = 0; i < items.Count; i++)
+                GUILayout.Label(numbered ? $"<b>{i + 1}.</b> {items[i]}" : $"• {items[i]}", text);
         }
 
         /// <summary>Odstavec „Nadpis: text“, prázdný text se vynechá.</summary>

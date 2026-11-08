@@ -63,6 +63,12 @@ namespace BuildAdvisor.Core.Model
         /// <summary>Postup stavby s dosazenými materiály (místo „{role}“ název nejlepšího materiálu).</summary>
         public List<string> Steps { get; set; } = new List<string>();
 
+        /// <summary>Nastavení budov s dosazenými materiály.</summary>
+        public List<string> Settings { get; set; } = new List<string>();
+
+        /// <summary>Řešení potíží s dosazenými materiály.</summary>
+        public List<string> Troubleshooting { get; set; } = new List<string>();
+
         /// <summary>Co chybí, česky pro hráče; prázdné = úroveň jde postavit.</summary>
         public List<string> Missing { get; set; } = new List<string>();
 

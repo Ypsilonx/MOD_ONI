@@ -49,6 +49,10 @@ levels:
     steps:
       - Vykopej místnost 8×6.
       - Obezdi ji izolačními dlaždicemi.
+    settings:
+      - 'Termosenzor: zelená pod 80 °C'
+    troubleshooting:
+      - 'Turbína stojí → pára pod 125 °C → přidej vodu'
     schema:
       - 'IIIII'
       - 'ITTTI'
@@ -83,6 +87,8 @@ levels:
             Assert.Equal(MaterialState.Any, level.Roles[0].State);
 
             Assert.Equal(new[] { "Vykopej místnost 8×6.", "Obezdi ji izolačními dlaždicemi." }, level.Steps);
+            Assert.Equal("Termosenzor: zelená pod 80 °C", Assert.Single(level.Settings));
+            Assert.Single(level.Troubleshooting);
             Assert.Equal(2, level.Schema.Count);
             Assert.Equal("izolace", level.Legend["I"]);
         }
