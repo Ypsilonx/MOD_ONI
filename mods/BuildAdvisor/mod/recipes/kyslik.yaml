@@ -1,0 +1,168 @@
+# Zdroje kyslíku. Čísla ověřena v kódu hry (U59, 2026-11-08): MineralDeoxidizerConfig, AlgaeHabitatConfig,
+# ElectrolyzerConfig (maxMass 1,8 kg), HydrogenGeneratorConfig (0,1 kg/s H2 = 800 W), RustDeoxidizerConfig,
+# GasPumpConfig, GasFilterConfig, DUPLICANTSTATS (dupliňák dýchá 0,1 kg/s O2).
+id: oxygen
+name: Zdroje kyslíku
+problem: Dupliňáci potřebují dýchat. Každý spotřebuje 0,1 kg/s kyslíku (60 kg za cyklus) a vydechuje CO₂.
+principle: >-
+  Kyslík vyrábí budovy z řas, vody nebo rzi. Na začátku stačí řasy, ty ale rychle dojdou. Dlouhodobé řešení
+  je elektrolyzér: z 1 kg/s vody udělá 888 g/s kyslíku (asi na 8 dupliňáků) a 112 g/s vodíku. Vodík spálený
+  ve vodíkovém generátoru dá víc elektřiny, než celá sestava spotřebuje.
+pitfalls:
+  - "Elektrolyzér, kyslíkový difuzér i rezový deoxidizér přestanou vyrábět, když je v jejich okolí víc než 1,8 kg plynu na buňku. Kyslík musí mít kam odtékat."
+  - "Kyslík z elektrolyzéru má 70 °C a hřeje základnu. U velkých sestav ho veď přes chlazení nebo do chladné části základny."
+  - "Vodík je lehčí než kyslík a stoupá nahoru, CO₂ je těžší a klesá dolů. Toho využívá většina sestav."
+  - "Kyslíkový difuzér spotřebuje 0,55 kg/s řas, tedy 330 kg za cyklus. Bez farmy na řasy vydrží jen na začátek."
+  - "Elektrolyzér potřebuje 1 kg/s vody (600 kg za cyklus). Napoj ho na přebytek z koloběhu vody s toaletami nebo na sítko."
+sources:
+  - "Kód hry (U59): ElectrolyzerConfig, HydrogenGeneratorConfig, MineralDeoxidizerConfig, AlgaeHabitatConfig, RustDeoxidizerConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Electrolyzer
+levels:
+  - name: Kyslíkový difuzér (řasy)
+    note: Začátek hry. Jeden difuzér stačí asi na 5 dupliňáků, ale spotřebuje hodně řas.
+    buildings:
+      - buildingId: MineralDeoxidizer
+        count: 2
+    roles:
+      - id: algae
+        name: Řasy do difuzéru
+        category: Algae
+        state: Solid
+        minKg: 1000
+    steps:
+      - "Postav kyslíkový difuzér (1×2) doprostřed obytné části, kde se dupliňáci nejvíc pohybují. Potřebuje 120 W."
+      - "Dupliňáci do něj nosí řasy: {algae}. Jeden difuzér spotřebuje 330 kg za cyklus, hlídej zásobu."
+      - "Na každých 5 dupliňáků jeden difuzér."
+      - "Nestav ho do uzavřené malé místnosti: při přetlaku nad 1,8 kg na buňku přestane vyrábět."
+      - "Mezitím plánuj elektrolyzér (úroveň 3), řasy dojdou."
+    schema:
+      - 'obytná část:  dupl.  [D]  dupl.'
+    legend:
+      D: kyslíkový difuzér
+  - name: Řasové terárium (doplněk bez elektřiny)
+    note: >-
+      Malý doplněk. Dá 40 g/s kyslíku (necelá polovina dupliňáka), pohlcuje trochu CO₂ a ve světle vyrábí o 10 % víc.
+      Potřebuje vodu a řasy a vyrábí znečištěnou vodu.
+    buildings:
+      - buildingId: AlgaeHabitat
+        count: 3
+    roles:
+      - id: algae
+        name: Řasy do terária
+        category: Algae
+        state: Solid
+        minKg: 100
+      - id: water
+        name: Voda do terária
+        category: Water
+        state: Liquid
+    steps:
+      - "Postav terárium (1×2) do obytné části, ideálně pod světlo (o 10 % víc kyslíku)."
+      - "Dupliňáci do něj nosí řasy ({algae}) a vodu ({water}). Spotřebuje 0,3 kg/s vody."
+      - "Znečištěnou vodu z terária musí dupliňáci vynášet. Vylij ji do nádrže, ne na podlahu."
+      - "Terárium je doplněk. Hlavním zdrojem ať zůstane difuzér nebo elektrolyzér."
+    schema:
+      - '  * světlo'
+      - ' [T] [T] [T]'
+    legend:
+      T: řasové terárium
+  - name: Elektrolyzér (jednoduchý)
+    note: >-
+      Z vody kyslík a vodík, 120 W. Vodík tu jen odvětráváš, plný potenciál vodíku využívá až úroveň 4.
+    buildings:
+      - buildingId: Electrolyzer
+      - buildingId: GasPump
+      - buildingId: GasVent
+      - buildingId: LiquidConduit
+        count: 20
+      - buildingId: GasConduit
+        count: 20
+    roles:
+      - id: water
+        name: Voda do elektrolyzéru
+        category: Water
+        state: Liquid
+    steps:
+      - "Postav elektrolyzér (2×2) na okraj obytné části, kde má kyslík volný prostor k šíření."
+      - "Přiveď k němu potrubím vodu ({water}), 1 kg/s. Hodí se přebytek z koloběhu vody s toaletami."
+      - "Vodík stoupá nahoru. Nad elektrolyzér, ke stropu místnosti, postav plynové čerpadlo a vodík odveď potrubím do výpusti plynu daleko od základny (nebo do úrovně 4)."
+      - "Kyslík zůstane v místnosti a rozšíří se. Kdyby elektrolyzér hlásil přetlak, kyslík nemá kam odtékat: otevři místnost nebo ho rozveď."
+    schema:
+      - ' P ==> vodík pryč'
+      - '         '
+      - '   EE    -> kyslík do základny'
+      - '   EE  <== voda'
+    legend:
+      E: elektrolyzér (2×2)
+      P: plynové čerpadlo (u stropu, nasává vodík)
+  - name: Soběstačný elektrolyzér (SPOM)
+    note: >-
+      Uzavřená místnost s elektrolyzérem. Čerpadla nasávají plyn, filtr oddělí vodík do vodíkového generátoru
+      a kyslík jde potrubím do základny. Generátor (800 W) pokryje elektrolyzér, čerpadla i filtr (asi 720 W)
+      a ještě trochu zbude.
+    buildings:
+      - buildingId: Electrolyzer
+      - buildingId: GasPump
+        count: 2
+      - buildingId: GasFilter
+      - buildingId: HydrogenGenerator
+      - buildingId: GasVent
+        count: 3
+      - buildingId: GasConduit
+        count: 30
+      - buildingId: LiquidConduit
+        count: 10
+    roles:
+      - id: water
+        name: Voda do elektrolyzéru
+        category: Water
+        state: Liquid
+    steps:
+      - "Postav uzavřenou místnost 4 dlaždice širokou a 3 vysokou, bez dveří (dupliňáci dovnitř nemusí)."
+      - "Na podlahu postav elektrolyzér a přiveď k němu vodu ({water}), 1 kg/s."
+      - "Do místnosti postav 2 plynová čerpadla (každé 0,5 kg/s, dohromady stačí na celý výkon elektrolyzéru). Jedno ke stropu, druhé dolů."
+      - "Výstupy obou čerpadel spoj do jednoho plynového potrubí a veď ho do plynového filtru nastaveného na vodík."
+      - "Odfiltrovaný výstup filtru (vodík) veď do vodíkového generátoru mimo místnost. Generátor napoj do elektrické sítě, ze které jede elektrolyzér, čerpadla i filtr."
+      - "Hlavní výstup filtru (kyslík) veď do základny a rozveď výpustěmi plynu do obytných částí."
+      - "Elektrolyzér vyrábí o trochu víc vodíku, než generátor spálí. Občas se proto na chvíli zastaví, to je normální. Pro plný výkon přidej druhý generátor."
+      - "Kyslík má 70 °C. Výpusti dej do chladnějších míst nebo kyslíkové potrubí veď chladnou částí základny."
+    schema:
+      - 'WWWWWW'
+      - 'W P  W'
+      - 'W EE W'
+      - 'W EEPW ==> filtr F ==(vodík)==> generátor G'
+      - 'WWWWWW          ==(kyslík)==> výpusti v základně'
+    legend:
+      W: plynotěsná zeď
+      E: elektrolyzér
+      P: plynové čerpadlo
+      F: plynový filtr (vodík)
+      G: vodíkový generátor
+  - name: Rezový deoxidizér (když chybí voda)
+    note: >-
+      Z rzi (0,75 kg/s) a soli (0,25 kg/s) vyrobí 0,57 kg/s kyslíku, trochu chlóru a železnou rudu. Jen 60 W.
+      Hodí se, když je málo vody. Chlór se dá využít v chlórové místnosti na čištění vody.
+    buildings:
+      - buildingId: RustDeoxidizer
+    roles:
+      - id: rust
+        name: Rez do deoxidizéru
+        category: Rust
+        state: Solid
+        minKg: 450
+      - id: salt
+        name: Sůl do deoxidizéru
+        category: Salt
+        state: Solid
+        minKg: 150
+    steps:
+      - "Postav rezový deoxidizér (2×3) na okraj obytné části."
+      - "Dupliňáci do něj nosí rez ({rust}) a sůl ({salt}). Za cyklus spotřebuje 450 kg rzi a 150 kg soli."
+      - "Vedle kyslíku uvolní trochu chlóru. Chlór je těžší než kyslík, klesá dolů. Odčerpej ho ze dna místnosti, hodí se na čištění vody."
+      - "Železnou rudu, kterou vyrobí, nech odnášet do skladu."
+    schema:
+      - '   RR  -> kyslík'
+      - '   RR'
+      - '   RR  (chlór klesá dolů)'
+    legend:
+      R: rezový deoxidizér (2×3)
