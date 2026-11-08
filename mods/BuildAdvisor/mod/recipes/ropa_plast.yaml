@@ -1,0 +1,167 @@
+# Ropa a plast. Čísla ověřena v kódu hry (U59, 2026-11-08): OilRefineryConfig (10 kg/s ropy → 5 kg/s petroleje
+# + 0,09 kg/s zemního plynu, 480 W, obsluha, přetlak 5 kg), OilWellCapConfig + OilWellCap (1 kg/s vody → 3,33 kg/s
+# ropy 90 °C, tlak plynu, staví se na ropné ložisko), PolymerizerConfig (0,833 kg/s petroleje → 0,5 kg/s plastu,
+# 32 kW tepla), PetroleumGeneratorConfig (2 kW z 2 kg/s, CO₂ 0,5 kg/s, znečištěná voda 0,75 kg/s).
+id: oil_plastic
+name: Ropa, petrolej a plast
+problem: >-
+  Potřebuješ plast (těsnění turbíny, pohodlné postele, izolace), nebo víc elektřiny, než dá uhlí a zemní plyn.
+principle: >-
+  Ropu čerpáš z ropných jezírek, nebo ji vyrábí ropný vrt z vody. Rafinerie ropy z ní udělá polovinu petroleje
+  a trochu zemního plynu. Z petroleje dělá polymerizátor plast, nebo ho spálí ropný generátor (2 kW).
+  Všechny tyto budovy hodně topí, nejlépe stojí u parní místnosti.
+pitfalls:
+  - "Polymerizátor vydá 32 kW tepla, ropný generátor 20 kW, rafinerie ropy 10 kW. Bez odvodu tepla přehřejí okolí."
+  - "Rafinerie ropy se zastaví, když je kolem přes 5 kg plynu na buňku. Zemní plyn, který vypouští, odčerpávej (palivo pro generátor)."
+  - "Ropný vrt se staví jen na ropné ložisko. Tlak plynu v něm roste a dupliňák ho musí občas uvolnit, jinak se vrt zastaví."
+  - "Ropa z vrtu má 90 °C a teče na zem, ne do potrubí. Pod vrtem musí být místo, kde ji čerpadlo nasaje."
+sources:
+  - "Kód hry (U59): OilRefineryConfig, OilWellCapConfig, OilWellCap, PolymerizerConfig, PetroleumGeneratorConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Oil_Refinery
+levels:
+  - name: Rafinerie ropy u ropného jezírka
+    note: >-
+      Rafinerie zpracuje 10 kg/s ropy na 5 kg/s petroleje a 0,09 kg/s zemního plynu. Spotřebuje 480 W
+      a musí ji obsluhovat dupliňák.
+    buildings:
+      - buildingId: LiquidPump
+      - buildingId: OilRefinery
+      - buildingId: LiquidReservoir
+      - buildingId: GasPump
+      - buildingId: LiquidConduit
+        count: 30
+      - buildingId: GasConduit
+        count: 20
+    roles:
+      - id: crude
+        name: Ropa
+        category: CrudeOil
+        state: Liquid
+    steps:
+      - "Do ropného jezírka ({crude}) postav čerpadlo kapalin a ropu veď potrubím do rafinerie ropy (4×4)."
+      - "Výstup petroleje veď do nádrže na kapaliny."
+      - "Rafinerie vypouští zemní plyn do okolí. Postav vedle ní plynové čerpadlo a plyn veď do generátoru na zemní plyn (návod Elektřina, úroveň 3)."
+      - "Rafinerii dej mimo obytnou část: topí 10 kW a dupliňák u ní pracuje."
+    settings:
+      - "Rafinerie ropy: bez nastavení, běží, dokud má ropu a obsluhu."
+      - "Plynové čerpadlo u rafinerie: bez nastavení."
+    troubleshooting:
+      - "Rafinerie stojí s hlášením přetlaku → kolem je přes 5 kg plynu na buňku: odčerpávej zemní plyn."
+      - "Rafinerie stojí → nikdo ji neobsluhuje, nebo nemá ropu ({crude})."
+      - "Nádrž s petrolejem je plná → rafinerie má ucpaný výstup: petrolej spotřebuj (úrovně 3 a 4)."
+    schema:
+      - '  ~~[P]~~ ===> [RRRR] ===> [N petrolej]'
+      - '               [RRRR]  [Pg] ===> zemní plyn ke generátoru'
+    legend:
+      "~": ropa
+      P: čerpadlo kapalin
+      R: rafinerie ropy (4×4)
+      N: nádrž na kapaliny
+      Pg: plynové čerpadlo
+  - name: Ropný vrt (ropa z vody)
+    note: >-
+      Ropný vrt na ropném ložisku udělá z 1 kg/s vody 3,33 kg/s ropy o 90 °C (240 W). Ropa teče na zem pod vrt.
+      Tlak plynu v něm roste, dupliňák ho občas uvolní a vypustí zemní plyn do okolí.
+    buildings:
+      - buildingId: OilWellCap
+      - buildingId: LiquidPump
+      - buildingId: LiquidConduit
+        count: 30
+    roles:
+      - id: water
+        name: Voda do vrtu
+        category: Water
+        state: Liquid
+    steps:
+      - "Najdi ropné ložisko (v ropném biomu) a postav na něj ropný vrt (4×4)."
+      - "Přiveď k vrtu vodu ({water}), 1 kg/s (600 kg za cyklus). Musí být čistá, znečištěnou vrt nebere."
+      - "Kolem vrtu udělej uzavřenou místnost s podlahou, kam ropa steče. Na dno postav čerpadlo kapalin a ropu veď do rafinerie."
+      - "Zemní plyn, který se uvolní při vypouštění tlaku, odčerpej plynovým čerpadlem."
+    settings:
+      - "Ropný vrt: bez nastavení. Uvolňování tlaku dělá dupliňák sám, priorita podle vrtu."
+    troubleshooting:
+      - "Vrt stojí s plným tlakem → nikdo neuvolnil tlak: zvyš prioritu vrtu."
+      - "Vrt nevyrábí → chybí voda ({water}) nebo elektřina."
+      - "Ropa se rozlévá po okolí → místnost kolem vrtu není uzavřená: postav zdi a podlahu."
+    schema:
+      - 'WWWWWWWW'
+      - 'W [VVVV] W  <== voda'
+      - 'W [VVVV] W'
+      - 'W~~~~[P]~W ===> ropa do rafinerie'
+      - 'WWWWWWWW'
+    legend:
+      V: ropný vrt (na ložisku)
+      P: čerpadlo kapalin
+      "~": ropa
+  - name: Plast z polymerizátoru
+    note: >-
+      Polymerizátor udělá z 0,833 kg/s petroleje 0,5 kg/s plastu (po 30 kg kusech), trochu páry a CO₂.
+      Vydá 32 kW tepla, proto patří do parní místnosti nebo vedle ní.
+    buildings:
+      - buildingId: Polymerizer
+      - buildingId: LiquidConduit
+        count: 20
+      - buildingId: StorageLocker
+    roles:
+      - id: petroleum
+        name: Petrolej do polymerizátoru
+        category: Petroleum
+        state: Liquid
+    steps:
+      - "Postav polymerizátor (3×3) do komory parní místnosti nebo hned vedle. Jeho teplo pak pohání turbínu."
+      - "Přiveď petrolej ({petroleum}) potrubím z nádrže po rafinerii."
+      - "Plast padá na zem v kusech po 30 kg. Truhlu na plast postav kousek od komory, kde dupliňákovi není horko."
+      - "Pára a CO₂ z polymerizátoru zůstanou v místnosti. V parní komoře to nevadí."
+    settings:
+      - "Polymerizátor: bez nastavení."
+      - "Truhla na plast: povolený jen plast."
+    troubleshooting:
+      - "Polymerizátor se přehřívá → nemá kam dávat 32 kW tepla: postav ho do parní místnosti nebo chlaď okolí."
+      - "Polymerizátor nevyrábí → chybí petrolej ({petroleum}) nebo elektřina."
+    schema:
+      - 'parní komora:  I  [PPP]  I  <== petrolej'
+      - '               I  [PPP]  I'
+      - '               I~~[PPP]~~I  -> plast ven do truhly'
+    legend:
+      P: polymerizátor (3×3)
+      I: izolace komory
+      "~": voda v komoře
+  - name: Ropný generátor
+    note: >-
+      Ropný generátor dá 2000 W ze 2 kg/s petroleje. Vypouští CO₂ (0,5 kg/s, 110 °C) a znečištěnou vodu (0,75 kg/s)
+      a topí 20 kW. Řídí ho chytrá baterie stejně jako generátor na zemní plyn.
+    buildings:
+      - buildingId: PetroleumGenerator
+      - buildingId: BatterySmart
+      - buildingId: LogicWire
+        count: 5
+      - buildingId: LiquidConduit
+        count: 20
+      - buildingId: HighWattageWire
+        count: 20
+    roles:
+      - id: petroleum
+        name: Palivo do generátoru
+        category: Petroleum
+        state: Liquid
+    steps:
+      - "Postav ropný generátor (3×4) mimo obytnou část, nejlépe nad jímku na CO₂ (vypouští 0,5 kg/s)."
+      - "Přiveď petrolej ({petroleum}) potrubím. Při plném chodu spálí 1200 kg za cyklus."
+      - "Znečištěnou vodu z generátoru odčerpej do sítka. Vyčištěnou ji můžeš poslat do ropného vrtu."
+      - "Generátor dá 2 kW: připoj ho silnoproudým drátem a rozveď přes transformátory (návod Elektřina, úroveň 4)."
+      - "Chytrou baterii propoj drátem s generátorem, ať pálí jen při potřebě."
+    settings:
+      - "Chytrá baterie: dolní mez 20 %, horní mez 90 %, drát přímo do generátoru."
+    troubleshooting:
+      - "Obyčejný drát se přetěžuje → generátor dá 2 kW, obyčejný drát unese 1 kW: použij silnoproudý."
+      - "Kolem generátoru je horko a CO₂ → je to normální výstup: jímka na CO₂ a odvod tepla."
+      - "Generátor stojí → nemá petrolej ({petroleum}), nebo chytrá baterie hlásí plno."
+    schema:
+      - '[N petrolej] ===> [GGG] --silnoproud--> transformátory'
+      - '                  [GGG] -- [SB]'
+      - '                  [GGG]     |'
+      - '                  [GGG] <---+ drát'
+    legend:
+      N: nádrž s petrolejem
+      G: ropný generátor (3×4)
+      SB: chytrá baterie
