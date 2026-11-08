@@ -49,7 +49,8 @@ namespace BuildAdvisor.Colony
         /// <summary>Převede prvek hry na ElementInfo (°C, název bez značek, tagy kategorií).</summary>
         private static ElementInfo ToInfo(Element e, WorldInventory inventory, DiscoveredResources discovered)
         {
-            var tags = new HashSet<string>(e.oreTags.Select(t => t.Name)) { e.materialCategory.Name };
+            // Vlastní tag prvku (= jeho ID, např. "ChlorineGas") umožní roli chtít konkrétní prvek.
+            var tags = new HashSet<string>(e.oreTags.Select(t => t.Name)) { e.materialCategory.Name, e.tag.Name };
             return new ElementInfo
             {
                 Id = e.id.ToString(),

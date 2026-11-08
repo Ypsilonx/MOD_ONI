@@ -40,7 +40,10 @@ namespace BuildAdvisor.Core.Model
         /// <summary>Název pro hráče (např. „Izolace stěn“).</summary>
         public string Name { get; set; }
 
-        /// <summary>Tag kategorie materiálu ve hře (např. "Metal", "RefinedMetal", "BuildableRaw"); null = libovolná.</summary>
+        /// <summary>
+        /// Tag kategorie materiálu ve hře (např. "Metal", "RefinedMetal", "BuildableRaw"), nebo ID konkrétního
+        /// prvku (např. "ChlorineGas"); null = libovolná.
+        /// </summary>
         public string Category { get; set; }
 
         /// <summary>Požadované skupenství.</summary>

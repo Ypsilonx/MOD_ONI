@@ -1,0 +1,297 @@
+# Čištění znečištěné vody. Čísla ověřena v kódu hry (U59, 2026-11-08): FoodGerms, WaterPurifierConfig,
+# LiquidHeaterConfig, ConduitDiseaseManager, DiseaseContainers (vliv prostředí na nádrže),
+# elements/*.yaml. Úrovně 1–5 jsou běžné komunitní postupy (chlórové nádrže doplnil
+# uživatel ze zkušenosti), úroveň 6 je pokročilá a je potřeba ji vyzkoušet v sandboxu.
+id: water_purification
+name: Čištění znečištěné vody
+problem: >-
+  Máš znečištěnou vodu (z toalet, umyvadel, jezírek) a potřebuješ z ní vodu na pití, sprchy, vaření nebo
+  elektrolyzér. Znečištěná voda navíc na volné ploše uvolňuje znečištěný kyslík.
+principle: >-
+  Čištění má dva kroky. 1) Sítko na vodu udělá ze znečištěné vody čistou: 5 kg/s vody za 1 kg/s písku nebo
+  regolitu, vedle vznikne 0,2 kg/s znečištěné hlíny. Bakterie otravy jídlem ale projdou do vody (asi 3/4 z nich).
+  2) Bakterie zabije chlór nebo teplota. Voda v nádrži (Liquid Reservoir) je vystavená prostředí, ve kterém
+  nádrž stojí: v chlóru mají bakterie poločas 10 s. Voda v potrubí prostředí nevnímá, ovlivňuje ji jen její
+  teplota: mezi 5 a 40 °C bakterie nehynou, nad 40 °C začnou hynout a nad 75 °C zmizí během desítek sekund.
+pitfalls:
+  - "Voda ze sítka obsahuje bakterie. Na toalety, zálivku a elektrolyzér stačí, na pití, sprchy a vaření ne."
+  - Znečištěná voda a znečištěná hlína na vzduchu uvolňují znečištěný kyslík. Drž je v potrubí, v nádržích nebo pod vodou.
+  - Toalety vyrobí víc znečištěné vody, než spotřebují. Uzavřená smyčka toalet bez odbočky na přebytek časem přeteče.
+  - Ve znečištěné vodě se bakterie množí, v čisté jen pomalu hynou (poločas asi 20 cyklů). Samo odstáním se voda nevyčistí.
+  - "Chlór kolem potrubí nepomůže, potrubí ho k vodě nepustí. Chlór funguje jen na vodu, která stojí v nádržích v chlóru."
+  - Voda v potrubí nad 99 °C se vaří a potrubí poškodí. Při ohřevu teplem z okolí hlídej teplotu.
+  - Tepidizér se sám nevypne a hřeje, dokud se nepřehřeje (125 °C + vliv materiálu). Vždy ho řiď termosenzorem.
+sources:
+  - "Kód hry (U59): Klei.AI.FoodGerms, WaterPurifierConfig, LiquidHeaterConfig, ConduitDiseaseManager, DiseaseContainers"
+  - https://oxygennotincluded.wiki.gg/wiki/Liquid_Tepidizer
+  - https://kleiforums.com/forums/topic/84099-germs-in-water/
+levels:
+  - name: Sítko na vodu (bakterie zůstanou)
+    note: >-
+      Nejlevnější začátek. Voda je čistá, ale s bakteriemi, takže jen na toalety, zálivku a elektrolyzér.
+    buildings:
+      - buildingId: LiquidPump
+      - buildingId: WaterPurifier
+      - buildingId: LiquidConduit
+        count: 20
+      - buildingId: Compost
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+    steps:
+      - "Najdi zdroj znečištěné vody (jezírko, nádrž za toaletami) a postav do něj čerpadlo kapalin. Musí být pod hladinou."
+      - "Vedle postav sítko na vodu (4×3, stojí na podlaze). Potřebuje 120 W."
+      - "Z čerpadla veď potrubí do vstupu sítka. Výstup sítka (čistá voda) veď k toaletám, zálivce nebo elektrolyzéru."
+      - "Do sítka nosí dupliňáci filtr: {filter}. Při plném provozu spotřebuje 1 kg/s, zhruba 600 kg za cyklus. Měj ho ve skladu dost."
+      - "Znečištěnou hlínu ze sítka nech nosit do kompostu, ať zbytečně neleží na vzduchu."
+      - "Výstup sítka nevoď do pitné vody, sprch ani do kuchyně. Na to jsou úrovně 2 a dál."
+    schema:
+      - '~~~P    SSSS'
+      - '~~~~ ===SSSS===> do toalet'
+      - '~~~~    SSSS'
+    legend:
+      "~": znečištěná voda
+      P: čerpadlo kapalin
+      S: sítko na vodu
+      "=": potrubí
+  - name: Nádrže v chlórové místnosti
+    note: >-
+      Bez ohřevu a téměř bez elektřiny. Voda ze sítka protéká nádržemi, které stojí v místnosti plné chlóru.
+      Bakterie na vodě v nádrži mají v chlóru poločas 10 s, takže voda odchází čistá. Postup ověřený hráči.
+    buildings:
+      - buildingId: WaterPurifier
+      - buildingId: LiquidReservoir
+        count: 2
+      - buildingId: ManualPressureDoor
+      - buildingId: GasPump
+      - buildingId: LiquidConduit
+        count: 25
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+      - id: chlorine
+        name: Plyn do místnosti
+        category: ChlorineGas
+        state: Gas
+    steps:
+      - "Postav sítko jako v úrovni 1."
+      - "Vedle postav uzavřenou místnost, do které se vejdou 2 nádrže na kapaliny (každá 2×3) vedle sebe. Vstup jen přes ruční přetlakové dveře, ať chlór neuniká."
+      - "Do místnosti postav 2 nádrže na kapaliny. Výstup sítka veď do první, výstup první do druhé, výstup druhé ke spotřebičům (pitná voda, sprchy, kuchyně)."
+      - "Místnost naplň plynem: {chlorine}. Ze zásobníku chlóru ho dopravíš plynovým čerpadlem, nebo do místnosti dej bělicí kámen, ten chlór uvolňuje sám."
+      - "Původní vzduch z místnosti odčerpej. Chlór musí být v buňkách přímo u nádrží, hlavně u jejich spodku."
+      - "Pozor na CO₂: je těžší než chlór a klesá dolů. Když se dostane k nádržím, chlór nefunguje. Místnost musí být těsná."
+      - "Kontrola: v přehledu bakterií (overlay) musí být výstup druhé nádrže bez bakterií."
+    schema:
+      - 'WWWWWWWW'
+      - 'W cccc W'
+      - 'W RRRR W'
+      - 'D RRRR W=> pitná voda'
+      - 'W RRRR W'
+      - 'WWWWWWWW'
+      - '   ^ ze sítka'
+    legend:
+      W: zeď (plynotěsná dlaždice)
+      D: ruční přetlakové dveře
+      R: nádrž na kapaliny (2 vedle sebe)
+      c: chlór (celá místnost)
+  - name: Ohřívací nádrž s tepidizérem
+    note: >-
+      Voda ze sítka teče do malé izolované nádrže, kde ji tepidizér drží na 80 °C. Bakterie tam zmizí během
+      desítek sekund. Stojí 960 W, když tepidizér hřeje.
+    buildings:
+      - buildingId: WaterPurifier
+      - buildingId: LiquidVent
+      - buildingId: LiquidHeater
+        roleId: heater
+      - buildingId: LogicTemperatureSensor
+      - buildingId: LogicWire
+        count: 5
+      - buildingId: LiquidPump
+      - buildingId: InsulationTile
+        count: 22
+        roleId: insulation
+      - buildingId: LiquidConduit
+        count: 20
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+      - id: heater
+        name: Materiál tepidizéru
+        category: Metal
+        goal: MaxOverheat
+        minKg: 400
+      - id: insulation
+        name: Materiál izolačních dlaždic
+        category: BuildableRaw
+        state: Solid
+        goal: MinConductivity
+        minHighTempC: 150
+        minKg: 8800
+    steps:
+      - "Postav sítko jako v úrovni 1, výstup čisté vody ale veď do nové nádrže."
+      - "Vykopej nádrž 4 dlaždice širokou a 4 vysokou. Obezdi ji izolačními dlaždicemi z: {insulation}, i dno a strop."
+      - "Na dno nádrže postav tepidizér (4×1) z: {heater}."
+      - "Do horní části nádrže dej výpusť kapaliny a připoj na ni výstup sítka."
+      - "Do nádrže postav termosenzor a nastav ho, aby dával zelený signál pod 80 °C. Drátem ho propoj s tepidizérem."
+      - "Do nádrže postav čerpadlo kapalin. Jeho výstup vede už bez bakterií k pitné vodě, sprchám a kuchyni."
+      - "Tepidizér hřeje, jen když nad ním je aspoň 400 kg vody. Nádrž proto nech nejdřív naplnit a čerpadlo zapni až potom."
+      - "Voda odchází teplá (asi 80 °C). Potrubí ven veď izolovaným potrubím, ať nehřeje základnu."
+    schema:
+      - 'IIIIII'
+      - 'I V  I  <= ze sítka'
+      - 'I~~T~I'
+      - 'I~~~PI  => pitná voda'
+      - 'IHHHHI'
+      - 'IIIIII'
+    legend:
+      I: izolační dlaždice
+      V: výpusť kapaliny
+      T: termosenzor (zelená pod 80 °C)
+      P: čerpadlo kapalin
+      H: tepidizér
+      "~": voda
+  - name: Pojistka – senzor bakterií a uzávěr
+    note: >-
+      Rozšíření úrovně 3. Dokud voda není úplně bez bakterií, uzávěr ji nepustí dál. Kus potrubí před uzávěrem
+      vede horkou nádrží, takže zadržená voda se dočistí sama.
+    buildings:
+      - buildingId: LiquidConduitRadiant
+        count: 4
+        roleId: radiant
+      - buildingId: LiquidConduitDiseaseSensor
+      - buildingId: LiquidLogicValve
+      - buildingId: LogicWire
+        count: 3
+    roles:
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 200
+    steps:
+      - "Výstup čerpadla z nádrže nejdřív proveď 3–4 dlaždicemi tepelně vodivého potrubí z: {radiant} vnitřkem horké nádrže."
+      - "Hned za nádrž na potrubí dej senzor bakterií v potrubí. Nastav ho, aby dával zelený signál pod 1 bakterií."
+      - "Za senzor dej uzávěr kapalin a drátem ho propoj se senzorem. Otevře se, jen když je voda čistá."
+      - "Když uzávěr zavře, voda stojí v potrubí uvnitř horké nádrže, dočistí se a pak teče dál. Nic dalšího není potřeba."
+    schema:
+      - 'IIIIII'
+      - 'I~~~PI'
+      - 'I~rrrI'
+      - 'IHHHHrGU=> pitná voda'
+    legend:
+      r: tepelně vodivé potrubí vnitřkem nádrže
+      G: senzor bakterií (zelená pod 1)
+      U: uzávěr kapalin
+      P: čerpadlo
+      H: tepidizér
+  - name: Odpadní teplo místo tepidizéru
+    note: >-
+      Bez 960 W. Potrubí za sítkem vede místem, kde je trvale nad 80 °C (parní místnost, okolí rafinerie nebo
+      elektrárny), a pak přes stejnou pojistku jako v úrovni 4. Teplo, které jinde překáží, tu pracuje pro tebe.
+    buildings:
+      - buildingId: WaterPurifier
+      - buildingId: LiquidConduitRadiant
+        count: 6
+        roleId: radiant
+      - buildingId: InsulatedLiquidConduit
+        count: 10
+        roleId: insulated
+      - buildingId: LiquidConduitTemperatureSensor
+      - buildingId: LiquidConduitDiseaseSensor
+      - buildingId: LiquidLogicValve
+      - buildingId: LogicWire
+        count: 5
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 300
+      - id: insulated
+        name: Materiál izolovaného potrubí
+        category: Plumbable
+        state: Solid
+        goal: MinConductivity
+        minKg: 4000
+    steps:
+      - "Najdi místo, kde je trvale 80–95 °C. Do parní místnosti nad 99 °C veď jen 1–2 dlaždice potrubí, jinak se voda uvaří."
+      - "Potrubí ze sítka k horkému místu veď izolovaným potrubím z: {insulated}."
+      - "Horkým místem proveď několik dlaždic tepelně vodivého potrubí z: {radiant}."
+      - "Za horké místo dej senzor teploty v potrubí. Kdyby voda měla přes 95 °C, zkrať úsek tepelně vodivého potrubí."
+      - "Za něj senzor bakterií (zelená pod 1) a uzávěr kapalin, propojené drátem, stejně jako v úrovni 4."
+      - "Dál veď vodu izolovaným potrubím k pitné vodě. Ochladí se až u spotřebičů."
+    schema:
+      - '  [ horké místo 80–95 °C ]'
+      - 'S===rrrrrr===TGU=> pitná voda'
+    legend:
+      S: sítko na vodu
+      "=": izolované potrubí
+      r: tepelně vodivé potrubí
+      T: senzor teploty v potrubí
+      G: senzor bakterií (zelená pod 1)
+      U: uzávěr kapalin
+  - name: Destilace párou (bez písku, pokročilé)
+    note: >-
+      Znečištěná voda se vaří při 119 °C. Vznikne pára a zůstane 1 % hlíny. Pára nad 125 °C pohání parní
+      turbínu, ta z ní vrací čistou vodu o 95 °C bez bakterií a navíc elektřinu. Odpadá písek i sítko.
+      Neověřeno ve hře – nejdřív vyzkoušej v sandboxu.
+    buildings:
+      - buildingId: LiquidHeater
+        roleId: heater
+      - buildingId: SteamTurbine2
+      - buildingId: LiquidVent
+      - buildingId: InsulationTile
+        count: 30
+        roleId: insulation
+      - buildingId: LogicTemperatureSensor
+      - buildingId: LogicWire
+        count: 5
+    roles:
+      - id: heater
+        name: Materiál tepidizéru
+        category: Metal
+        goal: MaxOverheat
+        minKg: 400
+      - id: insulation
+        name: Materiál izolačních dlaždic
+        category: BuildableRaw
+        state: Solid
+        goal: MinConductivity
+        minHighTempC: 300
+        minKg: 12000
+    steps:
+      - "Vykopej komoru 5 dlaždic širokou a 5 vysokou a obezdi ji izolačními dlaždicemi z: {insulation}."
+      - "Na dno postav tepidizér z: {heater}. Ocel nebo lepší, tepidizér musí vydržet přes 125 °C."
+      - "Výpustí napouštěj znečištěnou vodu tak, aby nad tepidizérem bylo vždy aspoň 400 kg."
+      - "Na strop komory postav parní turbínu tak, aby její vstupy byly v komoře. Z výstupu turbíny teče čistá voda 95 °C."
+      - "Termosenzorem v komoře hlídej, ať teplota nepřesáhne to, co vydrží tepidizér. Při přehřátí ho vypni."
+      - "Hlínu ze dna komory občas vykopej."
+    schema:
+      - '  TTTTT  => voda 95 °C'
+      - 'IIIIIIIII'
+      - 'I   s   I'
+      - 'I V   K I'
+      - 'I~HHHH~~I'
+      - 'IIIIIIIII'
+    legend:
+      T: parní turbína
+      I: izolační dlaždice
+      s: pára
+      V: výpusť znečištěné vody
+      K: termosenzor
+      H: tepidizér
+      "~": znečištěná voda
