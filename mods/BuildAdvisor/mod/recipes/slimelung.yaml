@@ -1,0 +1,179 @@
+# Slimelung (plicní sliz). Čísla ověřena v kódu hry (U59, 2026-11-08): Klei.AI.SlimeGerms (teploty, růst a zánik
+# v prvcích), Klei.AI.SlimeSickness (2220 s, nákaza vdechnutím, kašel 0,1 kg znečištěného kyslíku s 1000 bakteriemi),
+# Sublimates + SlimeMoldConfig (sliz nevypouští plyn, když má buňka ≥ 1,8 kg), StorageLockerConfig (truhla neutěsňuje),
+# AirFilterConfig (deodorizér), GermExposureMonitor (nákaza z vdechnutého plynu), IntermediateCureConfig, TUNING.MEDICINE.
+id: slimelung
+name: Slimelung (plicní sliz)
+problem: >-
+  Dupliňáci kašlou, hůř dýchají a jsou pomalejší. Mají slimelung z bakterií ve znečištěném kyslíku,
+  hlavně kolem slizu a ve slizovém biomu.
+principle: >-
+  Bakterie slimelungu se množí ve slizu a ve znečištěném kyslíku. V čistém kyslíku pomalu hynou, v chlóru a na bělidlovém
+  kameni zmizí do pár sekund. Hynou pod 10 °C a nad 100 °C, nejlépe se jim daří mezi 20 a 90 °C. Dupliňák se nakazí
+  vdechnutím. Nemoc trvá asi 3,7 cyklu, zrychlí ztrátu dechu o 125 % a sníží atletiku o 3. Nemocný dupliňák kašle
+  a každým zakašláním vypustí 0,1 kg znečištěného kyslíku s 1000 bakteriemi.
+pitfalls:
+  - "Sliz vypouští znečištěný kyslík s bakteriemi, i když leží v truhle. Truhla ho neutěsní. Pomůže až kapalina kolem (buňka s aspoň 1,8 kg)."
+  - "Deodorizér bakterie neničí: změní znečištěný kyslík na čistý a většina bakterií v něm zůstane. V čistém kyslíku pak pomalu hynou."
+  - "Nemocný dupliňák šíří bakterie kašlem. Dokud se neléčí, zamoří i čistou část základny."
+  - "Ve slizovém biomu je teplo kolem 20–30 °C, bakteriím tam je dobře. Nekopej do něj chodby ze základny bez ochrany."
+sources:
+  - "Kód hry (U59): Klei.AI.SlimeGerms, Klei.AI.SlimeSickness, Sublimates, AirFilterConfig, GermExposureMonitor, IntermediateCureConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Slimelung
+levels:
+  - name: Uklidit sliz pod kapalinu
+    note: >-
+      Začátek hry. Hlavní zdroj bakterií je sliz, který dupliňáci vykopou a nechají ležet. Ulož ho tak,
+      aby kolem byla kapalina, pak nevypouští plyn.
+    buildings:
+      - buildingId: StorageLocker
+        count: 2
+    steps:
+      - "Mimo obytnou část vykopej jámu na 2 truhly a postav do ní 2 truhly."
+      - "Truhly nastav jen na sliz a dej jim vyšší prioritu, ať dupliňáci sliz uklízí hned po vykopání."
+      - "Jámu zalij kapalinou (stačí znečištěná voda), aby byly truhly celé ponořené. Sliz pod kapalinou nevypouští znečištěný kyslík."
+      - "Slizový biom zatím nekopej. Když musíš, kopej z boku a otvor do základny pak zazdi."
+    settings:
+      - "Truhly: povolený jen sliz, priorita vyšší než běžné uklízení."
+    troubleshooting:
+      - "U truhel se objevuje znečištěný kyslík → truhly nejsou celé pod kapalinou: dolij jámu."
+      - "Sliz se válí po zemi → truhly mají nízkou prioritu nebo sliz nemají povolený."
+    schema:
+      - '  ======    ======'
+      - '       |~~~~|'
+      - '       |TT~~|'
+      - '       ======'
+    legend:
+      T: truhla na sliz (pod kapalinou)
+      "~": voda nebo znečištěná voda
+  - name: Deodorizér
+    note: >-
+      Deodorizér změní znečištěný kyslík (0,1 kg/s) na čistý kyslík (0,09 kg/s) a jíl. Spotřebuje písek nebo jiný filtr.
+      Bakterie nezničí, ale v čistém kyslíku pomalu hynou a přestanou se množit.
+    buildings:
+      - buildingId: AirFilter
+        count: 3
+    roles:
+      - id: filter
+        name: Filtr do deodorizéru
+        category: Filter
+        state: Solid
+        minKg: 500
+    steps:
+      - "Najdi místa, kde se drží znečištěný kyslík (přehled kyslíku): kolem slizu, u znečištěné vody, u toalet."
+      - "Postav tam deodorizéry (1×1, 5 W). Na každý počítej 80 kg filtru za cyklus: {filter}."
+      - "Jíl, který vyrobí, nech odnášet do skladu. Hodí se na keramiku."
+      - "Deodorizér sbírá plyn jen ze svého okolí. Na velký prostor jich dej víc, nebo plyn přiveď čerpadlem (úroveň 3)."
+    settings:
+      - "Deodorizér: bez nastavení, potřebuje filtr ({filter}) a 5 W."
+    troubleshooting:
+      - "Deodorizér stojí → došel filtr ({filter}) nebo je plný jílu: zkontroluj uklízení."
+      - "Znečištěný kyslík neubývá → deodorizérů je málo nebo stojí mimo místo, kde se plyn drží: přidej další."
+    schema:
+      - '  obytná část:  dupl. [F]   [F] dupl.'
+    legend:
+      F: deodorizér
+  - name: Čerpadlo do chlórové komory
+    note: >-
+      Znečištěný kyslík z problémových míst odčerpáš do uzavřené komory s chlórem. V chlóru bakterie zmizí za pár sekund,
+      deodorizér v komoře pak udělá čistý kyslík. Hodí se, když slimelung přichází ze slizového biomu.
+    buildings:
+      - buildingId: GasPump
+      - buildingId: LogicElementSensorGas
+      - buildingId: GasVent
+      - buildingId: AirFilter
+      - buildingId: GasConduit
+        count: 30
+      - buildingId: LogicWire
+        count: 3
+    roles:
+      - id: chlorine
+        name: Plyn do komory
+        category: ChlorineGas
+        state: Gas
+      - id: filter
+        name: Filtr do deodorizéru
+        category: Filter
+        state: Solid
+        minKg: 500
+    steps:
+      - "Postav uzavřenou komoru 4×3 buňky a naplň ji plynem {chlorine}. Chlór je těžší než kyslík, drží se dole."
+      - "Na dno komory dej deodorizér a výpusť plynu. Filtr do deodorizéru: {filter}."
+      - "Do místa, kde se drží znečištěný kyslík, postav plynové čerpadlo a vedle něj senzor plynu nastavený na znečištěný kyslík."
+      - "Senzor připoj drátem do čerpadla, výstup čerpadla veď potrubím do výpusti v komoře."
+      - "Čistý kyslík, který se v komoře nahromadí nahoře, můžeš odčerpat zpět do základny."
+    settings:
+      - "Senzor plynu u čerpadla: znečištěný kyslík. Zelená, když je v jeho buňce znečištěný kyslík."
+      - "Čerpadlo, výpusť a deodorizér: bez nastavení."
+    troubleshooting:
+      - "V komoře přibývá bakterií → chlór ubyl nebo je přetlačený nahoru: doplň chlór a hlídej, ať zůstane u dna."
+      - "Výpusť hlásí přetlak → komora je plná: odčerpej čistý kyslík shora zpět do základny."
+      - "Čerpadlo nasává i čistý kyslík → senzor je nastavený na jiný plyn nebo je výš než čerpadlo."
+    schema:
+      - '[P][s] ==========>  WWWWWW'
+      - '                    W    W  <- čistý kyslík nahoře'
+      - '                    W V F W'
+      - '                    WccccW  <- chlór dole'
+      - '                    WWWWWW'
+    legend:
+      P: plynové čerpadlo
+      s: senzor plynu (znečištěný kyslík)
+      V: výpusť plynu
+      F: deodorizér
+      c: chlór
+      W: zeď
+  - name: Kyslíkové masky na cestu přes sliz
+    note: >-
+      Dupliňák s maskou dýchá z jejího zásobníku, ne okolní vzduch, takže se vdechnutím nenakazí.
+      Hodí se pro práci ve slizovém biomu.
+    buildings:
+      - buildingId: OxygenMaskLocker
+        count: 2
+      - buildingId: OxygenMaskMarker
+      - buildingId: GasConduit
+        count: 20
+    steps:
+      - "Na hranici základny a slizového biomu postav kontrolní bod pro masky a za něj (směrem do základny) skříňky s maskami."
+      - "Do skříněk přiveď kyslík potrubím z čisté části základny (z elektrolyzéru nebo SPOMu). Musí být bez bakterií."
+      - "Dupliňáci si masku vezmou při cestě do biomu a cestou zpět ji odloží."
+    settings:
+      - "Kontrolní bod masek: směr nastav tak, aby maska byla potřeba při cestě směrem ze základny do biomu."
+      - "Skříňky s maskami: bez nastavení, kyslík z potrubí."
+    troubleshooting:
+      - "Dupliňáci chodí do biomu bez masky → kontrolní bod má opačný směr nebo jsou skříňky prázdné."
+      - "Dupliňáci se nakazí i s maskou → do skříněk teče kyslík s bakteriemi: přiveď kyslík z čisté části."
+    schema:
+      - 'základna  [S][S] |K|  slizový biom'
+    legend:
+      S: skříňka s kyslíkovou maskou
+      K: kontrolní bod masek
+  - name: Léčba nemocných
+    note: >-
+      Lék na slimelung je lékárnička (výzkum Medicína II). Vyrábí se v lékárně z květu balzámové lilie a fosforitu,
+      podává ji lékař na ošetřovně. Uzdravený dupliňák přestane kašlat a šířit bakterie.
+    buildings:
+      - buildingId: Apothecary
+      - buildingId: DoctorStation
+    roles:
+      - id: phosphorite
+        name: Fosforit do lékárničky
+        category: Phosphorite
+        state: Solid
+        minKg: 5
+    steps:
+      - "Postav lékárnu a na ní objednej lékárničky. Na kus potřebuje 1 květ balzámové lilie a 1 kg fosforitu ({phosphorite})."
+      - "Balzámové lilie pěstuj nebo sbírej v přírodě. Bez nich lékárnička nejde vyrobit."
+      - "Postav ošetřovnu (lůžko pro nemocné) mimo obytnou část. Lékárničku podá dupliňák s dovedností lékaře."
+      - "Nemocného dupliňáka pošli na ošetřovnu. Dokud kašle, ať nepracuje v jídelně a ložnicích."
+    settings:
+      - "Lékárna: v seznamu receptů nastav lékárničky na udržování zásoby (např. 2 kusy)."
+      - "Ošetřovna: bez nastavení, dupliňáci na ni chodí sami, když jsou nemocní."
+    troubleshooting:
+      - "Lékárnička nejde objednat → chybí výzkum Medicína II, nebo nemáš květ balzámové lilie či fosforit."
+      - "Nemocný leží na ošetřovně, ale lék nedostane → nikdo nemá dovednost lékaře."
+      - "Dupliňáci se nakazí znovu → zdroj bakterií trvá: vrať se k úrovním 1 až 3."
+    schema:
+      - '  [lékárna L] --lékárnička--> [ošetřovna O]'
+    legend:
+      L: lékárna
+      O: ošetřovna (lůžko pro nemocné)
