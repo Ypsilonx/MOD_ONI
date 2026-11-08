@@ -1,74 +1,147 @@
-# PŘEDBĚŽNÝ návod pro ověření okna (task 4). Obsah se přepíše podle wiki a ověří ve hře v tasku 5.
+# Parní místnost s aquatunerem (AT/ST). Čísla ověřena v kódu hry (U59, 2026-11-08): LiquidConditionerConfig,
+# SteamTurbineConfig2, SteamTurbine (vstupy 2 řádky pod spodkem turbíny, max. teplota budovy 100 °C),
+# GasketConfig/RubberGasketConfig (těsnění z pracovního stolu), ElementLoader (modifikátory přehřátí),
+# recept super chladiva (chemická rafinerie).
 id: steam_room
 name: Parní místnost s aquatunerem
-problem: Základna nebo farma se přehřívá a potřebuješ teplo někam odvést.
+problem: >-
+  Základna, farma nebo průmysl se přehřívají a potřebuješ teplo trvale odvádět, ideálně bez ztráty elektřiny.
 principle: >-
-  Aquatuner ochlazuje kapalinu v potrubí a odebrané teplo pouští do svého okolí. Když stojí v uzavřené
-  místnosti s vodou, voda se změní v páru a parní turbína nad ní z ní vyrobí elektřinu. Část tepla tím ze hry
-  zmizí, takže smyčka chladí a zároveň se sama napájí.
+  Aquatuner ochladí kapalinu, která jím proteče, o 14 °C (10 kg/s, 1200 W) a odebrané teplo zůstane v něm.
+  Když stojí v uzavřené komoře s vodou, voda se z jeho tepla změní v páru. Parní turbína nad komorou nasává
+  páru (aspoň 125 °C, plný výkon 850 W při 200 °C), vrací z ní vodu o 95 °C a teplo navíc zmizí ze hry.
+  Smyčka tak teplo opravdu odstraňuje a část elektřiny si vyrobí sama.
 pitfalls:
-  - Turbína potřebuje páru aspoň 125 °C, jinak stojí.
-  - Místnost musí být izolovaná, jinak teplo uteče zpátky do základny.
+  - "Turbína nasává páru z řady buněk 2 pod svým spodkem: stojí na stropu komory a pod stropem musí být pára, ne dlaždice."
+  - "Turbína se vypne, když se sama zahřeje nad 100 °C. Chlaď ji tepelně vodivým potrubím s chladivem vedeným přímo skrz ni."
+  - "Aquatuner se přehřeje při 125 °C + vliv materiálu (ocel +200 °C, železo a zlatý amalgám +50 °C). Komora nesmí být teplejší."
+  - "Chladivo nesmí v aquatuneru zamrznout: ochladí se o 14 °C. Voda tuhne pod 0 °C, znečištěná voda až pod −20 °C."
+  - "Turbínu může postavit jen dupliňák s dovedností elektrotechnika (Power Technician)."
+  - "Turbína potřebuje kromě 800 kg zpracovaného kovu i 4 těsnění z pracovního stolu (každé z 50 kg plastu nebo gumy)."
 sources:
+  - "Kód hry (U59): LiquidConditionerConfig, SteamTurbineConfig2, SteamTurbine, GasketConfig, ElementLoader"
   - https://oxygennotincluded.wiki.gg/wiki/Thermo_Aquatuner
+  - https://oxygennotincluded.wiki.gg/wiki/Steam_Turbine
 levels:
-  - name: Chlazení znečištěnou vodou
-    note: Nejjednodušší varianta, chladivo nesmí zamrznout v potrubí.
+  - name: Základní parní místnost
+    note: >-
+      Jeden aquatuner v izolované komoře, jedna turbína na stropě. Chladivo je znečištěná voda,
+      protože nezamrzne tak snadno jako čistá.
     buildings:
       - buildingId: LiquidConditioner
-        roleId: metal
+        roleId: tuner
       - buildingId: SteamTurbine2
+        roleId: turbine
+      - buildingId: CraftingTable
       - buildingId: InsulationTile
-        count: 20
+        count: 30
         roleId: insulation
+      - buildingId: LiquidConduitRadiant
+        count: 5
+        roleId: radiant
+      - buildingId: LiquidVent
+      - buildingId: LiquidConduit
+        count: 20
     roles:
-      # Název role u stavebního materiálu budovy hráč nevidí (okno ukáže „postav z: <materiál>“).
-      # Aquatuner se přehřeje při 125 °C + modifikátor materiálu (ocel +200 °C). V parní místnosti je to klíčové.
-      - id: metal
+      - id: tuner
         name: Materiál aquatuneru
         category: Metal
         goal: MaxOverheat
         minKg: 1200
+      - id: turbine
+        name: Materiál turbíny
+        category: RefinedMetal
+        minKg: 800
+      - id: gasket
+        name: Plast na 4 těsnění turbíny
+        category: Polypropylene
+        state: Solid
+        minKg: 200
       - id: insulation
         name: Materiál izolačních dlaždic
         category: BuildableRaw
         state: Solid
         goal: MinConductivity
-        minHighTempC: 200
-        minKg: 8000
+        minHighTempC: 300
+        minKg: 12000
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 250
       - id: coolant
-        name: Chladivo do potrubí
+        name: Chladivo do smyčky
         state: Liquid
         goal: MaxHeatCapacity
         maxLowTempC: -10
     steps:
-      - "(Předběžné kroky, ověří se v tasku 5.) Vyber místo mimo základnu a vykopej místnost zhruba 8×6."
-      - "Obezdi celou místnost izolačními dlaždicemi z: {insulation}. Včetně podlahy a stropu."
-      - "Na podlahu postav aquatuner z: {metal}."
-      - "Smyčku potrubí naplň chladivem ({coolant}), veď ji přes aquatuner a zpátky do chlazené části základny."
-      - Nad místnost postav parní turbínu tak, aby její vstupy byly uvnitř místnosti.
-      - Napusť do místnosti vodu, aby zakryla podlahu, a aquatuner zapni.
+      - "Na pracovním stole vyrob 4 těsnění z: {gasket} (50 kg na kus)."
+      - "Vykopej komoru 7 dlaždic širokou a 5 vysokou, mimo obytnou část. Obezdi ji izolačními dlaždicemi z: {insulation}, včetně podlahy a stropu."
+      - "Na podlahu komory postav aquatuner z: {tuner}. Potrubí a elektřinu k němu přiveď zvenku komory."
+      - "Na strop komory postav parní turbínu (5×3) z: {turbine}. Řada buněk pod stropem pod turbínou musí zůstat volná, odtud turbína nasává páru."
+      - "Výstup turbíny (voda 95 °C) veď zpátky do komory výpustí kapaliny. Voda se znovu odpaří a smyčka se uzavře."
+      - "Chladicí smyčku naplň chladivem: {coolant}. Veď ji přes aquatuner a ven do místa, které chceš chladit."
+      - "Kousek chladné smyčky (hned za aquatunerem) veď 5 dlaždicemi tepelně vodivého potrubí z: {radiant} přímo skrz turbínu, ať se nezahřeje nad 100 °C."
+      - "Do komory napusť asi 1 dlaždici vody (zhruba 500–1000 kg) a aquatuner zapni. Prvních pár cyklů se komora zahřívá, turbína se rozběhne nad 125 °C."
     schema:
-      - 'IIIIIIII'
-      - 'I TT TTI'
-      - 'I      I'
-      - 'I  AA  I'
-      - 'IwwwwwwI'
-      - 'IIIIIIII'
+      - '  TTTTT  '
+      - '  TrrrT  <- tepelně vodivé potrubí skrz turbínu'
+      - '  TTTTT  '
+      - 'IIIIIIIII'
+      - 'I sssss I  <- odtud turbína nasává páru'
+      - 'I     V I'
+      - 'I  AA   I'
+      - 'I~~AA~~~I'
+      - 'IIIIIIIII'
     legend:
+      T: parní turbína (5×3, stojí na stropě)
+      r: tepelně vodivé potrubí s chladivem
       I: izolační dlaždice
-      T: parní turbína
-      A: aquatuner
-      w: voda
+      s: pára
+      V: výpusť (voda z turbíny zpět)
+      A: aquatuner (2×2)
+      "~": voda
+  - name: Hlídání teploty (automatizace)
+    note: >-
+      Rozšíření úrovně 1. Aquatuner běží, jen když je chladivo teplé, a vypne se, kdyby se komora blížila
+      jeho teplotě přehřátí. Šetří elektřinu a chrání aquatuner i potrubí.
+    buildings:
+      - buildingId: LiquidConduitTemperatureSensor
+      - buildingId: LogicTemperatureSensor
+      - buildingId: LogicGateAND
+      - buildingId: LogicWire
+        count: 10
+    steps:
+      - "Na potrubí s chladivem před vstupem do aquatuneru dej senzor teploty v potrubí. Nastav zelený signál nad 15 °C (chladivo je teplé, má smysl chladit)."
+      - "Do komory dej termosenzor. Nastav zelený signál pod teplotou o 30 °C nižší, než je teplota přehřátí aquatuneru (u oceli pod 290 °C)."
+      - "Oba signály spoj hradlem AND a jeho výstup veď do automatizačního vstupu aquatuneru. Běží, jen když platí obě podmínky."
+      - "Bez hradla stačí aspoň senzor teploty v potrubí. Hlídá, aby chladivo neklesalo moc nízko a nezamrzlo."
+    schema:
+      - '[senzor teploty v potrubí] --+'
+      - '                              AND --> aquatuner'
+      - '[termosenzor v komoře] ------+'
+    legend:
+      AND: hradlo AND
   - name: Super chladivo
-    note: Chladivo s nejvyšším měrným teplem a velkým rozsahem teplot.
+    note: >-
+      Pozdní hra. Super chladivo má měrné teplo 8,44 (voda 4,18) a zůstane kapalné od −271 do 437 °C.
+      Stejná smyčka přenese dvakrát víc tepla. Vyrábí se v chemické rafinerii z fullerenu (1 %), zlata a ropy.
     buildings:
       - buildingId: LiquidConditioner
+        roleId: tuner
       - buildingId: SteamTurbine2
     roles:
+      - id: tuner
+        name: Materiál aquatuneru
+        category: Metal
+        goal: MaxOverheat
+        minKg: 1200
       - id: coolant
-        name: Chladivo v potrubí
+        name: Chladivo do smyčky
+        category: SuperCoolant
         state: Liquid
-        goal: MaxHeatCapacity
-        maxLowTempC: -100
-        minHighTempC: 300
+    steps:
+      - "Vypusť původní chladivo ze smyčky (odčerpej ho do nádrže)."
+      - "Smyčku naplň: {coolant}. Každý kilogram nese dvakrát víc tepla než voda."
+      - "Teplotu hlídej stejně jako v úrovni 2. Super chladivo nezamrzne, takže spodní hranici řešit nemusíš."
+      - "Aquatuner z: {tuner}. S výkonnějším chladivem se komora zahřívá rychleji, materiál s vyšší teplotou přehřátí se vyplatí."
