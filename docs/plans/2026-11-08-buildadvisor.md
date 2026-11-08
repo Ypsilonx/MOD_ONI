@@ -12,14 +12,26 @@ texty jen česky. Po každém tasku stop a ukázat výsledek.
 | `DiscoveredResources.Instance.IsDiscovered(Tag)` | bool | objevené ≠ v zásobě |
 | `Db.Get().TechItems.IsTechItemComplete(string id)` | bool | **vrací `true` i pro neznámé ID** (budovy bez výzkumu) → nejdřív ověřit, že budova existuje |
 | `Assets.GetBuildingDef(string prefabId)` | `BuildingDef`: `MaterialCategory` (`string[]`), `Mass` (`float[]`), `GetRequiredDlcIds()` | null pro neznámé ID nebo budovu z jiného DLC; formát `MaterialCategory` (např. `Metal`, kombinace?) ověřit |
-| `YamlIO.Parse<T>` / YamlDotNet v `Assembly-CSharp-firstpass.dll` | deserializace návodu | `Core` by závisel na DLL hry; jestli to v testech mimo hru nefunguje → fallback JSON přes Newtonsoft |
+| YamlDotNet v `Assembly-CSharp-firstpass.dll` (`new DeserializerBuilder().Build().Deserialize<T>`) | deserializace návodu | **plní jen vlastnosti `{ get; set; }`, ne veřejná pole.** Mimo hru na net48 padá (`MissingMethodException StringBuilder.Append(StringBuilder)`, hra má mscorlib z Unity) → **testy Core cílit na `net8.0`**, tam funguje (ověřeno 2026-11-08) |
 | `UnityEngine.Input.GetKeyDown` (InputLegacyModule) + `OnGUI` (IMGUIModule) | zkratka a jednoduché okno | ověřit, že Unity 6 build má zapnutý legacy input; kolize se zkratkami hry |
-| Okamžik „hra načtena“ (`Game.OnSpawn` postfix?) | – | konkrétní hook vybrat ve spiku |
+| Okamžik „hra načtena“: `Game.OnSpawn` postfix | – | ověřeno ve hře; komponentu přidat na `Game.Instance.gameObject` |
+
+### Výsledky spiku (task 1, ověřeno ve hře 2026-11-08)
+
+- Legacy `Input` i `OnGUI` v Unity 6 buildu fungují (Ctrl+Shift+B bez kolize).
+- `Element.name` obsahuje `<link="X">…</link>` → před zobrazením odstranit značky.
+- Kategorie budovy (`Metal`, `RefinedMetal`, `BuildableRaw`, `BuildingGasket`…) se porovnává s `Element.oreTags`
+  (`HasTag`), ne s `materialCategory` (keramika: kategorie `BuildableRaw`, tagy navíc `Insulator`, `Plumbable`).
+- Pevné látky mají `lowTemp` = 0 K → podmínku „netuhne pod X“ u pevných ignorovat.
+- `IsTechItemComplete` pro neznámé ID vrací `true` (potvrzeno) → `Assets.GetBuildingDef(id) == null` = `Unknown`.
+- **`WorldInventory` počítá jen věci ve skladech/volně ležící**, ne kapaliny a plyny v buňkách světa a potrubí.
+  Otevřená otázka pro task 3: u kapalin a plynů hlásit „objeveno / ve světě“ místo kg (zdroj: `DiscoveredResources`?).
 
 ## Task 1 – Spike: kostra modu a výpis stavu kolonie do logu
 
-- Soubory: `mods/BuildAdvisor/BuildAdvisor.csproj`, `src/Mod.cs`, `src/ModStrings.cs`, `mod/mod.yaml`
-  (`staticID: Ypsilonx.BuildAdvisor`), `mod/mod_info.yaml`, `src/Patches/GameLoadPatch.cs`, přidat do `.sln`.
+- Soubory: `mods/BuildAdvisor/BuildAdvisor.csproj`, `src/Mod.cs`, `mod/mod.yaml`
+  (`staticID: Ypsix.BuildAdvisor`), `mod/mod_info.yaml`, `src/Patches/GameLoadPatch.cs`, `src/Spike/` (dočasné),
+  přidat do `.sln`. Navíc sonda zkratky Ctrl+Shift+B a IMGUI okna (`SpikeHotkeyProbe`).
 - Po načtení hry vypsat do `Player.log`: počet prvků a vlastnosti 3 vzorových (voda, keramika, měď) ve °C,
   zásoby a objevenost těchto prvků, `MaterialCategory`/`Mass` a stav výzkumu u `LiquidConditioner` (aquatuner)
   a `SteamTurbine2`, parse malého YAML přes YamlDotNet ze hry.

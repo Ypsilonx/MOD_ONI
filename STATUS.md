@@ -33,7 +33,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 ## Rozpracováno
 
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: zbývá task 6 (nezávislá revize kódu), pak 1.0.
-- BuildAdvisor (nový mod, rádce staveb podle stavu kolonie): spec schválen (zkratka + okno, čeština), plán `docs/plans/2026-11-08-buildadvisor.md`, další: task 1 (spike).
+- BuildAdvisor (nový mod, rádce staveb podle stavu kolonie): spec schválen (zkratka + okno, čeština), plán `docs/plans/2026-11-08-buildadvisor.md`. Task 1 (spike) ověřen ve hře, další: task 2 (Core: model návodu a YAML, testy na net8.0).
 
 ## Další krok
 

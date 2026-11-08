@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Společné nastavení, reference na hru a nasazení: Directory.Build.props/.targets v kořeni repa. -->
+  <PropertyGroup>
+    <ModName>BuildAdvisor</ModName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Klávesová zkratka (Input) a jednoduché okno (OnGUI); hra je má, nekopírovat. -->
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+  </ItemGroup>
+</Project>
