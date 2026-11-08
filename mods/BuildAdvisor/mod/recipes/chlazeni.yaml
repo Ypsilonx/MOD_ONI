@@ -1,0 +1,157 @@
+# Chlazení bez parní turbíny. Čísla ověřena v kódu hry (U59, 2026-11-08): IceCooledFanConfig (32 kW, cíl 5 °C,
+# dosah 2 do stran a 4 nahoru, ruční obsluha, led), ColdBreatherConfig (−5 °C, fosforit 1/150 kg/s, záření v DLC,
+# TemperatureVulnerable), AirConditionerConfig (plyn 1 kg/s, −14 °C, 240 W), LiquidConditionerConfig, IceMachineConfig.
+id: cooling
+name: Chlazení bez parní turbíny
+problem: >-
+  Farma, ložnice nebo celá základna se přehřívá a parní místnost na to ještě nemáš (výzkum, materiál).
+principle: >-
+  Chlazení teplo nezničí, jen ho přesune. Ledový ventilátor ho uloží do tajícího ledu, rostlina dýchavka do sebe,
+  termoregulátor a aquatuner do svého místa. Aby chlazení pomáhalo, musí se teplo dostat pryč ze základny:
+  do chladného biomu, do velkého množství vody nebo ledu, nebo (pozdní hra) do parní turbíny.
+pitfalls:
+  - "Termoregulátor i aquatuner teplo nemažou, ohřívají své okolí. Postavené uprostřed základny ji ohřejí víc, než ochladí."
+  - "Výrobník ledu topí víc, než chladí (vydá 16 kW tepla). Na chlazení základny se nehodí."
+  - "Chladné biomy (ledové pole) jsou omezená zásoba chladu. Časem se ohřejí."
+  - "Dýchavka v DLC Spaced Out vyzařuje radiaci. Nedávej ji do ložnic."
+sources:
+  - "Kód hry (U59): IceCooledFanConfig, ColdBreatherConfig, AirConditionerConfig, LiquidConditionerConfig, IceMachineConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Ice-E_Fan
+  - https://oxygennotincluded.wiki.gg/wiki/Wheezewort
+levels:
+  - name: Ledový ventilátor
+    note: >-
+      Začátek hry. Dupliňák šlape ventilátor, ten chladí vzduch kolem ledem (32 kW, nejníž na 5 °C).
+      Led roztaje na vodu, kterou dupliňáci odnesou.
+    buildings:
+      - buildingId: IceCooledFan
+        count: 2
+    roles:
+      - id: ice
+        name: Led do ventilátoru
+        category: IceOre
+        state: Solid
+        minKg: 500
+    steps:
+      - "Postav ledový ventilátor (2×2) do místa, které chceš chladit. Chladí 2 buňky do stran a 4 nahoru."
+      - "Dupliňáci do něj nosí led: {ice}. Pojme 50 kg, doplňuje se, když klesne pod 10 kg."
+      - "Ventilátor běží, jen když u něj někdo pracuje. Dej mu prioritu podle toho, jak moc je chlazení potřeba."
+      - "Led ber z ledového biomu. Je ho omezeně, takže ventilátor je jen přechodné řešení."
+    settings:
+      - "Ledový ventilátor: bez nastavení, chladí nejníž na 5 °C."
+    troubleshooting:
+      - "Ventilátor nechladí → nikdo u něj nepracuje, nebo došel led ({ice}): zvyš prioritu."
+      - "Ventilátor nejde spustit → je mu pod 0 °C, nebo je kolem moc málo plynu (vakuum)."
+      - "Místnost je pořád teplá → ventilátor chladí jen malou oblast: přidej druhý nebo přejdi na další úroveň."
+    schema:
+      - '  ....chlazená oblast....'
+      - '      [V]'
+    legend:
+      V: ledový ventilátor (chladí 2 buňky do stran, 4 nahoru)
+  - name: Dýchavka (rostlina)
+    note: >-
+      Dýchavka nasává plyn kolem sebe a vrací ho o 5 °C chladnější. Bez elektřiny a obsluhy, jen s fosforitem
+      (4 kg za cyklus). Snese −60 až 95 °C. Teplo se ztratí, nikam ho neodvádíš.
+    buildings:
+      - buildingId: FlowerVase
+        count: 4
+    roles:
+      - id: phosphorite
+        name: Fosforit jako hnojivo
+        category: Phosphorite
+        state: Solid
+        minKg: 200
+    steps:
+      - "Semena dýchavky najdeš v chladných biomech. Zasaď je do květináčů v místě, které chceš chladit."
+      - "Dupliňáci do nich nosí fosforit ({phosphorite}), 4 kg za cyklus na rostlinu."
+      - "Dýchavka chladí jen plyn, který nasaje přímo u sebe. Dej ji tam, kde vzduch proudí (u ventilace, u výpustí plynu)."
+      - "Pro velký výkon dej dýchavky do malé místnosti a čerpadlem přes ni přeháněj vzduch ze základny."
+      - "V DLC Spaced Out dýchavka vyzařuje radiaci: dej ji mimo místa, kde dupliňáci spí a pracují."
+    settings:
+      - "Květináč: vyber dýchavku. Rostlina se nastavovat nedá."
+    troubleshooting:
+      - "Dýchavka nechladí → došel fosforit ({phosphorite}), nebo je kolem vakuum."
+      - "Chlazení je slabé → dýchavka chladí jen plyn u sebe: přidej rostliny nebo k ní přiveď vzduch čerpadlem."
+    schema:
+      - '  základna ===> [P] ===> [ D D D ] ===> výpusť zpět do základny'
+    legend:
+      P: plynové čerpadlo (volitelné)
+      D: dýchavka v květináči
+  - name: Termoregulátor v chladném místě
+    note: >-
+      Termoregulátor ochladí plyn, který jím proteče, o 14 °C (1 kg/s, 240 W). Teplo zůstane v něm a ohřívá
+      jeho okolí, proto stojí mimo základnu: v chladném biomu nebo ve velké vodě.
+    buildings:
+      - buildingId: AirConditioner
+      - buildingId: GasPump
+      - buildingId: GasVent
+        count: 2
+      - buildingId: GasConduit
+        count: 40
+    steps:
+      - "Najdi chladné místo mimo základnu (ledový biom, jezero studené vody) a postav tam termoregulátor (2×2)."
+      - "V teplé části základny postav plynové čerpadlo. Jeho výstup veď potrubím do vstupu termoregulátoru."
+      - "Výstup termoregulátoru (o 14 °C studenější plyn) veď zpět do základny a rozveď výpustmi."
+      - "Termoregulátor sám hřeje: když jeho okolí ohřeje, chlazení se zhorší. Okolí musí teplo pojmout nebo odvádět."
+    settings:
+      - "Termoregulátor: bez nastavení, ochladí o 14 °C vše, co jím proteče."
+      - "Plynové čerpadlo: bez nastavení. Pro hlídání teploty dej do základny termosenzor (zelená nad 25 °C) a drátem do čerpadla."
+    troubleshooting:
+      - "Základna se nechladí → termoregulátor ohřál své okolí: přesuň ho do většího chladu nebo přidej chladič."
+      - "Termoregulátor se přehřívá → jeho okolí je moc teplé: hlídej ho termosenzorem a vypni ho včas."
+      - "Vzduch z výpustí je moc studený → čerpadlo běží pořád: řiď ho termosenzorem."
+    schema:
+      - 'základna: [P] ==========> ledový biom: [AC] '
+      - '   <== výpusti ================================+'
+    legend:
+      P: plynové čerpadlo
+      AC: termoregulátor (2×2)
+  - name: Aquatuner s chladičem do biomu
+    note: >-
+      Aquatuner ochladí kapalinu o 14 °C (10 kg/s, 1200 W). Teplo z něj odvádí smyčka tepelně vodivého potrubí
+      vedená chladným biomem. Je to parní místnost bez turbíny: jednodušší, ale chlad biomu časem dojde.
+    buildings:
+      - buildingId: LiquidConditioner
+        roleId: tuner
+      - buildingId: LiquidConduitRadiant
+        count: 30
+        roleId: radiant
+      - buildingId: LiquidPump
+      - buildingId: LiquidConduit
+        count: 40
+    roles:
+      - id: tuner
+        name: Materiál aquatuneru
+        category: Metal
+        goal: MaxOverheat
+        minKg: 1200
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 1500
+      - id: coolant
+        name: Chladivo do smyčky
+        state: Liquid
+        goal: MaxHeatCapacity
+        maxLowTempC: -10
+    steps:
+      - "Aquatuner z: {tuner}. Postav ho do kapaliny v chladném biomu nebo do jezera, které teplo pojme."
+      - "Chladicí smyčku naplň: {coolant}. Veď ji přes aquatuner a pak potrubím do teplé části základny."
+      - "V teplé části (farma, ložnice) veď smyčku tepelně vodivým potrubím z: {radiant}. Tam nasává teplo."
+      - "Aquatuner je obalený kapalinou nebo dlaždicemi, aby z něj teplo odcházelo do biomu, ne do základny."
+      - "Když se okolí aquatuneru ohřeje k 100 °C, je čas na parní místnost (návod Parní místnost s aquatunerem)."
+    settings:
+      - "Senzor teploty v potrubí před aquatunerem: zelená nad 15 °C, drátem do aquatuneru (nezamrzne chladivo)."
+      - "Termosenzor u aquatuneru: zelená pod teplotou přehřátí aquatuneru − 30 °C. Obojí přes hradlo AND."
+    troubleshooting:
+      - "Aquatuner se přehřívá → jeho okolí už teplo nepojme: rozšiř kapalinu kolem nebo přejdi na parní místnost."
+      - "Prasklé potrubí → chladivo zamrzlo: hlídej teplotu senzorem v potrubí, použij znečištěnou vodu."
+      - "Základna se nechladí → potrubí v teplé části není tepelně vodivé, nebo je ho málo: prodluž ho."
+    schema:
+      - 'základna:  ~~rrrrrrrrrr~~  <- tepelně vodivé potrubí'
+      - '              ||'
+      - 'chladný biom: [AA] obalený vodou nebo ledem'
+    legend:
+      r: tepelně vodivé potrubí v teplé části
+      A: aquatuner
