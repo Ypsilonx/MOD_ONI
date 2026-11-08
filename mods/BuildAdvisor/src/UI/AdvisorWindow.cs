@@ -57,9 +57,31 @@ namespace BuildAdvisor.UI
         /// </summary>
         private System.Action pending;
 
+        /// <summary>Právě běžící okno (jedno na načtenou hru), pro patche vstupu.</summary>
+        private static AdvisorWindow current;
+
+        /// <summary>
+        /// Je myš nad otevřeným oknem? Podle toho patche v <c>MouseBlockPatches</c> nepustí klik a kolečko do hry.
+        /// Během tažení za úchyt platí vždy, i když myš z okna vyjede.
+        /// </summary>
+        public static bool IsMouseOverWindow
+        {
+            get
+            {
+                if (current == null || !current.visible)
+                    return false;
+                if (current.resizing)
+                    return true;
+                // Input má počátek vlevo dole, GUI vlevo nahoře.
+                var mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+                return current.windowRect.Contains(mouse);
+            }
+        }
+
         /// <summary>Okno vycentruje na obrazovce.</summary>
         private void Awake()
         {
+            current = this;
             windowRect = new Rect((Screen.width - WindowWidth) / 2, (Screen.height - WindowHeight) / 2, WindowWidth, WindowHeight);
         }
 
@@ -152,6 +174,8 @@ namespace BuildAdvisor.UI
         /// </summary>
         private void OnDestroy()
         {
+            if (current == this)
+                current = null;
             if (background != null)
                 Destroy(background);
             if (monoFont != null)
