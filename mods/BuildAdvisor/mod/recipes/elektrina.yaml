@@ -1,0 +1,167 @@
+# Elektřina. Čísla ověřena v kódu hry (U59, 2026-11-08): ManualGeneratorConfig, BatteryConfig, BatteryMediumConfig,
+# BatterySmartConfig + BatterySmart (signál), GeneratorConfig, MethaneGeneratorConfig, EnergyGenerator (práh baterií,
+# výchozí 50 %, zemní plyn ho ignoruje), WireConfig, WireRefinedConfig, WireHighWattageConfig,
+# WireRefinedHighWattageConfig, PowerTransformerSmallConfig, PowerTransformerConfig.
+id: power
+name: Elektřina
+problem: >-
+  Budovy potřebují elektřinu. Bez ní stojí kyslík, čerpadla i výzkum. Když spotřebiče chtějí víc, než drát unese,
+  dráty se přetíží a poškodí.
+principle: >-
+  Generátor vyrábí, baterie energii drží na později, dráty ji rozvádí. Každý drát má nejvyšší zatížení:
+  obyčejný 1 kW, vodivý 2 kW, silnoproudý 20 kW, vodivý silnoproudý 50 kW. Velká síť se proto dělí transformátory:
+  silnoproudé vedení od generátorů, za transformátorem obyčejné dráty ke spotřebičům.
+pitfalls:
+  - "Na jednom úseku drátu se sčítá příkon všech spotřebičů. Když přesáhne nosnost drátu (obyčejný 1 kW), drát se přetěžuje a poškozuje."
+  - "Baterie samy ztrácí energii: malá 1 kJ za cyklus, velká 2 kJ, chytrá jen 0,4 kJ."
+  - "Uhelný generátor topí: 8 kW do okolí a CO₂ o 110 °C. Stav ho mimo obytnou část, ideálně nad jímku na CO₂."
+  - "Generátor na zemní plyn se sám nevypíná, když jsou baterie plné. Pálí plyn pořád, dokud ho nevypne automatizace."
+sources:
+  - "Kód hry (U59): ManualGeneratorConfig, BatteryConfig, BatterySmart, GeneratorConfig, MethaneGeneratorConfig, EnergyGenerator, Wire*Config, PowerTransformer*Config"
+  - https://oxygennotincluded.wiki.gg/wiki/Power
+levels:
+  - name: Ruční generátor a baterie
+    note: Začátek hry. Dupliňák běží v kole a vyrábí 400 W. Baterie energii podrží, když nikdo neběží.
+    buildings:
+      - buildingId: ManualGenerator
+        count: 2
+      - buildingId: Battery
+        count: 2
+      - buildingId: Wire
+        count: 30
+    steps:
+      - "Postav 1–2 ruční generátory (2×2) na kraj základny, kde nepřekáží."
+      - "Vedle postav 2 malé baterie (každá 10 kJ) a připoj je drátem ke generátorům i ke spotřebičům."
+      - "Na jednu síť s obyčejným drátem nedávej spotřebiče nad 1 kW dohromady."
+      - "Dupliňáci běží v kole, jen když je baterie potřeba nabít. Kolo hřeje (1 kW), nestav ho do ložnice."
+    settings:
+      - "Ruční generátor a baterie: bez nastavení."
+      - "Úkol běhání v kole má prioritu generátoru: zvyš ji, když baterie dochází."
+    troubleshooting:
+      - "Baterie jsou pořád prázdné → spotřeba je vyšší než 400 W na generátor: přidej generátor nebo přejdi na uhlí (úroveň 2)."
+      - "Nikdo neběží v kole → dupliňáci mají jinou práci s vyšší prioritou: zvyš prioritu generátoru."
+      - "Drát hlásí přetížení → na síti je přes 1 kW spotřebičů: rozděl ji na dvě sítě."
+    schema:
+      - '[G][G] --- [b][b] ----- spotřebiče'
+    legend:
+      G: ruční generátor
+      b: malá baterie
+      "-": drát
+  - name: Uhelný generátor
+    note: >-
+      600 W z 1 kg/s uhlí (600 kg za cyklus při plném chodu). Sám se zapne, jen když je některá baterie v síti
+      pod prahem (výchozí 50 %), takže uhlím zbytečně neplýtvá.
+    buildings:
+      - buildingId: Generator
+        count: 2
+      - buildingId: BatteryMedium
+        count: 2
+      - buildingId: Wire
+        count: 40
+    roles:
+      - id: coal
+        name: Uhlí do generátoru
+        category: Carbon
+        state: Solid
+        minKg: 1200
+    steps:
+      - "Mimo obytnou část postav místnost pro generátory. Nejlépe ve spodní části základny, kde se drží CO₂."
+      - "Postav uhelné generátory (3×3). Dupliňáci do nich nosí uhlí ({coal}), každý pojme 600 kg."
+      - "Vedle postav velké baterie (každá 40 kJ) a připoj je drátem."
+      - "Generátor hřeje 8 kW a vypouští CO₂. Nad nebo vedle místnosti počítej s jímkou na CO₂ (návod Odstranění CO₂)."
+      - "Zásobu uhlí drž ve skladu blízko generátorů, ať dupliňáci nechodí daleko."
+    settings:
+      - "Uhelný generátor: práh baterií 50 % (výchozí). Generátor běží, jen když je baterie v síti pod prahem."
+      - "Velké baterie: bez nastavení."
+    troubleshooting:
+      - "Generátor stojí s hlášením, že baterie jsou dost plné → je to normální, rozjede se, až baterie klesnou pod práh."
+      - "Generátor stojí bez uhlí → zásoba {coal} došla nebo ji dupliňáci nenosí: zvyš prioritu dodávky."
+      - "V místnosti generátorů je horko a CO₂ → odvod tepla a CO₂: jímka na CO₂ a chlazení (návod Parní místnost)."
+    schema:
+      - 'WWWWWWWWWWWW'
+      - 'W GGG GGG  W'
+      - 'W GGG GGG  W'
+      - 'W GGG GGG BB --- do základny'
+      - 'WWWWWWWWWWWW'
+      - '   (CO₂ jímka pod místností)'
+    legend:
+      G: uhelný generátor (3×3)
+      B: velké baterie
+      W: zeď
+  - name: Zemní plyn a chytrá baterie
+    note: >-
+      Generátor na zemní plyn dá 800 W z 90 g/s plynu. Sám se nevypíná, proto ho řídí chytrá baterie.
+      Vypouští znečištěnou vodu (67,5 g/s, 40 °C) na zem a CO₂ (22,5 g/s) do potrubí.
+    buildings:
+      - buildingId: MethaneGenerator
+      - buildingId: BatterySmart
+        count: 2
+      - buildingId: GasPump
+      - buildingId: GasConduit
+        count: 30
+      - buildingId: LogicWire
+        count: 5
+      - buildingId: Wire
+        count: 30
+    roles:
+      - id: gas
+        name: Palivo do generátoru
+        category: Methane
+        state: Gas
+    steps:
+      - "U zdroje zemního plynu ({gas}, gejzír nebo pole) postav plynové čerpadlo a plyn veď potrubím ke generátoru."
+      - "Postav generátor na zemní plyn (4×3) mimo obytnou část. Plyn do vstupu, výstup CO₂ veď potrubím do jímky na CO₂ nebo ke skimmeru."
+      - "Pod generátor nebo vedle něj počítej s loužičkou znečištěné vody. Odčerpej ji do sítka."
+      - "Vedle postav chytrou baterii (20 kJ) a její automatizační výstup propoj drátem s automatizačním vstupem generátoru."
+      - "Chytrá baterie dává zelenou, když klesne pod dolní mez, a drží ji, dokud se nenabije nad horní mez. Generátor tedy běží, jen když je potřeba."
+    settings:
+      - "Chytrá baterie: dolní mez 20 %, horní mez 90 %. Drát vede přímo do generátoru, bez hradla NOT."
+      - "Generátor na zemní plyn: bez nastavení, řídí ho chytrá baterie."
+    troubleshooting:
+      - "Generátor běží pořád, i když jsou baterie plné → chybí drát z chytré baterie, nebo je mezi nimi hradlo NOT."
+      - "Generátor stojí, i když jsou baterie prázdné → nemá plyn ({gas}), nebo je ucpaný výstup CO₂: veď CO₂ potrubím pryč."
+      - "Kolem generátoru je znečištěná voda → je to normální výstup: odčerpej ji do sítka."
+    schema:
+      - '[plyn P] ===> [MMMM] ===> CO₂ do jímky'
+      - '              [MMMM] -- [SB] -- základna'
+      - '              [MMMM]     |'
+      - '                 ^---drát+'
+    legend:
+      P: plynové čerpadlo u zdroje plynu
+      M: generátor na zemní plyn (4×3)
+      SB: chytrá baterie (meze 20 % / 90 %)
+  - name: Rozvod s transformátory
+    note: >-
+      Větší základna. Generátory a baterie na silnoproudém vedení, ke spotřebičům přes transformátory.
+      Každý transformátor pustí dál nejvýš svůj výkon (malý 1 kW, velký 4 kW), takže drát za ním se nepřetíží.
+    buildings:
+      - buildingId: HighWattageWire
+        count: 40
+      - buildingId: PowerTransformerSmall
+        count: 3
+      - buildingId: PowerTransformer
+      - buildingId: WireRefined
+        count: 40
+    steps:
+      - "Generátory a baterie propoj silnoproudým drátem (20 kW). Silnoproudý drát nejde vést dlaždicí bez propojky a snižuje dekor, drž ho mimo obytnou část."
+      - "Ze silnoproudého vedení připoj transformátory: vstup (silnoproudý drát) na jedné straně, výstup (obyčejný nebo vodivý drát) na druhé."
+      - "Za malý transformátor (1 kW) dej obyčejný drát a spotřebiče do 1 kW. Za velký (4 kW) vodivý drát a spotřebiče do 2 kW na jeden úsek."
+      - "Každou část základny (kyslík, voda, farma, výzkum) napájej z vlastního transformátoru. Porucha v jedné nezastaví ostatní."
+      - "Baterie dávej na stranu generátorů, ne za transformátory."
+    settings:
+      - "Transformátory: bez nastavení. Pozor na strany: vstup ze silnoproudého vedení, výstup ke spotřebičům."
+    troubleshooting:
+      - "Drát za transformátorem se přetěžuje → za transformátorem je víc spotřebičů, než drát unese: rozděl je na víc transformátorů."
+      - "Část základny nemá proud → transformátor je otočený (vstup a výstup prohozené) nebo na silnoproudé straně není energie."
+      - "Silnoproudý drát se poškozuje → i 20 kW se dá přetížit: rozděl generátory do dvou sítí."
+    schema:
+      - '[generátory + baterie] ===== silnoproudé vedení ===+=====+'
+      - '                                                    |     |'
+      - '                                                  [T1]  [T4]'
+      - '                                                    |     |'
+      - '                                              kyslík    farma'
+    legend:
+      "=": silnoproudý drát (20 kW)
+      T1: malý transformátor (1 kW)
+      T4: velký transformátor (4 kW)
+      "|": obyčejný nebo vodivý drát
