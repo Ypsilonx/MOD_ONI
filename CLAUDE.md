@@ -3,6 +3,8 @@
 Vlastní mody do hry Oxygen Not Included (C#, Harmony), každý v `mods/<ModName>/`:
 - **InfiniteGenerator**: generátor elektřiny bez vstupů, hotový a odložený; vzor jednoduchého modu.
 - **PyCPU**: programovatelné IO zařízení se skripty v Pythonu (IronPython), ve vývoji, viz `docs/specs/pycpu.md`.
+- **BuildAdvisor**: rádce staveb podle výzkumu a zásob kolonie, ve vývoji, viz `docs/specs/buildadvisor.md`.
+  Logika bez hry v `mods/BuildAdvisor.Core/` (DLL v kořeni modu, jen YamlDotNet ze hry).
 
 Velikost: M. Doména: skill `oni-mod` (struktura, ověřování ve hře, body napojení, pasti). Tento projekt je
 pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skillu, sem jen projektové věci.
@@ -12,7 +14,8 @@ pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skil
 - Build + nasazení: `dotnet build` (celé řešení) nebo `dotnet build mods\<ModName>`. Kopíruje do
   `<ModsDir>\Dev\<ModName>\` (složka modů v Dokumentech/OneDrive). Když hra běží, build skončí chybou.
 - **Po každém commitu spustit `dotnet build`**, ať je kopie ve hře aktuální. Hra čte jen tuhle kopii.
-- Testy (Python host PyCPU, bez hry): `dotnet test tests\PyCPU.Scripting.Tests`.
+- Testy bez hry: `dotnet test tests\PyCPU.Scripting.Tests` (Python host PyCPU),
+  `dotnet test tests\BuildAdvisor.Core.Tests` (logika rádce; net8.0, protože YamlDotNet ze hry na net48 padá).
 - Ověření ve hře a čtení `Player.log`: viz skill `oni-mod` → Ověřování.
 
 ## Mapa projektu

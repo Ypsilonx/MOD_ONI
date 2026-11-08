@@ -44,7 +44,8 @@ texty jen česky. Po každém tasku stop a ukázat výsledek.
 - Rozhraní:
   - `Recipe { Id, Name, Problem, Principle, List<string> Pitfalls, List<string> Sources, List<RecipeLevel> Levels }`
   - `RecipeLevel { Name, Note, List<BuildingSlot> Buildings, List<MaterialRole> Roles, string[] Schema, Dictionary<string,string> Legend }`
-  - `BuildingSlot { BuildingId, Count, RoleId? }`; `MaterialRole { Id, Name, Category, State?, Goal, MinMeltC?, MaxFreezeC?, MinBoilC?, MinKg }`
+  - `BuildingSlot { BuildingId, Count, RoleId? }`; `MaterialRole { Id, Name, Category, State, Goal, MinHighTempC?, MaxLowTempC?, MinKg }`
+    (horní přechod = tání/var, spodní = tuhnutí/kondenzace; klíče v YAML camelCase, neznámý klíč = chyba)
     (`Goal`: `MinConductivity` / `MaxConductivity` / `MaxHeatCapacity` / `None`)
   - `RecipeLoader.LoadAll(string dir) -> (List<Recipe> recipes, List<string> errors)`: vadný soubor = chyba, ne pád.
 - Ověřit: `dotnet test tests\BuildAdvisor.Core.Tests` (načtení vzorového návodu, chybějící pole → chyba).

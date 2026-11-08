@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Logika rádce bez závislosti na herním světě: model návodu, načtení YAML, hodnocení materiálů.
+    Do hry se dostane jako reference projektu BuildAdvisor (DLL v kořeni modu, hra ji má jen procházet).
+    Testy: tests\BuildAdvisor.Core.Tests (net8.0, viz tam proč).
+  -->
+  <PropertyGroup>
+    <AssemblyName>BuildAdvisor.Core</AssemblyName>
+    <RootNamespace>BuildAdvisor.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Jen kvůli YamlDotNet, který hra nese v sobě; nekopírovat. -->
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(ManagedDir)\Assembly-CSharp-firstpass.dll" Private="false" />
+  </ItemGroup>
+</Project>
