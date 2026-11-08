@@ -2,6 +2,9 @@
 # nezablokují buňku, plyn i kapalina procházejí; Pressure a ManualPressure jsou zavřené pevná buňka),
 # DoorConfig, ManualPressureDoorConfig, PressureDoorConfig (120 W, automatizační vstup, rychlejší s proudem).
 # Mokré nohy u tekutého uzávěru jsou z wiki (efekt WetFeet v datech hry).
+# Mody (dekompilace DLL, 2026-11-08): Hermetic Airlocks 3786622419 (FranzHermetic*Airlock, mění jen svoje dveře),
+# Airlock Door 2094698134 (PAirlockDoor 3×2, 120 W, 10 kJ, 1500 J na průchod podle tlaku 50–100 %),
+# Configurable Airlock Door 3742298908 (výchozí 240 W, 3000 J na průchod, hodnoty v nastavení modu).
 id: airlocks
 name: Vzduchové uzávěry a dveře
 problem: >-
@@ -143,3 +146,59 @@ levels:
     icons:
       D: PressureDoor
       S: LogicElementSensorGas
+  - name: Hermetické dveře (mod Hermetic Airlocks)
+    note: >-
+      Jen s modem Hermetic Airlocks. Dveře zůstanou těsné i ve chvíli, kdy jimi dupliňák prochází. Ruční bez proudu,
+      mechanizované 120 W s automatizací, izolované mechanizované 240 W, které navíc vedou teplo 100× hůř.
+    buildings:
+      - buildingId: FranzHermeticManualAirlock
+      - buildingId: FranzHermeticMechanizedAirlock
+      - buildingId: FranzInsulatedHermeticMechanizedAirlock
+    steps:
+      - "Na hranici plynů postav hermetické dveře místo přetlakových. Komora ani tekutý uzávěr pak nejsou potřeba."
+      - "Na hranici horkého biomu (nebo parní místnosti) použij izolované hermetické mechanizované dveře: nepustí plyn ani teplo."
+      - "Mechanizované varianty potřebují elektřinu, automatizačním vstupem je jde zamknout nebo otevřít."
+    settings:
+      - "Bez drátu: automatické. S drátem: zelená otevře, červená zavře (jako mechanizované přetlakové dveře)."
+    troubleshooting:
+      - "Dveře se ukazují jako „hra ji nezná“ → mod Hermetic Airlocks není zapnutý."
+      - "Mechanizované dveře jsou pomalé → chybí elektřina."
+    schema:
+      - 'WWWWWWWWWWWWW'
+      - 'základna  H  bažina'
+      - 'základna  H  bažina'
+      - 'WWWWWWWWWWWWW'
+    legend:
+      H: hermetické dveře (mod)
+      W: zeď
+    icons:
+      H: FranzHermeticManualAirlock
+      W: Tile
+  - name: Přechodová komora (mod Airlock Door)
+    note: >-
+      Jen s modem Airlock Door. Dveře 3×2 propustí dupliňáka, aniž by se vyměnil plyn nebo kapalina. Každý průchod
+      stojí energii z vnitřní zásoby (10 kJ), dobíjí se z elektřiny. S modem Configurable Airlock Door jsou výchozí
+      hodnoty 240 W dobíjení a 3000 J na průchod (dají se změnit v nastavení modu).
+    buildings:
+      - buildingId: PAirlockDoor
+    steps:
+      - "Do průchodu ve zdi postav přechodovou komoru (3 buňky široká, 2 vysoká)."
+      - "Přiveď k ní elektřinu. Dobíjí vnitřní zásobu energie, ze které se platí každý průchod."
+      - "Na rušných místech počítej se spotřebou: při častém chození může dojít energie a dveře na chvíli stojí."
+      - "Automatizačním vstupem jde komoru otevřít nebo zavřít."
+    settings:
+      - "Bez drátu: automatická. Výkon dobíjení a energii na průchod nastavíš v nastavení modu Configurable Airlock Door."
+    troubleshooting:
+      - "Dupliňáci čekají u dveří → došla energie (časté průchody): zvyš výkon dobíjení v nastavení modu."
+      - "Komora se ukazuje jako „hra ji nezná“ → mod Airlock Door není zapnutý."
+    schema:
+      - 'WWWWWWWWWWWWWWW'
+      - 'základna  AAA  bažina'
+      - 'základna  AAA  bažina'
+      - 'WWWWWWWWWWWWWWW'
+    legend:
+      A: přechodová komora (mod, 3×2)
+      W: zeď
+    icons:
+      A: PAirlockDoor
+      W: Tile

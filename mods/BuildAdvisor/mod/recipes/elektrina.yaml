@@ -2,6 +2,8 @@
 # BatterySmartConfig + BatterySmart (signál), GeneratorConfig, MethaneGeneratorConfig, EnergyGenerator (práh baterií,
 # výchozí 50 %, zemní plyn ho ignoruje), WireConfig, WireRefinedConfig, WireHighWattageConfig,
 # WireRefinedHighWattageConfig, PowerTransformerSmallConfig, PowerTransformerConfig.
+# Mod Gigawatt Wire 3096204182 (dekompilace 2026-11-08): JacketedWire 5 kW, MegawattWire 1 MW, GigawattWire 1 GW,
+# PowerTransformer100kW, PowerTransformer2MW; volba pro vedení silnoproudého drátu zdí.
 id: power
 name: Elektřina
 problem: >-
@@ -153,7 +155,7 @@ levels:
       - buildingId: WireRefined
         count: 40
     steps:
-      - "Generátory a baterie propoj silnoproudým drátem (20 kW). Silnoproudý drát nejde vést dlaždicí bez propojky a snižuje dekor, drž ho mimo obytnou část."
+      - "Generátory a baterie propoj silnoproudým drátem (20 kW). Ve hře bez modů nejde vést dlaždicí bez propojky (mod Gigawatt Wire to umí povolit v nastavení). Snižuje dekor, drž ho mimo obytnou část."
       - "Ze silnoproudého vedení připoj transformátory: vstup (silnoproudý drát) na jedné straně, výstup (obyčejný nebo vodivý drát) na druhé."
       - "Za malý transformátor (1 kW) dej obyčejný drát a spotřebiče do 1 kW. Za velký (4 kW) vodivý drát a spotřebiče do 2 kW na jeden úsek."
       - "Každou část základny (kyslík, voda, farma, výzkum) napájej z vlastního transformátoru. Porucha v jedné nezastaví ostatní."
@@ -175,3 +177,34 @@ levels:
       T1: malý transformátor (1 kW)
       T4: velký transformátor (4 kW)
       "|": obyčejný nebo vodivý drát
+  - name: Silnější dráty (mod Gigawatt Wire)
+    note: >-
+      Jen s modem Gigawatt Wire. Přidává dráty 5 kW, 1 MW a 1 GW a transformátory 100 kW a 2 MW. Velkou síť pak nemusíš
+      dělit na tolik částí. Mod umí v nastavení povolit vedení silnoproudého drátu i zdí.
+    buildings:
+      - buildingId: MegawattWire
+        count: 40
+      - buildingId: PowerTransformer100kW
+      - buildingId: JacketedWire
+        count: 40
+    steps:
+      - "Hlavní vedení od generátorů postav z megawattového drátu (1 MW). Zdí ho veď přes megawattovou propojku."
+      - "Ke spotřebičům odbočuj přes transformátor 100 kW a dál běžnými nebo vodivými dráty."
+      - "Kde potřebuješ víc než 2 kW, ale nechceš silnoproudý drát, použij drát 5 kW."
+      - "Transformátory v síti pořád dávej: dráty za nimi chrání před přetížením spotřebičů s menší nosností."
+    settings:
+      - "Nastavení modu: kterou úroveň drátů chceš a zda smí silnoproudý drát vést zdí."
+    troubleshooting:
+      - "Dráty se ukazují jako „hra je nezná“ → mod Gigawatt Wire není zapnutý, nebo máš tu úroveň drátu v nastavení modu vypnutou."
+      - "Megawattový drát nejde vést zdí → použij megawattovou propojku."
+    schema:
+      - '[generátory] ===== megawattový drát =====+'
+      - '                                          T'
+      - '                                          |'
+      - '                                     spotřebiče'
+    legend:
+      "=": megawattový drát (1 MW)
+      T: transformátor 100 kW
+      "|": běžný nebo vodivý drát
+    icons:
+      T: PowerTransformer100kW
