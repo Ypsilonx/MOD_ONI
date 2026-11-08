@@ -42,11 +42,14 @@ levels:
       - "Nikdo neběží v kole → dupliňáci mají jinou práci s vyšší prioritou: zvyš prioritu generátoru."
       - "Drát hlásí přetížení → na síti je přes 1 kW spotřebičů: rozděl ji na dvě sítě."
     schema:
-      - '[G][G] --- [b][b] ----- spotřebiče'
+      - '[G][G] --- [B][B] ----- spotřebiče'
     legend:
       G: ruční generátor
-      b: malá baterie
+      B: malá baterie
       "-": drát
+    icons:
+      G: ManualGenerator
+      B: Battery
   - name: Uhelný generátor
     note: >-
       600 W z 1 kg/s uhlí (600 kg za cyklus při plném chodu). Sám se zapne, jen když je některá baterie v síti
@@ -88,6 +91,10 @@ levels:
       G: uhelný generátor (3×3)
       B: velké baterie
       W: zeď
+    icons:
+      G: Generator
+      B: BatteryMedium
+      W: Tile
   - name: Zemní plyn a chytrá baterie
     note: >-
       Generátor na zemní plyn dá 800 W z 90 g/s plynu. Sám se nevypíná, proto ho řídí chytrá baterie.
@@ -130,6 +137,9 @@ levels:
       P: plynové čerpadlo u zdroje plynu
       M: generátor na zemní plyn (4×3)
       SB: chytrá baterie (meze 20 % / 90 %)
+    icons:
+      P: GasPump
+      M: MethaneGenerator
   - name: Rozvod s transformátory
     note: >-
       Větší základna. Generátory a baterie na silnoproudém vedení, ke spotřebičům přes transformátory.

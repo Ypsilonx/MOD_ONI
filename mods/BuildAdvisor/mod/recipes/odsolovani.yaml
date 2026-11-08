@@ -54,6 +54,10 @@ levels:
       P: čerpadlo kapalin
       D: odsolovač (4×3)
       R: nádrž na kapaliny (čistá voda)
+    icons:
+      P: LiquidPump
+      D: Desalinator
+      R: LiquidReservoir
   - name: Čerpadlo jen podle potřeby
     note: >-
       Rozšíření úrovně 1. Nádrž s čistou vodou zapíná čerpadlo jen tehdy, když vody ubývá. Odsolovač pak zbytečně
@@ -78,6 +82,9 @@ levels:
     legend:
       P: čerpadlo kapalin
       R: nádrž na kapaliny (meze 30 % / 90 %)
+    icons:
+      P: LiquidPump
+      R: LiquidReservoir
   - name: Solanka
     note: >-
       Solanka (30 % soli) se odsoluje stejně, ale dá méně vody (3,5 kg/s) a čtyřikrát víc soli (1,5 kg/s).
@@ -117,6 +124,11 @@ levels:
       D: odsolovač
       T: truhla na sůl
       R: nádrž na čistou vodu
+    icons:
+      P: LiquidPump
+      D: Desalinator
+      T: StorageLocker
+      R: LiquidReservoir
   - name: Odpařování v parní místnosti (bez odsolovače)
     note: >-
       Pokročilé. Slanou vodu napustíš místo vody do parní místnosti z návodu „Parní místnost s aquatunerem“.
@@ -162,3 +174,8 @@ levels:
       A: aquatuner
       "~": slaná voda
       ".": usazená sůl
+    icons:
+      T: SteamTurbine2
+      I: InsulationTile
+      V: LiquidVent
+      A: LiquidConditioner

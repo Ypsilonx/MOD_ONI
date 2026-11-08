@@ -52,6 +52,11 @@ levels:
       B: umývadlo
       D: dveře
       W: zeď
+    icons:
+      L: Outhouse
+      B: WashBasin
+      D: Door
+      W: Tile
   - name: Splachovací záchody a sítko
     note: >-
       Záchody dostávají vodu ze sítka. Bakterie ve vodě záchodům nevadí, takže je nemusíš ničit.
@@ -94,6 +99,11 @@ levels:
       U: umyvadlo (vstup z čisté vody)
       R: nádrž na kapaliny (zásobník znečištěné vody)
       S: sítko na vodu
+    icons:
+      T: FlushToilet
+      U: WashSink
+      R: LiquidReservoir
+      S: WaterPurifier
   - name: Uzavřená smyčka s čistou vodou
     note: >-
       Celá koupelna, včetně umyvadel a sprch, jede na vlastní vyčištěné vodě. Za sítko přidej ničení bakterií
@@ -142,6 +152,10 @@ levels:
       Sp: sprcha
       R: nádrž na kapaliny
       "Cl": místnost s chlórem
+    icons:
+      T: FlushToilet
+      U: WashSink
+      R: LiquidReservoir
   - name: Odvod přebytku vody
     note: >-
       Smyčka vodu vyrábí. Když se nádrž s čistou vodou naplní, uzávěr pustí přebytek
@@ -173,3 +187,6 @@ levels:
     legend:
       R: nádrž na kapaliny (meze 70 % / 90 %)
       U: uzávěr kapalin
+    icons:
+      R: LiquidReservoir
+      U: LiquidLogicValve

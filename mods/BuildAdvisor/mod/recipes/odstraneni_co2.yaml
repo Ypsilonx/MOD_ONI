@@ -78,6 +78,8 @@ levels:
     legend:
       S: uhlíkový skimmer (2×2)
       c: CO₂
+    icons:
+      S: CO2Scrubber
   - name: Čerpadlo a skimmerová komora
     note: >-
       Když základna nemá jedno nejnižší místo, CO₂ odčerpáváš z několika dolních míst a sváděš do jedné komory se skimmerem.
@@ -127,6 +129,12 @@ levels:
       V: výpusť plynu
       S: uhlíkový skimmer
       W: zeď
+    icons:
+      P: GasPump
+      s: LogicElementSensorGas
+      V: GasVent
+      S: CO2Scrubber
+      W: Tile
   - name: Slicksteři (CO₂ na ropu)
     note: >-
       Slickster sní 20 kg CO₂ za cyklus a vyloučí asi 10 kg ropy. Je to živé zpracování CO₂ bez vody a elektřiny,
@@ -165,6 +173,11 @@ levels:
       R: krmná stanice pro zvířata
       D: dveře
       W: zeď
+    icons:
+      V: GasVent
+      R: RanchStation
+      D: Door
+      W: Tile
   - name: Vypouštění do vesmíru (neověřeno)
     note: >-
       Pozdní hra. Podle wiki plyn, který se dostane do buňky otevřené do vesmíru (bez zadní stěny, ve vesmírném biomu),
@@ -192,8 +205,12 @@ levels:
       - '            |'
       - '  potrubí   |'
       - '            |'
-      - '  jímka:  [P][s]'
+      - '  jímka:  [P][S]'
     legend:
       V: výpusť plynu
       P: plynové čerpadlo
-      s: senzor plynu (CO₂)
+      S: senzor plynu (CO₂)
+    icons:
+      V: GasVent
+      P: GasPump
+      S: LogicElementSensorGas

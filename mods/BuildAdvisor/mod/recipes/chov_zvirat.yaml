@@ -61,6 +61,11 @@ levels:
       F: krmítko
       X: místo pro vypuštění zvířat
       D: dveře
+    icons:
+      R: RanchStation
+      F: CreatureFeeder
+      X: CreatureDeliveryPoint
+      D: Door
   - name: Pufty (znečištěný kyslík na sliz)
     note: >-
       Puft vdechne 50 kg znečištěného kyslíku za cyklus a vyloučí 47,5 kg slizu. Ze slizu se v rafinérii řas dělají řasy.
@@ -95,6 +100,10 @@ levels:
       V: výpusť plynu
       R: krmná stanice
       X: místo pro vypuštění zvířat
+    icons:
+      V: GasVent
+      R: RanchStation
+      X: CreatureDeliveryPoint
   - name: Drecka (rostliny na fosforit a vlákno)
     note: >-
       Drecko spásá rostliny přímo z farmy (jídloplevel, balzámovou lilii, pepř) a vylučuje fosforit (asi 10 kg za cyklus).
@@ -136,3 +145,8 @@ levels:
       S: stříhací stanice
       X: místo pro vypuštění zvířat
       F: zemědělská dlaždice
+    icons:
+      R: RanchStation
+      S: ShearingStation
+      X: CreatureDeliveryPoint
+      F: FarmTile

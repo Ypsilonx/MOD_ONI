@@ -79,6 +79,8 @@ texty jen česky. Po každém tasku stop a ukázat výsledek.
   nejlepší dostupný materiál), stavební materiál budovy přes `roleId` (okno: „postav z: Ocel“).
 - Každá úroveň má `settings` (stručně „Budova: hodnota“, i „bez nastavení“) a `troubleshooting`
   („příznak → příčina: co udělat“). Hodnoty a chování senzorů ověřovat v kódu (nádrž: zelená POD dolní mezí).
+- Schéma s `icons` (znak → ID budovy): znak ikony se nesmí vyskytovat v popiscích schématu (např. „s“ v „kyslík“),
+  jinak se z něj stane ikona. Pro ikony raději velká písmena; víceznakové klíče legendy („SB“) zůstávají textem.
 - Soubor: `mod/recipes/parni_mistnost.yaml` (2–3 úrovně), zdroje z wiki a komunity vlastními slovy, s odkazy.
 - Ověřit ve hře: uživatel projde návod v rozehrané kolonii a potvrdí, že rada dává smysl (postavitelné, správné materiály).
 

@@ -47,6 +47,11 @@ levels:
       T: jídelní stůl
       D: dveře
       W: zeď
+    icons:
+      B: Bed
+      T: DiningTable
+      D: Door
+      W: Tile
   - name: Ložnice s pohodlnými postelemi
     note: >-
       Ložnice (pohodlné postele, žádná obyčejná) dá víc než kasárna. Podmínky: 12–64 buněk, strop aspoň 4 buňky,
@@ -75,6 +80,9 @@ levels:
       L: pohodlná postel
       v: dekorace (květináč, socha)
       D: dveře
+    icons:
+      L: LuxuryBed
+      D: Door
   - name: Velká jídelna a odpočívárna
     note: >-
       Velká jídelna: 32–120 buněk, jídelní stoly, aspoň 1 dekorace a 1 zábavní budova (výdejník vody, kávovar).
@@ -105,6 +113,11 @@ levels:
       s: socha
       c: výdejník vody
       D: dveře
+    icons:
+      T: DiningTable
+      s: Sculpture
+      c: WaterCooler
+      D: Door
   - name: Park a přírodní rezervace
     note: >-
       Dupliňák dostane bonus, když projde parkem. Park: 12–64 buněk, cedule parku, aspoň 2 divoké rostliny.
@@ -131,6 +144,9 @@ levels:
       "*": divoká rostlina
       P: cedule parku
       D: dveře
+    icons:
+      P: ParkSign
+      D: Door
   - name: Vlastní ložnice
     note: >-
       Nejvyšší bonus ke spánku. Jedna pohodlná postel, 24–64 buněk, strop aspoň 4, aspoň 2 dekorace,
@@ -162,3 +178,7 @@ levels:
       L: pohodlná postel
       v: dekorace
       D: dveře
+    icons:
+      "#": ExteriorWall
+      L: LuxuryBed
+      D: Door

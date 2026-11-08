@@ -47,6 +47,9 @@ levels:
       "~": voda
       P: čerpadlo kapalin
       R: nádrž na kapaliny
+    icons:
+      P: LiquidPump
+      R: LiquidReservoir
   - name: Gejzír vody (95 °C)
     note: >-
       Nejlepší zdroj vody. V aktivní fázi chrlí 2000–4000 kg vody za cyklus o 95 °C.
@@ -91,6 +94,10 @@ levels:
       P: čerpadlo kapalin
       R: nádrž na kapaliny
       W: zeď
+    icons:
+      P: LiquidPump
+      R: LiquidReservoir
+      W: Tile
   - name: Studený bahnitý gejzír a gejzír znečištěné vody
     note: >-
       Studený bahnitý gejzír dává znečištěnou vodu −10 °C, gejzír znečištěné vody 30 °C s bakteriemi otravy jídlem.
@@ -127,6 +134,10 @@ levels:
       P: čerpadlo kapalin
       R: nádrž
       S: sítko na vodu
+    icons:
+      P: LiquidPump
+      R: LiquidReservoir
+      S: WaterPurifier
   - name: Zkrocení parní fontány
     note: >-
       Parní fontána chrlí páru 110 °C, v aktivní fázi 1000–2000 kg za cyklus. Páru v uzavřené komoře ochladíš
@@ -188,3 +199,6 @@ levels:
       F: parní fontána
       P: čerpadlo kapalin
       "~": zkapalněná voda
+    icons:
+      I: InsulationTile
+      P: LiquidPump

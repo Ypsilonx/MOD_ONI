@@ -49,6 +49,8 @@ levels:
       - '  kuchyně:  [M]  stůl'
     legend:
       M: mikrobiální drtič (2×3)
+    icons:
+      M: MicrobeMusher
   - name: Jídloplevel v květináčích
     note: >-
       Jídloplevel roste 3 cykly a dá 600 kcal. Na jednoho dupliňáka potřebuješ asi 5 rostlin. Spotřebuje
@@ -82,6 +84,8 @@ levels:
       - ' [F][F][F][F][F]'
     legend:
       F: zemědělská dlaždice nebo květináč
+    icons:
+      F: FarmTile
   - name: Ostnokvět a elektrický gril
     note: >-
       Ostnokvět roste 6 cyklů a dá 1600 kcal, ugrilovaný 2000 kcal a lepší kvalitu (vyšší morálka).
@@ -118,6 +122,9 @@ levels:
       L: stropní lampa
       "*": ostnokvět
       F: zemědělská dlaždice
+    icons:
+      L: CeilingLight
+      F: FarmTile
   - name: Skladování v lednici a v CO₂
     note: >-
       Lednice drží jídlo na 1 °C, takže hnije asi dvakrát pomaleji. Když lednice stojí v CO₂, hnije jídlo už jen pomalu,
@@ -139,3 +146,5 @@ levels:
       - '  kuchyně:  [R][R][R]  <- dole v CO₂'
     legend:
       R: lednice
+    icons:
+      R: Refrigerator

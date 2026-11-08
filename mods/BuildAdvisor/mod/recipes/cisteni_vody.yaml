@@ -64,6 +64,9 @@ levels:
       P: čerpadlo kapalin
       S: sítko na vodu
       "=": potrubí
+    icons:
+      P: LiquidPump
+      S: WaterPurifier
   - name: Nádrže v chlórové místnosti
     note: >-
       Bez ohřevu a téměř bez elektřiny. Voda ze sítka protéká nádržemi, které stojí v místnosti plné chlóru.
@@ -114,6 +117,10 @@ levels:
       D: ruční přetlakové dveře
       R: nádrž na kapaliny (2 vedle sebe)
       c: chlór (celá místnost)
+    icons:
+      W: Tile
+      D: ManualPressureDoor
+      R: LiquidReservoir
   - name: Ohřívací nádrž s tepidizérem
     note: >-
       Voda ze sítka teče do malé izolované nádrže, kde ji tepidizér drží na 80 °C. Bakterie tam zmizí během
@@ -180,6 +187,12 @@ levels:
       P: čerpadlo kapalin
       H: tepidizér
       "~": voda
+    icons:
+      I: InsulationTile
+      V: LiquidVent
+      T: LogicTemperatureSensor
+      P: LiquidPump
+      H: LiquidHeater
   - name: Pojistka – senzor bakterií a uzávěr
     note: >-
       Rozšíření úrovně 3. Dokud voda není úplně bez bakterií, uzávěr ji nepustí dál. Kus potrubí před uzávěrem
@@ -220,6 +233,11 @@ levels:
       U: uzávěr kapalin
       P: čerpadlo
       H: tepidizér
+    icons:
+      G: LiquidConduitDiseaseSensor
+      U: LiquidLogicValve
+      P: LiquidPump
+      H: LiquidHeater
   - name: Odpadní teplo místo tepidizéru
     note: >-
       Bez 960 W. Potrubí za sítkem vede místem, kde je trvale nad 80 °C (parní místnost, okolí rafinerie nebo
@@ -278,6 +296,11 @@ levels:
       T: senzor teploty v potrubí
       G: senzor bakterií (zelená pod 1)
       U: uzávěr kapalin
+    icons:
+      S: WaterPurifier
+      T: LiquidConduitTemperatureSensor
+      G: LiquidConduitDiseaseSensor
+      U: LiquidLogicValve
   - name: Destilace párou (bez písku, pokročilé)
     note: >-
       Znečištěná voda se vaří při 119 °C. Vznikne pára a zůstane 1 % hlíny. Pára nad 125 °C pohání parní
@@ -335,3 +358,9 @@ levels:
       K: termosenzor
       H: tepidizér
       "~": znečištěná voda
+    icons:
+      T: SteamTurbine2
+      I: InsulationTile
+      V: LiquidVent
+      K: LogicTemperatureSensor
+      H: LiquidHeater

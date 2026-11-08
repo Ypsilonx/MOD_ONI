@@ -59,6 +59,12 @@ namespace BuildAdvisor.Core.Model
 
         /// <summary>Legenda schématu: znak → popis.</summary>
         public Dictionary<string, string> Legend { get; set; } = new Dictionary<string, string>();
+
+        /// <summary>
+        /// Ikony ve schématu: znak (jeden) → ID budovy. Okno znak nahradí ikonou budovy ze hry,
+        /// souvislou plochu stejných znaků rozdělí podle velikosti budovy.
+        /// </summary>
+        public Dictionary<string, string> Icons { get; set; } = new Dictionary<string, string>();
     }
 
     /// <summary>Budova potřebná v úrovni návodu.</summary>

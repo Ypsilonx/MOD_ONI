@@ -24,6 +24,10 @@ namespace BuildAdvisor.UI
         private const float MinWindowHeight = 300f;
         private const float ListWidth = 230f;
         private const int FontSize = 14;
+        /// <summary>Velikost písma schématu; určuje velikost buňky mřížky a tím i ikon budov.</summary>
+        private const int SchemaFontSize = 26;
+        /// <summary>Podklad pod ikonou budovy ve schématu.</summary>
+        private static readonly Color IconBackColor = new Color(0.20f, 0.23f, 0.29f, 1f);
         /// <summary>Barva pozadí okna; poslední složka = neprůhlednost (1 = plné, výchozí skin Unity je moc průhledný).</summary>
         private static readonly Color BackgroundColor = new Color(0.11f, 0.12f, 0.15f, 0.97f);
         // ---
@@ -49,7 +53,11 @@ namespace BuildAdvisor.UI
         private GUIStyle window;
         private GUIStyle listButton;
         private Texture2D background;
+        private Texture2D iconBack;
         private Font monoFont;
+
+        /// <summary>Rozložení schémat vybraného návodu podle indexu úrovně; maže se při každém přepočtu.</summary>
+        private readonly Dictionary<int, SchemaLayout> schemas = new Dictionary<int, SchemaLayout>();
 
         /// <summary>
         /// Akce z tlačítka (výběr návodu, přepočet, znovunačtení) odložená do Update. Kdyby se report měnil
@@ -108,6 +116,7 @@ namespace BuildAdvisor.UI
         /// <summary>Přepočítá vyhodnocení vybraného návodu nad čerstvým snímkem kolonie.</summary>
         private void Refresh()
         {
+            schemas.Clear();
             var recipes = RecipeStore.Recipes;
             if (recipes.Count == 0)
             {
@@ -156,13 +165,17 @@ namespace BuildAdvisor.UI
                 return;
             text = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = FontSize };
             header = new GUIStyle(text) { fontStyle = FontStyle.Bold, fontSize = FontSize + 4 };
-            monoFont = Font.CreateDynamicFontFromOSFont("Consolas", FontSize);
-            mono = new GUIStyle(text) { wordWrap = false, font = monoFont };
+            monoFont = Font.CreateDynamicFontFromOSFont("Consolas", SchemaFontSize);
+            // richText vypnutý: schéma obsahuje „<-“ a „<==“, které nejsou značky.
+            mono = new GUIStyle(text) { wordWrap = false, richText = false, font = monoFont, fontSize = SchemaFontSize };
             listButton = new GUIStyle(GUI.skin.button) { richText = true, alignment = TextAnchor.MiddleLeft };
 
             background = new Texture2D(1, 1);
             background.SetPixel(0, 0, BackgroundColor);
             background.Apply();
+            iconBack = new Texture2D(1, 1);
+            iconBack.SetPixel(0, 0, IconBackColor);
+            iconBack.Apply();
             window = new GUIStyle(GUI.skin.window) { fontSize = FontSize + 2, fontStyle = FontStyle.Bold };
             window.normal.background = background;
             window.onNormal.background = background; // okno s fokusem
@@ -178,6 +191,8 @@ namespace BuildAdvisor.UI
                 current = null;
             if (background != null)
                 Destroy(background);
+            if (iconBack != null)
+                Destroy(iconBack);
             if (monoFont != null)
                 Destroy(monoFont);
         }
@@ -312,8 +327,10 @@ namespace BuildAdvisor.UI
 
             if (level.Level.Schema.Count > 0)
             {
-                GUILayout.Label(string.Join("\n", level.Level.Schema), mono);
-                GUILayout.Label(string.Join("   ", level.Level.Legend.Select(kv => $"{kv.Key} = {kv.Value}")), text);
+                if (!schemas.TryGetValue(index, out var layout))
+                    schemas[index] = layout = SchemaView.Layout(level.Level);
+                SchemaView.Draw(layout, mono, iconBack);
+                SchemaView.DrawLegend(level.Level, text);
             }
 
             if (level.Settings.Count > 0)

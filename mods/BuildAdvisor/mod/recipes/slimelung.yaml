@@ -46,6 +46,8 @@ levels:
     legend:
       T: truhla na sliz (pod kapalinou)
       "~": voda nebo znečištěná voda
+    icons:
+      T: StorageLocker
   - name: Deodorizér
     note: >-
       Deodorizér změní znečištěný kyslík (0,1 kg/s) na čistý kyslík (0,09 kg/s) a jíl. Spotřebuje písek nebo jiný filtr.
@@ -73,6 +75,8 @@ levels:
       - '  obytná část:  dupl. [F]   [F] dupl.'
     legend:
       F: deodorizér
+    icons:
+      F: AirFilter
   - name: Čerpadlo do chlórové komory
     note: >-
       Znečištěný kyslík z problémových míst odčerpáš do uzavřené komory s chlórem. V chlóru bakterie zmizí za pár sekund,
@@ -110,18 +114,24 @@ levels:
       - "Výpusť hlásí přetlak → komora je plná: odčerpej čistý kyslík shora zpět do základny."
       - "Čerpadlo nasává i čistý kyslík → senzor je nastavený na jiný plyn nebo je výš než čerpadlo."
     schema:
-      - '[P][s] ==========>  WWWWWW'
+      - '[P][S] ==========>  WWWWWW'
       - '                    W    W  <- čistý kyslík nahoře'
       - '                    W V F W'
       - '                    WccccW  <- chlór dole'
       - '                    WWWWWW'
     legend:
       P: plynové čerpadlo
-      s: senzor plynu (znečištěný kyslík)
+      S: senzor plynu (znečištěný kyslík)
       V: výpusť plynu
       F: deodorizér
       c: chlór
       W: zeď
+    icons:
+      P: GasPump
+      S: LogicElementSensorGas
+      V: GasVent
+      F: AirFilter
+      W: Tile
   - name: Kyslíkové masky na cestu přes sliz
     note: >-
       Dupliňák s maskou dýchá z jejího zásobníku, ne okolní vzduch, takže se vdechnutím nenakazí.
@@ -147,6 +157,9 @@ levels:
     legend:
       S: skříňka s kyslíkovou maskou
       K: kontrolní bod masek
+    icons:
+      S: OxygenMaskLocker
+      K: OxygenMaskMarker
   - name: Léčba nemocných
     note: >-
       Lék na slimelung je lékárnička (výzkum Medicína II). Vyrábí se v lékárně z květu balzámové lilie a fosforitu,
@@ -177,3 +190,6 @@ levels:
     legend:
       L: lékárna
       O: ošetřovna (lůžko pro nemocné)
+    icons:
+      L: Apothecary
+      O: DoctorStation

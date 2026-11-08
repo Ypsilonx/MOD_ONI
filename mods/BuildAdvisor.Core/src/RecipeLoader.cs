@@ -100,6 +100,7 @@ namespace BuildAdvisor.Core
                 level.Troubleshooting = Clean(level.Troubleshooting);
                 level.Schema = Clean(level.Schema);
                 level.Legend ??= new Dictionary<string, string>();
+                level.Icons ??= new Dictionary<string, string>();
             }
         }
 
@@ -143,6 +144,14 @@ namespace BuildAdvisor.Core
                         problems.Add($"{where}: budova bez 'buildingId'");
                     if (b.RoleId != null && !roleIds.Contains(b.RoleId))
                         problems.Add($"{where}: budova '{b.BuildingId}' odkazuje na neznámou roli '{b.RoleId}'");
+                }
+
+                foreach (var icon in level.Icons)
+                {
+                    if (icon.Key == null || icon.Key.Length != 1)
+                        problems.Add($"{where}: ikona '{icon.Key}' musí být jeden znak");
+                    if (string.IsNullOrWhiteSpace(icon.Value))
+                        problems.Add($"{where}: ikona '{icon.Key}' nemá ID budovy");
                 }
 
                 foreach (var text in level.Steps.Concat(level.Settings).Concat(level.Troubleshooting))

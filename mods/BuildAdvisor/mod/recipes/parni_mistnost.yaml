@@ -110,6 +110,11 @@ levels:
       V: výpusť (voda z turbíny zpět)
       A: aquatuner (2×2)
       "~": voda
+    icons:
+      T: SteamTurbine2
+      I: InsulationTile
+      A: LiquidConditioner
+      V: LiquidVent
   - name: Hlídání teploty (automatizace)
     note: >-
       Rozšíření úrovně 1. Aquatuner běží, jen když je chladivo teplé, a vypne se, kdyby se komora blížila

@@ -51,13 +51,18 @@ levels:
       - "Nádrž s petrolejem je plná → rafinerie má ucpaný výstup: petrolej spotřebuj (úrovně 3 a 4)."
     schema:
       - '  ~~[P]~~ ===> [RRRR] ===> [N petrolej]'
-      - '               [RRRR]  [Pg] ===> zemní plyn ke generátoru'
+      - '               [RRRR]  [Q] ===> zemní plyn ke generátoru'
     legend:
       "~": ropa
       P: čerpadlo kapalin
       R: rafinerie ropy (4×4)
       N: nádrž na kapaliny
-      Pg: plynové čerpadlo
+      Q: plynové čerpadlo
+    icons:
+      P: LiquidPump
+      R: OilRefinery
+      N: LiquidReservoir
+      Q: GasPump
   - name: Ropný vrt (ropa z vody)
     note: >-
       Ropný vrt na ropném ložisku udělá z 1 kg/s vody 3,33 kg/s ropy o 90 °C (240 W). Ropa teče na zem pod vrt.
@@ -93,6 +98,9 @@ levels:
       V: ropný vrt (na ložisku)
       P: čerpadlo kapalin
       "~": ropa
+    icons:
+      V: OilWellCap
+      P: LiquidPump
   - name: Plast z polymerizátoru
     note: >-
       Polymerizátor udělá z 0,833 kg/s petroleje 0,5 kg/s plastu (po 30 kg kusech), trochu páry a CO₂.
@@ -126,6 +134,9 @@ levels:
       P: polymerizátor (3×3)
       I: izolace komory
       "~": voda v komoře
+    icons:
+      P: Polymerizer
+      I: InsulationTile
   - name: Ropný generátor
     note: >-
       Ropný generátor dá 2000 W ze 2 kg/s petroleje. Vypouští CO₂ (0,5 kg/s, 110 °C) a znečištěnou vodu (0,75 kg/s)
@@ -165,3 +176,6 @@ levels:
       N: nádrž s petrolejem
       G: ropný generátor (3×4)
       SB: chytrá baterie
+    icons:
+      N: LiquidReservoir
+      G: PetroleumGenerator

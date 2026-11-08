@@ -44,6 +44,8 @@ levels:
       - 'obytná část:  dupl.  [D]  dupl.'
     legend:
       D: kyslíkový difuzér
+    icons:
+      D: MineralDeoxidizer
   - name: Řasové terárium (doplněk bez elektřiny)
     note: >-
       Malý doplněk. Dá 40 g/s kyslíku (necelá polovina dupliňáka), pohlcuje trochu CO₂ a ve světle vyrábí o 10 % víc.
@@ -76,6 +78,8 @@ levels:
       - ' [T] [T] [T]'
     legend:
       T: řasové terárium
+    icons:
+      T: AlgaeHabitat
   - name: Elektrolyzér (jednoduchý)
     note: >-
       Z vody kyslík a vodík, 120 W. Vodík tu jen odvětráváš, plný potenciál vodíku využívá až úroveň 4.
@@ -111,6 +115,9 @@ levels:
     legend:
       E: elektrolyzér (2×2)
       P: plynové čerpadlo (u stropu, nasává vodík)
+    icons:
+      E: Electrolyzer
+      P: GasPump
   - name: Soběstačný elektrolyzér (SPOM)
     note: >-
       Uzavřená místnost s elektrolyzérem. Čerpadla nasávají plyn, filtr oddělí vodík do vodíkového generátoru
@@ -161,6 +168,12 @@ levels:
       P: plynové čerpadlo
       F: plynový filtr (vodík)
       G: vodíkový generátor
+    icons:
+      W: Tile
+      E: Electrolyzer
+      P: GasPump
+      F: GasFilter
+      G: HydrogenGenerator
   - name: Rezový deoxidizér (když chybí voda)
     note: >-
       Z rzi (0,75 kg/s) a soli (0,25 kg/s) vyrobí 0,57 kg/s kyslíku, trochu chlóru a železnou rudu. Jen 60 W.
@@ -194,3 +207,5 @@ levels:
       - '   RR  (chlór klesá dolů)'
     legend:
       R: rezový deoxidizér (2×3)
+    icons:
+      R: RustDeoxidizer

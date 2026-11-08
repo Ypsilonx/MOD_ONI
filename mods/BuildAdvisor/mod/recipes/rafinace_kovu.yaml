@@ -44,6 +44,8 @@ levels:
       - '  dílna:  [DDDD]  sklad rudy'
     legend:
       D: drtič kamene (4×4)
+    icons:
+      D: RockCrusher
   - name: Rafinerie kovů s vodou
     note: >-
       Rafinerie udělá ze 100 kg rudy 100 kg kovu o 40 °C. Potřebuje 400 kg chladiva na dávku, které se ohřeje
@@ -84,6 +86,9 @@ levels:
     legend:
       R: nádrž na kapaliny
       M: rafinerie kovů (3×4)
+    icons:
+      R: LiquidReservoir
+      M: MetalRefinery
   - name: Ocel
     note: >-
       Ocel = 70 kg železa + 20 kg rafinovaného uhlíku + 10 kg vápna na 100 kg oceli. Rafinovaný uhlík dělá pec
@@ -131,6 +136,10 @@ levels:
       K: pec
       M: rafinerie kovů
       U: uzávěr kapalin
+    icons:
+      K: Kiln
+      M: MetalRefinery
+      U: LiquidLogicValve
   - name: Rafinerie napojená na parní místnost
     note: >-
       Teplé chladivo z rafinerie veď přes parní místnost, kde ho aquatuner ochladí, a vrať ho zpět. Rafinerie pak
@@ -166,3 +175,6 @@ levels:
       r: tepelně vodivé potrubí v komoře
       R: nádrž na kapaliny
       I: izolace komory
+    icons:
+      R: LiquidReservoir
+      I: InsulationTile

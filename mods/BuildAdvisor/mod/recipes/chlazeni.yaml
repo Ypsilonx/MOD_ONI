@@ -48,6 +48,8 @@ levels:
       - '      [V]'
     legend:
       V: ledový ventilátor (chladí 2 buňky do stran, 4 nahoru)
+    icons:
+      V: IceCooledFan
   - name: Dýchavka (rostlina)
     note: >-
       Dýchavka nasává plyn kolem sebe a vrací ho o 5 °C chladnější. Bez elektřiny a obsluhy, jen s fosforitem
@@ -77,6 +79,9 @@ levels:
     legend:
       P: plynové čerpadlo (volitelné)
       D: dýchavka v květináči
+    icons:
+      P: GasPump
+      D: FlowerVase
   - name: Termoregulátor v chladném místě
     note: >-
       Termoregulátor ochladí plyn, který jím proteče, o 14 °C (1 kg/s, 240 W). Teplo zůstane v něm a ohřívá
@@ -106,6 +111,8 @@ levels:
     legend:
       P: plynové čerpadlo
       AC: termoregulátor (2×2)
+    icons:
+      P: GasPump
   - name: Aquatuner s chladičem do biomu
     note: >-
       Aquatuner ochladí kapalinu o 14 °C (10 kg/s, 1200 W). Teplo z něj odvádí smyčka tepelně vodivého potrubí
@@ -155,3 +162,5 @@ levels:
     legend:
       r: tepelně vodivé potrubí v teplé části
       A: aquatuner
+    icons:
+      A: LiquidConditioner
