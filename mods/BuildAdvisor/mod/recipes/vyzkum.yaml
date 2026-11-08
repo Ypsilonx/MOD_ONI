@@ -1,0 +1,165 @@
+# Výzkum. Čísla ověřena v kódu hry (U59, 2026-11-08): ResearchCenterConfig (hlína 50 kg na bod, 1,11 kg/s, 60 W),
+# AdvancedResearchCenterConfig (voda 50 kg na bod, 120 W, dovednost AllowAdvancedResearch), CosmicResearchCenterConfig
+# (základní hra, datové banky, AllowInterstellarResearch), DLC1CosmicResearchCenterConfig + OrbitalResearchCenterConfig
+# (Spaced Out: 5 kg plastu → orbitální datová banka, CanMissionControl), Database.RoomTypes (laboratoř).
+id: research
+name: Výzkum
+problem: >-
+  Výzkum jde pomalu nebo se zasekl na technologiích, které potřebují pokročilý nebo vesmírný výzkum.
+principle: >-
+  Každý stupeň výzkumu má svou stanici a surovinu. Výzkumná stanice spotřebuje 50 kg hlíny na bod základního
+  výzkumu, superpočítač 50 kg vody na bod pokročilého výzkumu. Vyšší stanice obsluhuje jen dupliňák s příslušnou
+  dovedností. Vesmírný výzkum potřebuje datové banky z vesmíru (nebo v Spaced Out z orbitální laboratoře).
+pitfalls:
+  - "Superpočítač a vesmírné stanice obsluhuje jen dupliňák s dovedností výzkumu odpovídajícího stupně. Bez něj stanice stojí."
+  - "Hlína a voda na výzkum se rychle spotřebují (50 kg na bod). Hlídej zásoby, ať nevezmou hlínu farmám nebo vodu kyslíku."
+  - "Laboratoř (bonus) potřebuje 32–120 buněk, aspoň 2 výzkumné budovy a žádné průmyslové stroje."
+sources:
+  - "Kód hry (U59): ResearchCenterConfig, AdvancedResearchCenterConfig, CosmicResearchCenterConfig, DLC1CosmicResearchCenterConfig, OrbitalResearchCenterConfig, Database.RoomTypes"
+  - https://oxygennotincluded.wiki.gg/wiki/Research
+levels:
+  - name: Výzkumná stanice (základní výzkum)
+    note: Začátek hry. Spotřebuje 50 kg hlíny na bod výzkumu a 60 W. Obsluhuje ji kdokoli.
+    buildings:
+      - buildingId: ResearchCenter
+        count: 2
+    roles:
+      - id: dirt
+        name: Hlína na výzkum
+        category: Dirt
+        state: Solid
+        minKg: 1000
+    steps:
+      - "Postav 1–2 výzkumné stanice (2×2) blízko skladu hlíny."
+      - "Dupliňáci do nich nosí hlínu ({dirt}), každá pojme 750 kg."
+      - "V rozvrhu nech výzkumníkům dost pracovního času a zvyš jim prioritu výzkumu."
+      - "Hlína je potřeba i na jídloplevel a mush bar. Kopej ji dopředu a skladuj."
+    settings:
+      - "Výzkumná stanice: bez nastavení. V okně výzkumu vyber cíl, jinak stanice stojí."
+    troubleshooting:
+      - "Stanice stojí → v okně výzkumu není vybraný cíl, chybí hlína ({dirt}) nebo elektřina."
+      - "Výzkum jde pomalu → výzkumníci mají jinou práci s vyšší prioritou: zvyš prioritu výzkumu."
+    schema:
+      - '  [sklad hlíny]  [R] [R]'
+    legend:
+      R: výzkumná stanice (2×2)
+    icons:
+      R: ResearchCenter
+  - name: Superpočítač (pokročilý výzkum)
+    note: >-
+      Pokročilý výzkum. Spotřebuje 50 kg vody na bod a 120 W. Obsluhuje jen dupliňák s dovedností pokročilého výzkumu.
+    buildings:
+      - buildingId: AdvancedResearchCenter
+    roles:
+      - id: water
+        name: Voda pro superpočítač
+        category: Water
+        state: Liquid
+    steps:
+      - "Jednomu výzkumníkovi dej v okně dovedností pokročilý výzkum."
+      - "Postav superpočítač (3×3). Dupliňáci do něj nosí vodu ({water}) v lahvích, potrubí nemá."
+      - "Vodu nos z blízké nádrže nebo jezírka, ať cesta netrvá dlouho."
+    settings:
+      - "Superpočítač: bez nastavení. Potřebuje výzkumníka s dovedností pokročilého výzkumu."
+    troubleshooting:
+      - "Superpočítač stojí → nikdo nemá dovednost pokročilého výzkumu, nebo chybí voda ({water})."
+      - "Body pokročilého výzkumu nepřibývají → v okně výzkumu není vybraný cíl, který je potřebuje."
+    schema:
+      - '  [nádrž s vodou]   [CCC]'
+      - '                    [CCC]'
+      - '                    [CCC]'
+    legend:
+      C: superpočítač (3×3)
+    icons:
+      C: AdvancedResearchCenter
+  - name: Laboratoř (místnost s bonusem)
+    note: >-
+      Výzkumné budovy v jedné místnosti 32–120 buněk bez průmyslových strojů tvoří laboratoř, místnost
+      s bonusem (jaký, ukáže přehled místností ve hře).
+    buildings:
+      - buildingId: ResearchCenter
+      - buildingId: AdvancedResearchCenter
+      - buildingId: Door
+        count: 2
+    steps:
+      - "Vyhraď místnost 32–120 buněk (např. 8×4 vnitřek) a postav do ní aspoň 2 výzkumné budovy."
+      - "Generátory, čerpadla a drtiče dej za zeď, jeden průmyslový stroj bonus zruší."
+      - "Sklad hlíny dej hned za dveře laboratoře, ať dupliňáci nosí krátce."
+    settings:
+      - "Bez nastavení. Typ místnosti ověř v přehledu místností."
+    troubleshooting:
+      - "Místnost není laboratoř → má pod 32 buněk, jen 1 výzkumnou budovu, nebo je v ní průmyslový stroj."
+    schema:
+      - 'WWWWWWWWWWWWWW'
+      - 'W            W'
+      - 'W  RR   CCC  D'
+      - 'W  RR   CCC  D'
+      - 'W       CCC  W'
+      - 'WWWWWWWWWWWWWW'
+    legend:
+      R: výzkumná stanice
+      C: superpočítač
+      D: dveře
+      W: zeď
+    icons:
+      R: ResearchCenter
+      C: AdvancedResearchCenter
+      D: Door
+      W: Tile
+  - name: Vesmírný výzkum (základní hra)
+    note: >-
+      Pozdní hra bez DLC Spaced Out. Virtuální planetárium zpracovává datové banky, které přivezou vesmírné mise.
+      Obsluhuje ho dupliňák s dovedností vesmírného výzkumu.
+    buildings:
+      - buildingId: CosmicResearchCenter
+    steps:
+      - "Výzkumníkovi dej dovednost vesmírného výzkumu."
+      - "Datové banky přivezou rakety z vesmírných misí. Ulož je do skladu u planetária."
+      - "Postav virtuální planetárium (4×4) a nech do něj nosit datové banky."
+    settings:
+      - "Virtuální planetárium: bez nastavení."
+    troubleshooting:
+      - "Planetárium stojí → nemá datové banky, nebo nikdo nemá dovednost vesmírného výzkumu."
+    schema:
+      - '[sklad datových bank] --> [PPPP]'
+      - '                          [PPPP]'
+      - '                          [PPPP]'
+      - '                          [PPPP]'
+    legend:
+      P: virtuální planetárium (4×4)
+    icons:
+      P: CosmicResearchCenter
+  - name: Vesmírný výzkum (Spaced Out)
+    note: >-
+      Pozdní hra se Spaced Out. Orbitální laboratoř vyrobí z 5 kg plastu jednu datovou banku (obsluha s dovedností
+      řízení misí), virtuální planetárium ji zpracuje (obsluha s dovedností vesmírného výzkumu).
+    buildings:
+      - buildingId: OrbitalResearchCenter
+      - buildingId: DLC1CosmicResearchCenter
+    roles:
+      - id: plastic
+        name: Plast na datové banky
+        category: Polypropylene
+        state: Solid
+        minKg: 100
+    steps:
+      - "Jednomu dupliňákovi dej dovednost řízení misí, výzkumníkovi dovednost vesmírného výzkumu."
+      - "Postav orbitální laboratoř. Z 5 kg plastu ({plastic}) vyrobí 1 datovou banku."
+      - "Postav virtuální planetárium a nech do něj nosit datové banky."
+    settings:
+      - "Orbitální laboratoř: recept datová banka na udržování zásoby."
+      - "Virtuální planetárium: bez nastavení."
+    troubleshooting:
+      - "Orbitální laboratoř nevyrábí → chybí plast ({plastic}) nebo dupliňák s dovedností řízení misí."
+      - "Planetárium stojí → nemá datové banky, nebo nikdo nemá dovednost vesmírného výzkumu."
+    schema:
+      - '[O] --datové banky--> [PPPP]'
+      - '                      [PPPP]'
+      - '                      [PPPP]'
+      - '                      [PPPP]'
+    legend:
+      O: orbitální laboratoř
+      P: virtuální planetárium (4×4)
+    icons:
+      O: OrbitalResearchCenter
+      P: DLC1CosmicResearchCenter
