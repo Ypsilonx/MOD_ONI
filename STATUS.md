@@ -33,7 +33,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 ## Rozpracováno
 
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: zbývá task 6 (nezávislá revize kódu), pak 1.0.
-- BuildAdvisor (nový mod, rádce staveb podle stavu kolonie): spec schválen (zkratka + okno, čeština), plán `docs/plans/2026-11-08-buildadvisor.md`. Task 1 (spike) ověřen ve hře, task 2 (model návodu, YAML) a task 3 (hodnocení materiálů a úrovní) hotovy, 12 testů. Task 4 (okno) ověřen ve hře (doladěno: neprůhledné pozadí). Task 4b (cesta výzkumu) zkusmo napsán a na přání uživatele odstraněn (nepřínosné). Další: task 5 čištění vody; fáze 2 = most ke Claude Code (spec).
+- BuildAdvisor (rádce staveb podle stavu kolonie, plán `docs/plans/2026-11-08-buildadvisor.md`): okno (Ctrl+Shift+B, měnitelná velikost), materiály u budov a v postupu stavby (`{role}`), přehřátí materiálu. Task 5: návody `cisteni_vody.yaml` (6 úrovní) a `kolobeh_vody_toalety.yaml` (4 úrovně), fakta z kódu hry, čekají na ověření ve hře; `parni_mistnost.yaml` je stále předběžný. Fáze 2 = most ke Claude Code (spec).
 
 ## Další krok
 

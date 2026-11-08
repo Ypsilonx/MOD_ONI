@@ -1,0 +1,149 @@
+# Koloběh vody s toaletami. Čísla ověřena v kódu hry (U59, 2026-11-08): FlushToiletConfig, OuthouseConfig,
+# WashSinkConfig, ShowerConfig, DUPLICANTSTATS.Secretions, Database.RoomTypes, SmartReservoir.
+# Ničení bakterií viz návod „Čištění znečištěné vody“ (water_purification).
+id: toilet_water_loop
+name: Koloběh vody s toaletami
+problem: >-
+  Dupliňáci potřebují záchody a mytí. Splachovací záchody a umyvadla spotřebují čistou vodu a vrací znečištěnou.
+  Bez koloběhu ti voda dojde a znečištěná zůstane ležet a smrdět.
+principle: >-
+  Splachovací záchod vezme 5 kg vody a vrátí 11,7 kg znečištěné vody (+6,7 kg na každé použití) se 100 000
+  bakteriemi otravy jídlem. Umyvadlo vezme 5 kg vody a vrátí 5 kg znečištěné. Smyčka toalet tedy vodu
+  vyrábí. Znečištěnou vodu stačí vyčistit sítkem a vrátit zpátky a přebytek poslat jinam (elektrolyzér, zálivka).
+pitfalls:
+  - "Splachovací záchod nefunguje, když nemá kam vypustit znečištěnou vodu. Výstup záchodů proto musí mít vždy volno, ideálně nádrž jako zásobník."
+  - Smyčka vodu přibývá (+6,7 kg na použití). Bez odvodu přebytku se časem všechno zaplní a záchody stojí.
+  - "Voda ze sítka obsahuje bakterie. Do záchodů nevadí, do umyvadel, sprch a pitné vody ji nejdřív zbav bakterií."
+  - "Koupelna (bonus pro morálku) potřebuje splachovací záchod a umyvadlo, 12–64 buněk, žádnou latrínu a žádné průmyslové stroje."
+sources:
+  - "Kód hry (U59): FlushToiletConfig, OuthouseConfig, WashSinkConfig, ShowerConfig, Database.RoomTypes, SmartReservoir"
+levels:
+  - name: Latrína (bez potrubí)
+    note: Začátek hry, než máš vodovod. Bez vody a elektřiny, jen hlína a mytí z kbelíku.
+    buildings:
+      - buildingId: Outhouse
+        count: 2
+      - buildingId: WashBasin
+      - buildingId: Compost
+    roles:
+      - id: dirt
+        name: Hlína do latríny
+        category: Dirt
+        state: Solid
+        minKg: 400
+    steps:
+      - "Vyhraď místnost 12–64 buněk mimo průmyslové stroje. Bude z ní Latrína s bonusem."
+      - "Postav 1–2 latríny (na 4–6 dupliňáků). Dupliňáci do nich nosí hlínu: {dirt}."
+      - "Ke dveřím, kudy se z místnosti odchází, postav umývadlo. Dupliňáci do něj nosí vodu v kbelících."
+      - "Plné latríny se musí vybírat. Znečištěná hlína z nich ať jde do kompostu, ne na volno, protože uvolňuje znečištěný kyslík."
+    schema:
+      - 'WWWWWWWWW'
+      - 'W        W'
+      - 'W LL LL B D'
+      - 'WWWWWWWWWW'
+    legend:
+      L: latrína (2×3)
+      B: umývadlo
+      D: dveře
+      W: zeď
+  - name: Splachovací záchody a sítko
+    note: >-
+      Záchody dostávají vodu ze sítka. Bakterie ve vodě záchodům nevadí, takže je nemusíš ničit.
+      Umyvadla potřebují čistou vodu bez bakterií, napoj je zatím na zdroj čisté vody.
+    buildings:
+      - buildingId: FlushToilet
+        count: 2
+      - buildingId: WashSink
+      - buildingId: LiquidReservoir
+      - buildingId: WaterPurifier
+      - buildingId: LiquidConduit
+        count: 30
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+    steps:
+      - "Postav koupelnu (12–64 buněk) se 2 splachovacími záchody a umyvadlem u východu."
+      - "Výstupy záchodů a umyvadla svoď jedním potrubím do nádrže na kapaliny. Je to zásobník, aby záchody měly vždy kam vypustit."
+      - "Z nádrže veď znečištěnou vodu do sítka na vodu. Do sítka nosí dupliňáci filtr: {filter}."
+      - "Výstup sítka veď zpátky do vstupů záchodů. Na začátku smyčku naplň trochou čisté vody."
+      - "Vstup umyvadla napoj na zdroj čisté vody bez bakterií (jezírko, pramen), ne na výstup sítka."
+      - "Přebytek vody: po pár cyklech přibude. Řeší ho úroveň 4."
+    schema:
+      - '  koupelna:  T T U'
+      - '             | | |'
+      - '  ==========[nádrž R]==> sítko S'
+      - '  záchody <=============== S'
+    legend:
+      T: splachovací záchod
+      U: umyvadlo (vstup z čisté vody)
+      R: nádrž na kapaliny (zásobník znečištěné vody)
+      S: sítko na vodu
+  - name: Uzavřená smyčka s čistou vodou
+    note: >-
+      Celá koupelna, včetně umyvadel a sprch, jede na vlastní vyčištěné vodě. Za sítko přidej ničení bakterií
+      z návodu „Čištění znečištěné vody“, nejlevněji nádrže v chlórové místnosti.
+    buildings:
+      - buildingId: FlushToilet
+        count: 2
+      - buildingId: WashSink
+        count: 2
+      - buildingId: Shower
+      - buildingId: LiquidReservoir
+        count: 4
+      - buildingId: WaterPurifier
+      - buildingId: ManualPressureDoor
+      - buildingId: LiquidConduit
+        count: 40
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+      - id: chlorine
+        name: Plyn do místnosti s nádržemi
+        category: ChlorineGas
+        state: Gas
+    steps:
+      - "Výstupy záchodů, umyvadel a sprchy svoď do nádrže, která slouží jako zásobník znečištěné vody."
+      - "Ze zásobníku do sítka na vodu, filtr do sítka: {filter}."
+      - "Výstup sítka veď přes 2 nádrže v uzavřené místnosti s plynem {chlorine}. Tam bakterie zmizí (detaily v návodu „Čištění znečištěné vody“, úroveň 2)."
+      - "Čistou vodu sveď do další nádrže, zásobníku čisté vody. Z ní napoj záchody, umyvadla i sprchu."
+      - "Na začátku smyčku naplň čistou vodou, aby měla z čeho brát, než se rozběhne."
+    schema:
+      - 'koupelna T T U U Sp'
+      - '   ==> [R zásobník znečištěné] ==> sítko ==> [Cl: R R] ==> [R zásobník čisté]'
+      - '   <==================================================== zpět do koupelny'
+    legend:
+      T: splachovací záchod
+      U: umyvadlo
+      Sp: sprcha
+      R: nádrž na kapaliny
+      "Cl": místnost s chlórem
+  - name: Odvod přebytku vody
+    note: >-
+      Smyčka vodu vyrábí. Nádrž s čistou vodou pošle signál, když je skoro plná, a uzávěr pustí přebytek
+      jinam (elektrolyzér na kyslík, zálivka, pítko).
+    buildings:
+      - buildingId: LiquidReservoir
+      - buildingId: LiquidLogicValve
+      - buildingId: LogicWire
+        count: 5
+      - buildingId: LiquidConduit
+        count: 20
+    steps:
+      - "Ze zásobníku čisté vody udělej odbočku na potrubí, které vede k jinému spotřebiči (elektrolyzér, zálivka)."
+      - "Na odbočku dej uzávěr kapalin."
+      - "Automatizační port nádrže propoj drátem s uzávěrem. V nastavení nádrže zvol, aby dávala zelený signál, když je plná nad 90 % (a vypnula ho pod 70 %)."
+      - "Uzávěr se otevře jen při plné nádrži, takže koupelna má přednost a jinam teče jen přebytek."
+      - "Zkontroluj i zásobník znečištěné vody. Pokud se plní, sítko nestíhá: přidej druhé sítko nebo zvyš zásobu filtru."
+    schema:
+      - '[R zásobník čisté] ===+===> koupelna'
+      - '        |            |'
+      - '      drát ------> [U] ===> elektrolyzér / zálivka'
+    legend:
+      R: nádrž na kapaliny (signál nad 90 %)
+      U: uzávěr kapalin
