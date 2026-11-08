@@ -73,6 +73,12 @@ namespace BuildAdvisor.Core.Model
         public List<string> Missing { get; set; } = new List<string>();
 
         public bool Satisfied => Missing.Count == 0;
+
+        /// <summary>
+        /// Úroveň má budovu, kterou tahle hra nezná (jiné DLC, nezapnutý mod nebo překlep v návodu).
+        /// Okno takovou úroveň skryje a vypíše ji jen jedním řádkem.
+        /// </summary>
+        public bool HasUnknownBuilding => Buildings.Exists(b => b.Status == BuildingStatus.Unknown);
     }
 
     /// <summary>Vyhodnocení celého návodu.</summary>

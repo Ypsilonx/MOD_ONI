@@ -284,8 +284,26 @@ namespace BuildAdvisor.UI
                 : "<color=#ffb060>Zatím nepostavíš žádnou úroveň – viz „Chybí“ u první úrovně.</color>";
             GUILayout.Label(verdict, text);
 
+            // Úrovně s budovou z jiného DLC nebo nezapnutého modu se nekreslí, jen se vypíšou na konci.
+            // Čísla úrovní zůstávají původní, ať sedí odkazy v textech („viz úroveň 4“).
+            var hidden = new List<string>();
             for (int i = 0; i < report.Levels.Count; i++)
-                DrawLevel(i, report.Levels[i]);
+            {
+                var level = report.Levels[i];
+                if (level.HasUnknownBuilding)
+                {
+                    var unknown = level.Buildings.Where(b => b.Status == BuildingStatus.Unknown).Select(b => b.Slot.BuildingId);
+                    hidden.Add($"{i + 1}. {level.Level.Name} (neznámá budova: {string.Join(", ", unknown)})");
+                    continue;
+                }
+                DrawLevel(i, level);
+            }
+            if (hidden.Count > 0)
+            {
+                GUILayout.Space(10);
+                GUILayout.Label("<color=#a0a0a0><b>Skryté úrovně</b> (jiné DLC, nezapnutý mod nebo chyba v návodu):\n"
+                    + string.Join("\n", hidden) + "</color>", text);
+            }
 
             if (recipe.Pitfalls.Count > 0)
                 GUILayout.Label("<b>Pasti</b>\n" + string.Join("\n", recipe.Pitfalls.Select(p => "• " + p)), text);
