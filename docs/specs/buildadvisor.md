@@ -53,10 +53,17 @@ teplota tání/varu, skupenství, kategorie jako `Metal`), `schéma` (mřížka 
 
 Pokládání blueprintů, automatická upozornění podle stavu kolonie (fáze 3), stahování obsahu z internetu.
 
-## Otevřené otázky
+## Rozhodnuté otázky (2026-11-08)
 
-- **Vstup do UI:** vlastní okno přes tlačítko v horní liště / klávesovou zkratku, nebo záložka u existující
-  obrazovky (Codex?). UI je nejpracnější část. Rozhodnout po spiku.
-- **Jazyk textů:** čeština, nebo rovnou angličtina (repo je veřejné) s českým překladem.
-- **První návody (3–4):** návrh: parní místnost s aquatunerem, sterilizace vody, izolace místnosti,
-  ochrana proti slimelung.
+- **Vstup do UI:** okno IMGUI přes Ctrl+Shift+B (bez tlačítka v liště).
+- **Jazyk textů:** jen čeština.
+- **První návody:** čištění vody, pak parní místnost s aquatunerem; další podle potřeby.
+
+## Fáze 2 a dál (rozhodnuto 2026-11-08)
+
+- **Most ke Claude Code (varianta A):** textové pole v okně → mod uloží otázku + snímek kolonie (materiály,
+  výzkum, budovy, diagnostika, nastavení hry) do souboru → Claude Code vedle hry odpoví do souboru, okno
+  odpověď zobrazí. Bez API klíče. Claude umí rovnou zapsat nový návod do `recipes\`. Riziko k ověření spikem:
+  psaní do textového pole nesmí spouštět zkratky hry (WASD, číslice…). Krok 0: export snímku do souboru.
+- **Návody zůstávají knihovnou dobré praxe:** co se osvědčí v odpovědích, uložit jako YAML návod.
+- **Průvodce progresí** (milníky podle fáze hry, diagnostika hry, nastavení savu) až po mostu.

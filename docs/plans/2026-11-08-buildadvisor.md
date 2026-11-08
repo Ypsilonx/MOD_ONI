@@ -66,13 +66,13 @@ texty jen česky. Po každém tasku stop a ukázat výsledek.
 
 ## Task 4 – Herní adaptér a okno
 
-- Soubory: `src/Game/SnapshotBuilder.cs` (`static ColonySnapshot Build(IEnumerable<string> buildingIds)`),
+- Soubory: `src/Colony/SnapshotBuilder.cs` + `RecipeStore.cs` (ne `Game`: kolize s herní třídou) (`static ColonySnapshot Build(IEnumerable<string> buildingIds)`),
   `src/UI/AdvisorWindow.cs` (MonoBehaviour, `Update` = zkratka, `OnGUI` = seznam návodů vlevo, detail vpravo),
   načtení návodů z `mod/recipes/` při startu.
 - Zkratka a velikost okna jako konstanty na začátku `AdvisorWindow.cs` (doladí si uživatel).
 - Ověřit ve hře: zkratka otevře okno, u testovacího návodu sedí materiály se zásobami v kolonii.
 
-## Task 5 – Obsah: první návod „Parní místnost s aquatunerem“
+## Task 5 – Obsah: první návod „Čištění vody“ (priorita uživatele), pak „Parní místnost s aquatunerem“
 
 - Soubor: `mod/recipes/parni_mistnost.yaml` (2–3 úrovně), zdroje z wiki a komunity vlastními slovy, s odkazy.
 - Ověřit ve hře: uživatel projde návod v rozehrané kolonii a potvrdí, že rada dává smysl (postavitelné, správné materiály).
