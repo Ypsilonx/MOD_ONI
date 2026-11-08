@@ -1,0 +1,168 @@
+# Rafinace kovů a ocel. Čísla ověřena v kódu hry (U59, 2026-11-08): RockCrusherConfig (ruda 100 kg → 50 kg kovu
+# + 50 kg písku, vaječné skořápky → vápno), MetalRefineryConfig + LiquidCooledRefinery (100 kg rudy → 100 kg kovu
+# o 40 °C, 400 kg chladiva, 80 % tepla do chladiva, 1200 W, 16 kW), recept oceli (70 železo + 20 rafinovaný uhlík
+# + 10 vápno), KilnConfig (16 + 4 kW).
+id: metal_refining
+name: Rafinace kovů a ocel
+problem: >-
+  Pokročilé budovy (aquatuner, turbína, vodivé dráty, automatizace) potřebují zpracovaný kov nebo ocel.
+  Ruda z dolů na ně nestačí.
+principle: >-
+  Drtič kamene z rudy udělá polovinu kovu a polovinu písku. Rafinerie kovů udělá ze 100 kg rudy 100 kg kovu,
+  ale teplo z roztaveného kovu (80 %) vloží do 400 kg chladiva, které jí proteče. Ocel se dělá v rafinerii
+  ze 70 kg železa, 20 kg rafinovaného uhlíku a 10 kg vápna.
+pitfalls:
+  - "Chladivo se v rafinerii zahřeje o desítky stupňů. Voda s ocelí se ohřeje asi o 56 °C, se železem o 32 °C, s mědí o 19 °C. Když se voda ohřeje nad 100 °C, změní se na páru a potrubí praskne."
+  - "Rafinerie sama topí 16 kW. Dej ji mimo obytnou část, ideálně vedle parní místnosti."
+  - "Rafinerii obsluhuje dupliňák. Bez něj stojí."
+  - "Vápno vzniká z vaječných skořápek v drtiči kamene. Bez chovu zvířat ho bude málo."
+sources:
+  - "Kód hry (U59): RockCrusherConfig, MetalRefineryConfig, LiquidCooledRefinery, KilnConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Metal_Refinery
+levels:
+  - name: Drtič kamene (bez chlazení)
+    note: >-
+      Začátek. Drtič kamene z rudy udělá polovinu kovu a polovinu písku (240 W, obsluhuje dupliňák).
+      Neefektivní, ale nepotřebuje chladivo.
+    buildings:
+      - buildingId: RockCrusher
+    roles:
+      - id: ore
+        name: Ruda do drtiče
+        category: Metal
+        state: Solid
+        minKg: 500
+    steps:
+      - "Postav drtič kamene (4×4) do dílny mimo obytnou část."
+      - "Objednej recept na kov z dostupné rudy ({ore}). Ze 100 kg rudy je 50 kg kovu a 50 kg písku."
+      - "Písek se hodí jako filtr do sítka a deodorizéru."
+    settings:
+      - "Drtič kamene: v seznamu receptů nastav kov na udržování zásoby (např. 400 kg)."
+    troubleshooting:
+      - "Drtič nevyrábí → chybí ruda ({ore}), elektřina, nebo nikdo nemá čas ho obsluhovat."
+    schema:
+      - '  dílna:  [DDDD]  sklad rudy'
+    legend:
+      D: drtič kamene (4×4)
+  - name: Rafinerie kovů s vodou
+    note: >-
+      Rafinerie udělá ze 100 kg rudy 100 kg kovu o 40 °C. Potřebuje 400 kg chladiva na dávku, které se ohřeje
+      a odteče výstupem. Na měď a zlato stačí obyčejná voda z nádrže.
+    buildings:
+      - buildingId: MetalRefinery
+      - buildingId: LiquidReservoir
+        count: 2
+      - buildingId: LiquidConduit
+        count: 30
+    roles:
+      - id: ore
+        name: Ruda do rafinerie
+        category: Metal
+        state: Solid
+        minKg: 1000
+      - id: coolant
+        name: Chladivo do rafinerie
+        category: Water
+        state: Liquid
+    steps:
+      - "Postav rafinerii kovů (3×4, 1200 W) do dílny mimo obytnou část."
+      - "Přívod chladiva ({coolant}) veď z nádrže do vstupu rafinerie. Na jednu dávku potřebuje 400 kg."
+      - "Výstup rafinerie (ohřáté chladivo) veď do druhé nádrže nebo do místa, kde teplo nevadí."
+      - "Objednej recept z rudy ({ore}). Ruda s nižším bodem tání (měď, zlato) ohřeje chladivo méně."
+      - "Vodu vstupující do rafinerie drž pod 40 °C. Jinak se u železa a oceli ohřeje nad bod varu."
+    settings:
+      - "Rafinerie: v seznamu receptů nastav kov na udržování zásoby."
+      - "Senzor teploty v potrubí na vstupu chladiva: zelená pod 40 °C, drátem do uzávěru, který chladivo pustí jen studené."
+    troubleshooting:
+      - "Rafinerie nevyrábí s hlášením o chladivu → má méně než 400 kg chladiva: zkontroluj přívod."
+      - "Prasklé potrubí za rafinerií → chladivo se změnilo na páru: přiváděj studenější, nebo použij ropu (snese víc)."
+      - "Výstup chladiva je ucpaný → druhá nádrž je plná: odveď teplé chladivo jinam."
+    schema:
+      - '[R studená] ===> [MMM] ===> [R teplá] ===> chlazení / spotřeba'
+      - '                 [MMM]'
+      - '                 [MMM]'
+    legend:
+      R: nádrž na kapaliny
+      M: rafinerie kovů (3×4)
+  - name: Ocel
+    note: >-
+      Ocel = 70 kg železa + 20 kg rafinovaného uhlíku + 10 kg vápna na 100 kg oceli. Rafinovaný uhlík dělá pec
+      z uhlí nebo dřeva, vápno drtič kamene z vaječných skořápek. Ocel ohřeje chladivo nejvíc.
+    buildings:
+      - buildingId: MetalRefinery
+      - buildingId: Kiln
+      - buildingId: RockCrusher
+      - buildingId: LiquidConduitTemperatureSensor
+      - buildingId: LiquidLogicValve
+      - buildingId: LogicWire
+        count: 5
+    roles:
+      - id: iron
+        name: Železo
+        category: Iron
+        state: Solid
+        minKg: 700
+      - id: carbon
+        name: Uhlí do pece
+        category: Carbon
+        state: Solid
+        minKg: 500
+      - id: coolant
+        name: Chladivo do rafinerie
+        state: Liquid
+        goal: MaxHeatCapacity
+    steps:
+      - "Železo ({iron}) získáš rafinací železné rudy v rafinerii."
+      - "Postav pec a vyrob v ní rafinovaný uhlík z uhlí ({carbon}). Pec topí 20 kW, dej ji mimo základnu."
+      - "Vaječné skořápky (z chovu zvířat, návod Chov zvířat) rozdrť v drtiči kamene na vápno."
+      - "V rafinerii objednej ocel. Chladivo: {coolant}. Při vodě musí do rafinerie téct pod 40 °C."
+      - "Na přívod chladiva dej senzor teploty v potrubí a uzávěr kapalin. Uzávěr pustí jen dost studené chladivo."
+    settings:
+      - "Senzor teploty v potrubí na přívodu: zelená pod 40 °C (u vody)."
+      - "Uzávěr kapalin na přívodu: ovládá ho senzor, bez nastavení."
+      - "Pec: recept rafinovaný uhlík na udržování zásoby."
+    troubleshooting:
+      - "Ocel nejde objednat → chybí rafinovaný uhlík, vápno nebo železo ({iron})."
+      - "Potrubí za rafinerií praská → chladivo bylo moc teplé: sniž hranici senzoru nebo chlaď přívod."
+    schema:
+      - '[pec K] --uhlík-->  [MMM]  <--vápno-- [drtič]'
+      - '      studené chladivo ==[senzor]==[U]==> [MMM] ==> teplé chladivo'
+    legend:
+      K: pec
+      M: rafinerie kovů
+      U: uzávěr kapalin
+  - name: Rafinerie napojená na parní místnost
+    note: >-
+      Teplé chladivo z rafinerie veď přes parní místnost, kde ho aquatuner ochladí, a vrať ho zpět. Rafinerie pak
+      běží pořád a teplo navíc dá elektřinu v turbíně.
+    buildings:
+      - buildingId: MetalRefinery
+      - buildingId: LiquidConduitRadiant
+        count: 15
+        roleId: radiant
+      - buildingId: LiquidReservoir
+      - buildingId: LiquidConduit
+        count: 40
+    roles:
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 750
+    steps:
+      - "Postav rafinerii hned vedle parní místnosti (návod Parní místnost s aquatunerem)."
+      - "Výstup chladiva z rafinerie veď tepelně vodivým potrubím z: {radiant} přímo komorou parní místnosti. Pára z něj teplo odebere."
+      - "Pak ho veď do nádrže a z ní zpět do vstupu rafinerie. Smyčka se uzavře."
+      - "Rafinerii samotnou postav také do komory: jejích 16 kW tepla pohání turbínu. Hlídej, ať komora nepřesáhne teplotu přehřátí rafinerie (ukáže ji okno budovy)."
+    settings:
+      - "Senzor teploty v potrubí na přívodu do rafinerie: zelená pod 40 °C (voda) nebo podle chladiva."
+    troubleshooting:
+      - "Chladivo se nestihne ochladit → potrubí v komoře je krátké nebo komora je moc horká: prodluž potrubí."
+      - "Komora je studená a turbína stojí → rafinerie neběží dost často: to je v pořádku, turbína se rozjede při práci."
+    schema:
+      - 'parní místnost:  I rrrrrrr I  <== teplé chladivo z rafinerie'
+      - '                 I         I ==> [R] ==> zpět do rafinerie'
+    legend:
+      r: tepelně vodivé potrubí v komoře
+      R: nádrž na kapaliny
+      I: izolace komory
