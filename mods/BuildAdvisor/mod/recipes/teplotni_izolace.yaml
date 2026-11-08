@@ -1,0 +1,112 @@
+# Ochrana před horkem a mrazem. Ověřeno v kódu hry (U59, 2026-11-08): InsulationTileConfig (vodivost × 0,01, 400 kg),
+# TileConfig (200 kg), InsulatedLiquidConduitConfig a InsulatedGasConduitConfig (vodivost × 1/32, 400 kg),
+# LiquidConduitRadiantConfig (× 2), StreamingAssets/elements/solid.yaml (materiály s tagem Plumbable).
+# Že vakuum teplo nevede, je chování simulace (wiki), v C# kódu ověřit nejde.
+id: thermal_insulation
+name: Ochrana před horkem a mrazem
+problem: >-
+  Teplo z horkého biomu, generátorů nebo průmyslu prosakuje do základny, nebo naopak mráz zmrazí potrubí a farmy.
+principle: >-
+  Teplo se šíří přes dlaždice, potrubí a plyny. Izolační dlaždice vede teplo stokrát hůř než obyčejná
+  (vodivost materiálu × 0,01), izolované potrubí 32× hůř. Hodně záleží i na materiálu: keramika nebo
+  abyssalit izolují mnohem líp než žula. Úplně teplo zastaví jen vakuum mezi dvěma stěnami.
+pitfalls:
+  - "Izolační dlaždice i izolované potrubí stojí 400 kg materiálu na kus (obyčejná dlaždice 200 kg). Počítej zásoby dopředu."
+  - "Izolace teplo jen zpomalí, nezničí. Za izolací se horko časem stejně vyrovná, když ho nic neodvádí."
+  - "Budovy předávají teplo dlaždicím, na kterých stojí. Horký generátor na obyčejné podlaze ohřeje místnost pod ní."
+  - "Voda v potrubí zamrzne pod 0 °C a potrubí praskne. Znečištěná voda vydrží do −20 °C, solanka do −22,5 °C."
+sources:
+  - "Kód hry (U59): InsulationTileConfig, TileConfig, InsulatedLiquidConduitConfig, LiquidConduitRadiantConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Insulated_Tile
+levels:
+  - name: Izolační dlaždice na hranici
+    note: >-
+      Oddělení horkého nebo studeného biomu od základny. Izolační dlaždice vede teplo 100× hůř než obyčejná.
+      Čím horší vodič materiálu, tím lépe.
+    buildings:
+      - buildingId: InsulationTile
+        count: 10
+        roleId: insulation
+    roles:
+      - id: insulation
+        name: Materiál izolačních dlaždic
+        category: BuildableRaw
+        state: Solid
+        goal: MinConductivity
+        minKg: 4000
+    steps:
+      - "V přehledu teplot najdi, kudy teplo do základny prosakuje (hranice biomu, stěna u generátorů)."
+      - "Na hranici nahraď přírodní skálu a obyčejné dlaždice izolačními dlaždicemi z: {insulation}."
+      - "Dlaždice musí tvořit souvislou stěnu bez děr, i v rozích a pod podlahou."
+      - "Horké budovy (generátory, rafinerie) stav na izolační podlahu, ať neohřívají místnost pod sebou."
+    settings:
+      - "Bez nastavení. Materiál vyber při stavbě: nejnižší vodivost (keramika, abyssalit, izolit)."
+    troubleshooting:
+      - "Teplo dál prosakuje → ve stěně je díra, obyčejná dlaždice nebo dveře: projdi hranici v přehledu teplot."
+      - "Za izolací je pořád teplo → izolace jen zpomaluje: teplo je třeba i odvádět (návod Chlazení)."
+    schema:
+      - 'horký biom  IIIIIIII  základna'
+      - 'horký biom  I      I  základna'
+      - 'horký biom  IIIIIIII  základna'
+    legend:
+      I: izolační dlaždice
+    icons:
+      I: InsulationTile
+  - name: Izolované potrubí
+    note: >-
+      Horká nebo studená kapalina v potrubí ztrácí teplotu po cestě. Izolované potrubí vede teplo 32× hůř.
+      Vyrábí se z keramiky, žuly, pískovce a dalších hornin, ne z kovu.
+    buildings:
+      - buildingId: InsulatedLiquidConduit
+        count: 20
+        roleId: pipe
+    roles:
+      - id: pipe
+        name: Materiál izolovaného potrubí
+        category: Plumbable
+        state: Solid
+        goal: MinConductivity
+        minKg: 8000
+    steps:
+      - "Potrubí, které vede horkou vodu (z gejzíru, z rafinerie) nebo studené chladivo přes základnu, postav jako izolované."
+      - "Materiál: {pipe}. Nejnižší vodivost izoluje nejlépe (keramika je výrazně lepší než žula)."
+      - "Kde se kapalina naopak má ochladit nebo ohřát, použij tepelně vodivé potrubí (vede teplo 2× lépe)."
+      - "Úsek přes mrazivý biom drž izolovaný a s nepřetržitým průtokem: stojící voda zamrzne nejdřív."
+    settings:
+      - "Bez nastavení. Na potrubí jde dát senzor teploty v potrubí, když chceš hlídat teplotu kapaliny."
+    troubleshooting:
+      - "Kapalina na konci potrubí má jinou teplotu → potrubí je obyčejné nebo z vodivého materiálu: přestav na izolované z {pipe}."
+      - "Potrubí praská mrazem → kapalina v něm stojí a zamrzá: zajisti průtok nebo použij znečištěnou vodu či solanku."
+    schema:
+      - '[horký zdroj] ===izolované===> [nádrž]  (teplo neuteče po cestě)'
+    legend:
+      "=": izolované potrubí
+  - name: Vakuová izolace (podle wiki)
+    note: >-
+      Dvě stěny a mezi nimi vakuum. Vakuum teplo nevede vůbec, takže je to nejlepší izolace. Podle wiki,
+      v kódu se ověřit nedá (dělá to simulace). Vyzkoušej v sandboxu.
+    buildings:
+      - buildingId: Tile
+        count: 20
+      - buildingId: GasPump
+      - buildingId: GasConduit
+        count: 10
+    steps:
+      - "Postav dvě souběžné stěny z dlaždic s mezerou 1 buňka mezi nimi. Mezeru uzavři i nahoře a dole."
+      - "Do mezery postav plynové čerpadlo a jeho výstup veď ven, mimo mezeru."
+      - "Čerpadlo vysaje plyn. Když hlásí, že nemá co čerpat, mezera je vakuum."
+      - "Čerpadlo pak rozeber (jeho místo zůstane prázdné). Do mezery nesmí vést žádné potrubí ani drát, ty teplo přenesou."
+    settings:
+      - "Bez nastavení."
+    troubleshooting:
+      - "Teplo dál prochází → v mezeře zůstal plyn nebo ji kříží potrubí či dlaždice: dočerpej a odstraň mosty."
+      - "Čerpadlo pořád čerpá → mezera není uzavřená: najdi díru."
+    schema:
+      - 'základna  WvW  horko'
+      - 'základna  WvW  horko'
+      - 'základna  WvW  horko'
+    legend:
+      W: dlaždice
+      v: vakuum mezi stěnami
+    icons:
+      W: Tile
