@@ -1,0 +1,190 @@
+# Zdroje vody. Čísla ověřena v kódu hry (U59, 2026-11-08): GeyserGenericConfig (typy gejzírů: prvek, teplota,
+# kg za cyklus, maximální tlak), GeyserConfigurator (výchozí aktivní a spící fáze), LiquidPumpConfig (10 kg/s, 240 W),
+# LiquidConditionerConfig, SteamTurbine (potřebuje páru aspoň 125 °C).
+id: water_sources
+name: Zdroje vody
+problem: >-
+  Jezírka u základny docházejí a voda je potřeba na kyslík, toalety, farmy i jídlo.
+principle: >-
+  Jezírka jsou konečná. Trvalý zdroj jsou gejzíry: střídají erupce a klid a jednou za mnoho cyklů
+  na dlouho usnou (spící fáze). Gejzír vody dává vodu 95 °C, parní fontána páru 110 °C, studený bahnitý gejzír
+  znečištěnou vodu −10 °C, gejzír znečištěné vody 30 °C s bakteriemi. Jejich vodu stačí odčerpat, ochladit
+  (nebo vyčistit) a uložit.
+pitfalls:
+  - "Gejzír se zastaví, když je kolem něj přetlak: gejzír vody nad 500 kg kapaliny na buňku, parní fontána nad 5 kg páry. Musíš odčerpávat."
+  - "Gejzír není aktivní pořád. Má aktivní a spící fázi (cykly i desítky cyklů). Zásobníky dimenzuj na spící období."
+  - "Přesné hodnoty gejzíru (kg za cyklus, délka fází) ukáže až průzkum gejzíru (příkaz Prozkoumat v jeho okně)."
+  - "Voda z gejzíru vody má 95 °C. Neveď ji rovnou do základny ani na farmy, nejdřív ji ochlaď."
+sources:
+  - "Kód hry (U59): GeyserGenericConfig, GeyserConfigurator, LiquidPumpConfig"
+  - https://oxygennotincluded.wiki.gg/wiki/Geyser
+levels:
+  - name: Čerpání z jezírka
+    note: Začátek hry. Čerpadlo v jezírku a nádrž. Jezírko je konečné, mezitím hledej gejzír.
+    buildings:
+      - buildingId: LiquidPump
+      - buildingId: LiquidReservoir
+      - buildingId: LiquidConduit
+        count: 20
+    roles:
+      - id: water
+        name: Voda v jezírku
+        category: Water
+        state: Liquid
+    steps:
+      - "Do jezírka s vodou ({water}) postav čerpadlo kapalin (240 W, 10 kg/s) úplně na dno."
+      - "Výstup veď do nádrže na kapaliny. Z ní napoj spotřebiče."
+      - "Nádrž propoj drátem s čerpadlem: čerpadlo pak běží, jen když vody v nádrži ubývá (bez hradla NOT)."
+      - "Spočítej, na kolik cyklů jezírko vystačí, a s předstihem hledej gejzír (úrovně 2–4)."
+    settings:
+      - "Nádrž: dolní mez 30 %, horní mez 90 %, drát přímo do čerpadla."
+    troubleshooting:
+      - "Čerpadlo nečerpá → není ponořené: posuň ho níž, jezírko klesá."
+      - "Čerpadlo běží pořád → mezi nádrží a čerpadlem je hradlo NOT nebo chybí drát."
+    schema:
+      - '  ~~~~[P]~~ ===> [R nádrž] ===> spotřebiče'
+    legend:
+      "~": voda
+      P: čerpadlo kapalin
+      R: nádrž na kapaliny
+  - name: Gejzír vody (95 °C)
+    note: >-
+      Nejlepší zdroj vody. V aktivní fázi chrlí 2000–4000 kg vody za cyklus o 95 °C.
+      Vodu odčerpáš, necháš vychladnout nebo ochladíš a uložíš.
+    buildings:
+      - buildingId: LiquidPump
+        count: 2
+      - buildingId: LiquidReservoir
+        count: 3
+      - buildingId: LiquidConduitRadiant
+        count: 20
+        roleId: radiant
+      - buildingId: LiquidConduit
+        count: 40
+    roles:
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 1000
+    steps:
+      - "Kolem gejzíru udělej uzavřenou komoru (aspoň 6×4). Voda se v ní drží a nesteče do okolí."
+      - "Na dno komory postav 2 čerpadla kapalin. Čerpadla musí stíhat, jinak se gejzír zastaví přetlakem (nad 500 kg na buňku)."
+      - "Výstup veď potrubím přes chladné místo nebo ho chlaď tepelně vodivým potrubím z: {radiant} ve studené vodě či biomu."
+      - "Vychladlou vodu ukládej do 2–3 nádrží (každá 5000 kg). Zásoba ti pomůže přes spící fázi gejzíru."
+      - "Teplo z vody se dá využít: horká voda v potrubí ohřeje chladnou část základny."
+    settings:
+      - "Čerpadla v komoře: bez nastavení, ať běží pořád, dokud mají kam čerpat."
+      - "Poslední nádrž: když se plní, uzávěr s hradlem NOT pošle přebytek jinam (jako v návodu Koloběh vody, úroveň 4)."
+    troubleshooting:
+      - "Gejzír se zastavil s hlášením přetlaku → v komoře je moc vody: čerpadla nestíhají, nebo jsou nádrže plné."
+      - "Gejzír nechrlí, i když je volno → je ve spící fázi: počkej, zásoby ti mají vystačit."
+      - "Do základny teče horká voda → chlazení nestačí: prodluž tepelně vodivé potrubí nebo přidej aquatuner."
+    schema:
+      - 'WWWWWWWW'
+      - 'W ~~~~ W'
+      - 'W [GG] W'
+      - 'W[P][P]W ===> chlazení ===> [R][R][R]'
+      - 'WWWWWWWW'
+    legend:
+      G: gejzír vody
+      P: čerpadlo kapalin
+      R: nádrž na kapaliny
+      W: zeď
+  - name: Studený bahnitý gejzír a gejzír znečištěné vody
+    note: >-
+      Studený bahnitý gejzír dává znečištěnou vodu −10 °C, gejzír znečištěné vody 30 °C s bakteriemi otravy jídlem.
+      Obojí se vyčistí sítkem. Studená voda je navíc výborné chladivo.
+    buildings:
+      - buildingId: LiquidPump
+      - buildingId: LiquidReservoir
+        count: 2
+      - buildingId: WaterPurifier
+      - buildingId: LiquidConduit
+        count: 40
+    roles:
+      - id: filter
+        name: Filtr do sítka
+        category: Filter
+        state: Solid
+        minKg: 600
+    steps:
+      - "Uzavři gejzír komorou a na dno dej čerpadlo kapalin."
+      - "Výstup veď do nádrže na znečištěnou vodu a z ní do sítka na vodu. Filtr do sítka: {filter}."
+      - "Za sítkem znič bakterie podle návodu „Čištění znečištěné vody“ (hlavně u gejzíru znečištěné vody)."
+      - "Studenou vodu z bahnitého gejzíru použij nejdřív jako chladivo: veď ji tepelně vodivým potrubím přes farmu nebo ložnice, pak teprve do sítka."
+    settings:
+      - "Sítko na vodu: filtr ({filter}) a 120 W, bez dalšího nastavení."
+      - "Čerpadlo v komoře: bez nastavení."
+    troubleshooting:
+      - "Ve vodě ze sítka jsou bakterie → sítko je nezničí: přidej ničení bakterií (návod Čištění znečištěné vody)."
+      - "Gejzír se zastavil přetlakem → čerpadlo nestíhá nebo je nádrž plná."
+      - "Potrubí se studenou vodou praská → znečištěná voda tuhne pod −20 °C: nevoď ji mrazivým biomem."
+    schema:
+      - '[G komora] ==P==> [R] ==> sítko S ==> ničení bakterií ==> [R čistá]'
+    legend:
+      G: gejzír
+      P: čerpadlo kapalin
+      R: nádrž
+      S: sítko na vodu
+  - name: Zkrocení parní fontány
+    note: >-
+      Parní fontána chrlí páru 110 °C, v aktivní fázi 1000–2000 kg za cyklus. Páru v uzavřené komoře ochladíš
+      pod bod varu, zkapalní na vodu a tu odčerpáš. Parní turbína sama nestačí: potřebuje páru aspoň 125 °C.
+    buildings:
+      - buildingId: InsulationTile
+        count: 40
+        roleId: insulation
+      - buildingId: LiquidConditioner
+      - buildingId: LiquidConduitRadiant
+        count: 15
+        roleId: radiant
+      - buildingId: LiquidPump
+      - buildingId: LiquidReservoir
+        count: 2
+      - buildingId: LiquidConduit
+        count: 40
+    roles:
+      - id: insulation
+        name: Materiál izolačních dlaždic
+        category: BuildableRaw
+        state: Solid
+        goal: MinConductivity
+        minHighTempC: 200
+        minKg: 16000
+      - id: radiant
+        name: Materiál tepelně vodivého potrubí
+        category: RefinedMetal
+        goal: MaxConductivity
+        minKg: 750
+      - id: coolant
+        name: Chladivo do smyčky
+        state: Liquid
+        goal: MaxHeatCapacity
+        maxLowTempC: -10
+    steps:
+      - "Kolem fontány postav komoru z izolačních dlaždic ({insulation}), asi 8×6. Uvnitř nech jen fontánu."
+      - "Pod strop komory veď smyčku tepelně vodivého potrubí z: {radiant}, plněnou chladivem: {coolant}."
+      - "Smyčku chlaď aquatunerem mimo komoru. Aquatuner postav do parní místnosti nebo chladného biomu, ne do základny."
+      - "Pára se o potrubí ochladí a zkapalní. Voda steče na dno komory, tam postav čerpadlo kapalin."
+      - "Vodu čerpej do nádrží. Bude teplá (kolem 95 °C), před použitím ji ochlaď."
+    settings:
+      - "Senzor teploty v potrubí před aquatunerem: zelená nad 15 °C (nezamrzne chladivo)."
+      - "Čerpadlo na dně komory: bez nastavení."
+    troubleshooting:
+      - "Fontána se zastavila přetlakem → v komoře je přes 5 kg páry na buňku: chlazení nestíhá, přidej potrubí nebo výkon."
+      - "Na dně není voda → pára se neochlazuje: smyčka nemá chladivo nebo aquatuner neběží."
+      - "Komora se přehřívá okolí → izolace chybí nebo je z vodivého materiálu: použij {insulation}."
+    schema:
+      - 'IIIIIIIIII'
+      - 'I rrrrrrrrI  <- chladicí smyčka pod stropem'
+      - 'I  pára   I'
+      - 'I   [F]   I'
+      - 'I~~~~~[P]~I ===> nádrže'
+      - 'IIIIIIIIII'
+    legend:
+      I: izolační dlaždice
+      r: tepelně vodivé potrubí s chladivem
+      F: parní fontána
+      P: čerpadlo kapalin
+      "~": zkapalněná voda
