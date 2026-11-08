@@ -22,24 +22,32 @@ levels:
         count: 20
         roleId: insulation
     roles:
+      # Název role u stavebního materiálu budovy hráč nevidí (okno ukáže „postav z: <materiál>“).
+      # Aquatuner se přehřeje při 125 °C + modifikátor materiálu (ocel +200 °C). V parní místnosti je to klíčové.
       - id: metal
-        name: Kov aquatuneru
+        name: Materiál aquatuneru
         category: Metal
-        goal: MaxConductivity
-        minHighTempC: 200
+        goal: MaxOverheat
         minKg: 1200
       - id: insulation
-        name: Izolace místnosti
+        name: Materiál izolačních dlaždic
         category: BuildableRaw
         state: Solid
         goal: MinConductivity
         minHighTempC: 200
         minKg: 8000
       - id: coolant
-        name: Chladivo v potrubí
+        name: Chladivo do potrubí
         state: Liquid
         goal: MaxHeatCapacity
         maxLowTempC: -10
+    steps:
+      - "(Předběžné kroky, ověří se v tasku 5.) Vyber místo mimo základnu a vykopej místnost zhruba 8×6."
+      - "Obezdi celou místnost izolačními dlaždicemi z: {insulation}. Včetně podlahy a stropu."
+      - "Na podlahu postav aquatuner z: {metal}."
+      - "Smyčku potrubí naplň chladivem ({coolant}), veď ji přes aquatuner a zpátky do chlazené části základny."
+      - Nad místnost postav parní turbínu tak, aby její vstupy byly uvnitř místnosti.
+      - Napusť do místnosti vodu, aby zakryla podlahu, a aquatuner zapni.
     schema:
       - 'IIIIIIII'
       - 'I TT TTI'

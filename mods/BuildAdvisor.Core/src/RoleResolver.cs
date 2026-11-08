@@ -82,6 +82,7 @@ namespace BuildAdvisor.Core
                 case RoleGoal.MinConductivity: return e.Conductivity;
                 case RoleGoal.MaxConductivity: return -e.Conductivity;
                 case RoleGoal.MaxHeatCapacity: return -e.HeatCapacity;
+                case RoleGoal.MaxOverheat: return -e.OverheatModC;
                 default: return 0f;
             }
         }

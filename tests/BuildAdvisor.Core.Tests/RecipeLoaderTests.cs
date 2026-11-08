@@ -46,6 +46,9 @@ levels:
         state: Liquid
         goal: MaxHeatCapacity
         maxLowTempC: -10
+    steps:
+      - Vykopej místnost 8×6.
+      - Obezdi ji izolačními dlaždicemi.
     schema:
       - 'IIIII'
       - 'ITTTI'
@@ -79,6 +82,7 @@ levels:
             Assert.Equal(-10f, level.Roles[2].MaxLowTempC);
             Assert.Equal(MaterialState.Any, level.Roles[0].State);
 
+            Assert.Equal(new[] { "Vykopej místnost 8×6.", "Obezdi ji izolačními dlaždicemi." }, level.Steps);
             Assert.Equal(2, level.Schema.Count);
             Assert.Equal("izolace", level.Legend["I"]);
         }
@@ -104,6 +108,16 @@ levels:
 
             Assert.Null(RecipeLoader.Parse(yaml, "x.yaml", errors));
             Assert.Contains(errors, e => e.Contains("neznámou roli 'missing'"));
+        }
+
+        [Fact]
+        public void Parse_UnknownRoleInSteps_IsError()
+        {
+            string yaml = "id: x\nname: X\nlevels:\n  - name: L\n    steps:\n      - Postav z {nope}.\n";
+            var errors = new List<string>();
+
+            Assert.Null(RecipeLoader.Parse(yaml, "x.yaml", errors));
+            Assert.Contains(errors, e => e.Contains("neznámou roli '{nope}'"));
         }
 
         [Fact]

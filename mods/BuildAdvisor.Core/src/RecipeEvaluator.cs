@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Text.RegularExpressions;
 using BuildAdvisor.Core.Model;
 
 namespace BuildAdvisor.Core
@@ -6,6 +7,9 @@ namespace BuildAdvisor.Core
     /// <summary>Vyhodnotí návod proti snímku kolonie: co jde postavit a co chybí na každou úroveň.</summary>
     public static class RecipeEvaluator
     {
+        /// <summary>Zástupný symbol materiálu v postupu stavby: „{idRole}“.</summary>
+        public static readonly Regex RolePlaceholder = new Regex(@"\{(\w+)\}");
+
         /// <summary>Vyhodnotí všechny úrovně návodu.</summary>
         /// <param name="recipe">Načtený (platný) návod.</param>
         /// <param name="snapshot">Snímek kolonie.</param>
@@ -50,9 +54,33 @@ namespace BuildAdvisor.Core
                 var r = RoleResolver.Evaluate(role, snapshot);
                 report.Roles.Add(r);
                 if (r.Best == null)
-                    report.Missing.Add($"{role.Name}: {DescribeShortage(r)}");
+                    report.Missing.Add($"{RoleLabel(role, report)}: {DescribeShortage(r)}");
             }
+
+            report.Steps = level.Steps.Select(step => RolePlaceholder.Replace(step, m => MaterialName(m.Groups[1].Value, report))).ToList();
             return report;
+        }
+
+        /// <summary>
+        /// Popisek role pro hráče: u stavebního materiálu „Materiál na X“ (název role je jen interní),
+        /// jinak název role z návodu (např. „Chladivo do potrubí“).
+        /// </summary>
+        public static string RoleLabel(MaterialRole role, LevelReport level)
+        {
+            var buildings = level.Buildings.Where(b => b.Slot.RoleId == role.Id).Select(b => b.Name).ToList();
+            return buildings.Count > 0 ? $"Materiál na {string.Join(", ", buildings)}" : role.Name;
+        }
+
+        /// <summary>Konkrétní materiál za zástupný symbol: nejlepší dostupný, jinak nejbližší s poznámkou.</summary>
+        private static string MaterialName(string roleId, LevelReport level)
+        {
+            var r = level.Roles.FirstOrDefault(x => x.Role.Id == roleId);
+            if (r == null)
+                return $"{{{roleId}}}";
+            if (r.Best != null)
+                return r.Best.Element.Name;
+            var nearest = r.Candidates.FirstOrDefault();
+            return nearest != null ? $"{nearest.Element.Name} (zatím nemáš)" : "vhodný materiál (žádný není)";
         }
 
         /// <summary>Popis, proč role nemá použitelný materiál (nejbližší kandidát, nebo žádný).</summary>

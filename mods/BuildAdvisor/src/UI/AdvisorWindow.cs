@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using BuildAdvisor.Core;
 using BuildAdvisor.Core.Model;
@@ -16,8 +17,11 @@ namespace BuildAdvisor.UI
         // --- Nastavení k doladění podle sebe ---
         /// <summary>Klávesa zkratky (s Ctrl+Shift).</summary>
         private const KeyCode HotkeyKey = KeyCode.B;
+        /// <summary>Výchozí velikost okna (pak se dá měnit tažením za pravý dolní roh).</summary>
         private const float WindowWidth = 900f;
         private const float WindowHeight = 640f;
+        private const float MinWindowWidth = 500f;
+        private const float MinWindowHeight = 300f;
         private const float ListWidth = 230f;
         private const int FontSize = 14;
         /// <summary>Barva pozadí okna; poslední složka = neprůhlednost (1 = plné, výchozí skin Unity je moc průhledný).</summary>
@@ -25,13 +29,19 @@ namespace BuildAdvisor.UI
         // ---
 
         private const int WindowId = 0x0BA0;
+        private const float ResizeHandleSize = 20f;
+        private const float TitleBarHeight = 24f;
 
         private bool visible;
+        private bool resizing;
         private Rect windowRect;
         private Vector2 listScroll;
         private Vector2 detailScroll;
         private int selected;
         private RecipeReport report;
+
+        /// <summary>Indexy úrovní vybraného návodu s rozbaleným postupem stavby.</summary>
+        private readonly HashSet<int> expandedSteps = new HashSet<int>();
 
         private GUIStyle text;
         private GUIStyle header;
@@ -77,7 +87,28 @@ namespace BuildAdvisor.UI
             if (!visible)
                 return;
             EnsureStyles();
-            windowRect = GUILayout.Window(WindowId, windowRect, DrawWindow, "BuildAdvisor – rádce staveb", window);
+            UpdateResize();
+            // GUI.Window (ne GUILayout.Window): drží přesně zadanou velikost, GUILayout uvnitř funguje dál.
+            windowRect = GUI.Window(WindowId, windowRect, DrawWindow, "BuildAdvisor – rádce staveb", window);
+        }
+
+        /// <summary>
+        /// Během tažení za úchyt nastaví velikost podle myši. Čte Input místo GUI událostí, protože
+        /// při rychlém tažení myš opustí okno a události MouseDrag pak do okna nechodí.
+        /// </summary>
+        private void UpdateResize()
+        {
+            if (!resizing)
+                return;
+            if (!Input.GetMouseButton(0))
+            {
+                resizing = false;
+                return;
+            }
+            // Input má počátek vlevo dole, GUI vlevo nahoře.
+            var mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+            windowRect.width = Mathf.Clamp(mouse.x - windowRect.x, MinWindowWidth, Screen.width);
+            windowRect.height = Mathf.Clamp(mouse.y - windowRect.y, MinWindowHeight, Screen.height);
         }
 
         /// <summary>Styly se smí vytvořit až uvnitř OnGUI (GUI.skin jinde neexistuje).</summary>
@@ -97,14 +128,25 @@ namespace BuildAdvisor.UI
             window.onNormal.background = background; // okno s fokusem
         }
 
-        /// <summary>Obsah okna: seznam návodů a detail.</summary>
+        /// <summary>Obsah okna: seznam návodů, detail, úchyt pro změnu velikosti; přesouvá se za titulek.</summary>
         private void DrawWindow(int id)
         {
             GUILayout.BeginHorizontal();
             DrawList();
             DrawDetail();
             GUILayout.EndHorizontal();
-            GUI.DragWindow();
+
+            var handle = new Rect(windowRect.width - ResizeHandleSize, windowRect.height - ResizeHandleSize, ResizeHandleSize, ResizeHandleSize);
+            GUI.Label(handle, "◢", text);
+            var ev = Event.current;
+            if (ev.type == EventType.MouseDown && ev.button == 0 && handle.Contains(ev.mousePosition))
+            {
+                resizing = true;
+                ev.Use();
+            }
+
+            // Jen titulek: tažení kdekoli by se pralo s posuvníky a úchytem.
+            GUI.DragWindow(new Rect(0, 0, windowRect.width, TitleBarHeight));
         }
 
         /// <summary>Levý sloupec: návody, obnovení, znovunačtení YAML, zavření.</summary>
@@ -120,6 +162,7 @@ namespace BuildAdvisor.UI
                 {
                     selected = i;
                     detailScroll = Vector2.zero;
+                    expandedSteps.Clear();
                     Refresh();
                 }
             }
@@ -174,7 +217,7 @@ namespace BuildAdvisor.UI
             GUILayout.EndScrollView();
         }
 
-        /// <summary>Jedna úroveň: budovy, materiály s tipy, co chybí, schéma.</summary>
+        /// <summary>Jedna úroveň: budovy, materiály s tipy, co chybí, schéma a rozbalovací postup stavby.</summary>
         private void DrawLevel(int index, LevelReport level)
         {
             GUILayout.Space(10);
@@ -183,15 +226,22 @@ namespace BuildAdvisor.UI
             if (!string.IsNullOrEmpty(level.Level.Note))
                 GUILayout.Label(level.Level.Note, text);
 
+            GUILayout.Label("<b>Budovy</b>", text);
             foreach (var b in level.Buildings)
-                GUILayout.Label($"• {b.Slot.Count}× {b.Name} – {BuildingStatusText(b.Status)}", text);
-
-            foreach (var r in level.Roles)
             {
-                string best = r.Best != null ? DescribeChoice(r.Best) : "<color=#ff8080>nic vhodného</color>";
-                GUILayout.Label($"• <b>{r.Role.Name}</b>: {best}", text);
-                if (r.BetterOption != null)
-                    GUILayout.Label($"    tip: lepší je {DescribeChoice(r.BetterOption)}", text);
+                GUILayout.Label($"• {b.Slot.Count}× <b>{b.Name}</b> – {BuildingStatusText(b.Status)}", text);
+                var role = level.Roles.FirstOrDefault(r => r.Role.Id == b.Slot.RoleId);
+                if (role != null)
+                    DrawMaterial("    postav z", role);
+            }
+
+            // Materiály, které nejsou stavebním materiálem budovy (chladivo, náplň místnosti…).
+            var other = level.Roles.Where(r => level.Buildings.All(b => b.Slot.RoleId != r.Role.Id)).ToList();
+            if (other.Count > 0)
+            {
+                GUILayout.Label("<b>Další materiály</b>", text);
+                foreach (var r in other)
+                    DrawMaterial($"• {r.Role.Name}", r);
             }
 
             foreach (var m in level.Missing)
@@ -202,6 +252,37 @@ namespace BuildAdvisor.UI
                 GUILayout.Label(string.Join("\n", level.Level.Schema), mono);
                 GUILayout.Label(string.Join("   ", level.Level.Legend.Select(kv => $"{kv.Key} = {kv.Value}")), text);
             }
+
+            DrawSteps(index, level);
+        }
+
+        /// <summary>Řádek „popisek: nejlepší materiál“ a případně tip na lepší.</summary>
+        private void DrawMaterial(string label, RoleReport r)
+        {
+            string best = r.Best != null ? $"<b>{DescribeChoice(r.Best)}</b>" : "<color=#ff8080>nemáš vhodný materiál</color>";
+            GUILayout.Label($"{label}: {best}", text);
+            if (r.BetterOption != null)
+                GUILayout.Label($"        tip: lepší je {DescribeChoice(r.BetterOption)}", text);
+        }
+
+        /// <summary>Tlačítko „Postup stavby“ a po rozbalení číslované kroky s dosazenými materiály.</summary>
+        private void DrawSteps(int index, LevelReport level)
+        {
+            if (level.Steps.Count == 0)
+                return;
+            bool expanded = expandedSteps.Contains(index);
+            string label = expanded ? "▼ Skrýt postup stavby" : $"▶ Postup stavby ({level.Steps.Count} kroků)";
+            if (GUILayout.Button(label, GUILayout.ExpandWidth(false)))
+            {
+                if (expanded)
+                    expandedSteps.Remove(index);
+                else
+                    expandedSteps.Add(index);
+            }
+            if (!expanded)
+                return;
+            for (int i = 0; i < level.Steps.Count; i++)
+                GUILayout.Label($"<b>{i + 1}.</b> {level.Steps[i]}", text);
         }
 
         /// <summary>Odstavec „Nadpis: text“, prázdný text se vynechá.</summary>
@@ -218,7 +299,8 @@ namespace BuildAdvisor.UI
             string temps = e.State == MaterialState.Solid
                 ? $"tání {e.HighTempC:F0} °C"
                 : $"{e.LowTempC:F0} až {e.HighTempC:F0} °C";
-            return $"{e.Name} (vodivost {e.Conductivity:0.###}, měrné teplo {e.HeatCapacity:0.###}, {temps}; {AvailabilityText(c)})";
+            string overheat = e.OverheatModC != 0 ? $", přehřátí {e.OverheatModC:+0;-0} °C" : "";
+            return $"{e.Name} (vodivost {e.Conductivity:0.###}, měrné teplo {e.HeatCapacity:0.###}, {temps}{overheat}; {AvailabilityText(c)})";
         }
 
         /// <summary>Dostupnost materiálu česky.</summary>

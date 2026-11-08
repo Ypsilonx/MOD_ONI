@@ -74,6 +74,9 @@ texty jen česky. Po každém tasku stop a ukázat výsledek.
 
 ## Task 5 – Obsah: první návod „Čištění vody“ (priorita uživatele), pak „Parní místnost s aquatunerem“
 
+- Každá úroveň s podrobným postupem stavby (`steps`, v okně rozbalovací; přidáno 2026-11-08).
+- Pravidlo obsahu: hráč musí vidět konkrétní materiál, ne název role. V `steps` psát `{idRole}` (okno dosadí
+  nejlepší dostupný materiál), stavební materiál budovy přes `roleId` (okno: „postav z: Ocel“).
 - Soubor: `mod/recipes/parni_mistnost.yaml` (2–3 úrovně), zdroje z wiki a komunity vlastními slovy, s odkazy.
 - Ověřit ve hře: uživatel projde návod v rozehrané kolonii a potvrdí, že rada dává smysl (postavitelné, správné materiály).
 

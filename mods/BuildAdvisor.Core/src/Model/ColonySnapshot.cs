@@ -47,6 +47,9 @@ namespace BuildAdvisor.Core.Model
         /// <summary>Horní přechod v °C (tání, var).</summary>
         public float HighTempC { get; set; }
 
+        /// <summary>O kolik °C materiál posune teplotu přehřátí budovy (ocel +200, olovo −20; většina 0).</summary>
+        public float OverheatModC { get; set; }
+
         /// <summary>Kg ve skladech a volně ležících (kapaliny a plyny ve světě se nepočítají).</summary>
         public float AvailableKg { get; set; }
 

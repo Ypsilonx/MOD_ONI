@@ -60,6 +60,10 @@ namespace BuildAdvisor.Colony
                 HeatCapacity = e.specificHeatCapacity,
                 LowTempC = e.lowTemp - KelvinOffset,
                 HighTempC = e.highTemp - KelvinOffset,
+                // Hra přidává materiálům modifikátor atributu budovy OverheatTemperature (ElementLoader, ocel +200).
+                OverheatModC = e.attributeModifiers
+                    .Where(m => m.AttributeId == Db.Get().BuildingAttributes.OverheatTemperature.Id && !m.IsMultiplier)
+                    .Sum(m => m.Value),
                 AvailableKg = inventory != null ? inventory.GetAmount(e.tag, false) : 0f,
                 Discovered = discovered != null && discovered.IsDiscovered(e.tag),
             };

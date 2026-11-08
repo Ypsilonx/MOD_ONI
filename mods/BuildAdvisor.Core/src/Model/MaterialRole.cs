@@ -23,6 +23,9 @@ namespace BuildAdvisor.Core.Model
 
         /// <summary>Co nejvyšší měrné teplo (chladivo).</summary>
         MaxHeatCapacity,
+
+        /// <summary>Co nejvyšší posun teploty přehřátí budovy (aquatuner, turbína; ocel +200 °C).</summary>
+        MaxOverheat,
     }
 
     /// <summary>

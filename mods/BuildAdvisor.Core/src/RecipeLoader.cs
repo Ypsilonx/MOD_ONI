@@ -112,6 +112,11 @@ namespace BuildAdvisor.Core
                     if (b.RoleId != null && !roleIds.Contains(b.RoleId))
                         problems.Add($"{where}: budova '{b.BuildingId}' odkazuje na neznámou roli '{b.RoleId}'");
                 }
+
+                foreach (var step in level.Steps)
+                    foreach (System.Text.RegularExpressions.Match m in RecipeEvaluator.RolePlaceholder.Matches(step))
+                        if (!roleIds.Contains(m.Groups[1].Value))
+                            problems.Add($"{where}: postup odkazuje na neznámou roli '{m.Value}'");
             }
             return problems;
         }

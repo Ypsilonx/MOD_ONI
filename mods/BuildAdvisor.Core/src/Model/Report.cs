@@ -60,6 +60,9 @@ namespace BuildAdvisor.Core.Model
         public List<BuildingReport> Buildings { get; set; } = new List<BuildingReport>();
         public List<RoleReport> Roles { get; set; } = new List<RoleReport>();
 
+        /// <summary>Postup stavby s dosazenými materiály (místo „{role}“ název nejlepšího materiálu).</summary>
+        public List<string> Steps { get; set; } = new List<string>();
+
         /// <summary>Co chybí, česky pro hráče; prázdné = úroveň jde postavit.</summary>
         public List<string> Missing { get; set; } = new List<string>();
 

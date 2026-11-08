@@ -97,6 +97,22 @@ namespace BuildAdvisor.Core.Tests
         }
 
         [Fact]
+        public void AquatunerMetal_PicksHighestOverheatModifier()
+        {
+            var role = new MaterialRole { Id = "m", Name = "Kov", Category = "Metal", Goal = RoleGoal.MaxOverheat, MinKg = 1200 };
+            var iron = Solid("IronOre", 4f, 1535, 5000, true, "Metal");
+            var steel = Solid("Steel", 54f, 2427, 2000, true, "Metal", "RefinedMetal");
+            steel.OverheatModC = 200;
+            var thermium = Solid("TempConductorSolid", 220f, 2677, 0, false, "Metal");
+            thermium.OverheatModC = 900;
+
+            var r = RoleResolver.Evaluate(role, Snapshot(iron, steel, thermium));
+
+            Assert.Equal("Steel", r.Best.Element.Id);
+            Assert.Equal("TempConductorSolid", r.BetterOption.Element.Id);
+        }
+
+        [Fact]
         public void SolidIgnoresLowTempCondition()
         {
             var role = new MaterialRole { Id = "r", Name = "R", State = MaterialState.Any, MaxLowTempC = -10 };
@@ -140,6 +156,41 @@ namespace BuildAdvisor.Core.Tests
             Assert.Contains("Budova Aquatuner: není vyzkoumaná", missing);
             Assert.Contains(missing, m => m.StartsWith("Budova Nope: hra ji nezná"));
             Assert.Contains("Chladivo: nejbližší je SuperCoolant (zatím neobjeveno)", missing);
+        }
+
+        [Fact]
+        public void Evaluate_StepsUseConcreteMaterialAndBuildingLabel()
+        {
+            var metal = new MaterialRole { Id = "metal", Name = "interní název", Category = "Metal", Goal = RoleGoal.MaxOverheat };
+            var recipe = new Recipe
+            {
+                Id = "x", Name = "X",
+                Levels =
+                {
+                    new RecipeLevel
+                    {
+                        Name = "L",
+                        Buildings = { new BuildingSlot { BuildingId = "Tuner", RoleId = "metal" } },
+                        Roles = { metal, Coolant },
+                        Steps = { "Postav aquatuner z {metal}.", "Napusť {cool}." },
+                    },
+                },
+            };
+            var steel = Solid("Steel", 54f, 2427, 2000, true, "Metal");
+            var snap = new ColonySnapshot
+            {
+                Elements = new[] { steel, Liquid("SuperCoolant", 8.44f, -271.15f, 436.85f, false) },
+                Buildings = new Dictionary<string, BuildingInfo>
+                {
+                    ["Tuner"] = new BuildingInfo { Name = "Aquatuner", Status = BuildingStatus.Available },
+                },
+            };
+
+            var level = RecipeEvaluator.Evaluate(recipe, snap).Levels[0];
+
+            Assert.Equal(new[] { "Postav aquatuner z Steel.", "Napusť SuperCoolant (zatím nemáš)." }, level.Steps);
+            Assert.Equal("Materiál na Aquatuner", RecipeEvaluator.RoleLabel(metal, level));
+            Assert.Equal("Chladivo", RecipeEvaluator.RoleLabel(Coolant, level));
         }
 
         [Fact]
