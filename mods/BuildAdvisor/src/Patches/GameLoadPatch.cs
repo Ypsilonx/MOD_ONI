@@ -1,4 +1,4 @@
-using BuildAdvisor.Spike;
+using BuildAdvisor.UI;
 using HarmonyLib;
 
 namespace BuildAdvisor.Patches
@@ -10,12 +10,11 @@ namespace BuildAdvisor.Patches
     [HarmonyPatch(typeof(Game), "OnSpawn")]
     public static class GameLoadPatch
     {
-        /// <summary>Spike: vypíše stav kolonie do logu a připojí sondu zkratky a okna.</summary>
+        /// <summary>Připojí okno rádce ke hře (zaniká spolu s ní při návratu do menu).</summary>
         /// <param name="__instance">Instance hry.</param>
         public static void Postfix(Game __instance)
         {
-            SpikeDump.Run("Game.OnSpawn");
-            __instance.gameObject.AddOrGet<SpikeHotkeyProbe>();
+            __instance.gameObject.AddOrGet<AdvisorWindow>();
         }
     }
 }

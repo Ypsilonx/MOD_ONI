@@ -22,4 +22,9 @@
     <!-- YamlDotNet ze hry; Core ho referencuje s Private=false, tady ho potřebujeme zkopírovat. -->
     <Reference Include="Assembly-CSharp-firstpass" HintPath="$(ManagedDir)\Assembly-CSharp-firstpass.dll" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Návody přibalené k modu (ShippedRecipesTests ověřuje, že se načtou bez chyb). -->
+    <None Include="..\..\mods\BuildAdvisor\mod\recipes\*.yaml" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

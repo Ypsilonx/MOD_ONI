@@ -8,5 +8,11 @@
     <!-- Klávesová zkratka (Input) a jednoduché okno (OnGUI); hra je má, nekopírovat. -->
     <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="UnityEngine.IMGUIModule" HintPath="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(ManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Logika rádce; BuildAdvisor.Core.dll se zkopíruje do výstupu a DeployMod ji nasadí vedle hlavní DLL. -->
+    <ProjectReference Include="..\BuildAdvisor.Core\BuildAdvisor.Core.csproj" />
   </ItemGroup>
 </Project>

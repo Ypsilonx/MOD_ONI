@@ -1,3 +1,5 @@
+using System.IO;
+using BuildAdvisor.Colony;
 using HarmonyLib;
 using KMod;
 
@@ -12,11 +14,12 @@ namespace BuildAdvisor
         /// <summary>Prefix řádků modu v Player.log, ať jdou snadno vyfiltrovat.</summary>
         public const string LogPrefix = "[BuildAdvisor]";
 
-        /// <summary>Načte mod a zaregistruje Harmony patche.</summary>
+        /// <summary>Načte mod, zaregistruje Harmony patche a načte návody ze složky recipes\ modu.</summary>
         /// <param name="harmony">Instance Harmony, kterou hra pro mod vytvořila.</param>
         public override void OnLoad(Harmony harmony)
         {
             base.OnLoad(harmony);
+            RecipeStore.Load(Path.Combine(path, "recipes"));
             Debug.Log($"{LogPrefix} Mod loaded!");
         }
     }

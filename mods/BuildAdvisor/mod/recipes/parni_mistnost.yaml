@@ -1,0 +1,66 @@
+# PŘEDBĚŽNÝ návod pro ověření okna (task 4). Obsah se přepíše podle wiki a ověří ve hře v tasku 5.
+id: steam_room
+name: Parní místnost s aquatunerem
+problem: Základna nebo farma se přehřívá a potřebuješ teplo někam odvést.
+principle: >-
+  Aquatuner ochlazuje kapalinu v potrubí a odebrané teplo pouští do svého okolí. Když stojí v uzavřené
+  místnosti s vodou, voda se změní v páru a parní turbína nad ní z ní vyrobí elektřinu. Část tepla tím ze hry
+  zmizí, takže smyčka chladí a zároveň se sama napájí.
+pitfalls:
+  - Turbína potřebuje páru aspoň 125 °C, jinak stojí.
+  - Místnost musí být izolovaná, jinak teplo uteče zpátky do základny.
+sources:
+  - https://oxygennotincluded.wiki.gg/wiki/Thermo_Aquatuner
+levels:
+  - name: Chlazení znečištěnou vodou
+    note: Nejjednodušší varianta, chladivo nesmí zamrznout v potrubí.
+    buildings:
+      - buildingId: LiquidConditioner
+        roleId: metal
+      - buildingId: SteamTurbine2
+      - buildingId: InsulationTile
+        count: 20
+        roleId: insulation
+    roles:
+      - id: metal
+        name: Kov aquatuneru
+        category: Metal
+        goal: MaxConductivity
+        minHighTempC: 200
+        minKg: 1200
+      - id: insulation
+        name: Izolace místnosti
+        category: BuildableRaw
+        state: Solid
+        goal: MinConductivity
+        minHighTempC: 200
+        minKg: 8000
+      - id: coolant
+        name: Chladivo v potrubí
+        state: Liquid
+        goal: MaxHeatCapacity
+        maxLowTempC: -10
+    schema:
+      - 'IIIIIIII'
+      - 'I TT TTI'
+      - 'I      I'
+      - 'I  AA  I'
+      - 'IwwwwwwI'
+      - 'IIIIIIII'
+    legend:
+      I: izolační dlaždice
+      T: parní turbína
+      A: aquatuner
+      w: voda
+  - name: Super chladivo
+    note: Chladivo s nejvyšším měrným teplem a velkým rozsahem teplot.
+    buildings:
+      - buildingId: LiquidConditioner
+      - buildingId: SteamTurbine2
+    roles:
+      - id: coolant
+        name: Chladivo v potrubí
+        state: Liquid
+        goal: MaxHeatCapacity
+        maxLowTempC: -100
+        minHighTempC: 300
