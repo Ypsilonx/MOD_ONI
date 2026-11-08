@@ -1,6 +1,6 @@
 # Stav projektu
 
-Aktualizováno: 2026-11-02
+Aktualizováno: 2026-11-08
 
 ## Cíl
 
@@ -33,6 +33,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 ## Rozpracováno
 
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: zbývá task 6 (nezávislá revize kódu), pak 1.0.
+- BuildAdvisor (nový mod, rádce staveb podle stavu kolonie): spec schválen (zkratka + okno, čeština), plán `docs/plans/2026-11-08-buildadvisor.md`, další: task 1 (spike).
 
 ## Další krok
 
