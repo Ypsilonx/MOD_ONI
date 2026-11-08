@@ -25,7 +25,7 @@ texty jen česky. Po každém tasku stop a ukázat výsledek.
 - Pevné látky mají `lowTemp` = 0 K → podmínku „netuhne pod X“ u pevných ignorovat.
 - `IsTechItemComplete` pro neznámé ID vrací `true` (potvrzeno) → `Assets.GetBuildingDef(id) == null` = `Unknown`.
 - **`WorldInventory` počítá jen věci ve skladech/volně ležící**, ne kapaliny a plyny v buňkách světa a potrubí.
-  Otevřená otázka pro task 3: u kapalin a plynů hlásit „objeveno / ve světě“ místo kg (zdroj: `DiscoveredResources`?).
+  Rozhodnuto (task 3, varianta A): kapalina/plyn objevený nebo s nenulovou zásobou = „ve světě“, množství se nepočítá.
 
 ## Task 1 – Spike: kostra modu a výpis stavu kolonie do logu
 
