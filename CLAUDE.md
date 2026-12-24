@@ -16,6 +16,8 @@ pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skil
 - **Po každém commitu spustit `dotnet build`**, ať je kopie ve hře aktuální. Hra čte jen tuhle kopii.
 - Testy bez hry: `dotnet test tests\PyCPU.Scripting.Tests` (Python host PyCPU),
   `dotnet test tests\BuildAdvisor.Core.Tests` (logika rádce; net8.0, protože YamlDotNet ze hry na net48 padá).
+- **Po updatu hry:** `dotnet run --project tools\ModCheck` (odkazy, patche a textová ID proti nové verzi, bez spuštění hry).
+  Po ověření ve hře uložit verzi pro příští porovnání: `… -- --save-baseline` (kopie DLL hry, mimo git).
 - Ověření ve hře a čtení `Player.log`: viz skill `oni-mod` → Ověřování.
 
 ## Mapa projektu

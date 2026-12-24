@@ -7,3 +7,6 @@ Directory.Build.user.props
 # Pracovní poznámky a lokální podklady (zůstávají jen na disku)
 animace_názvy.txt
 dist/
+
+# Kopie DLL hry pro porovnání verzí (tools/ModCheck), soubory hry do gitu nepatří
+tools/ModCheck/baseline/

@@ -1,6 +1,6 @@
 # Stav projektu
 
-Aktualizováno: 2026-11-08
+Aktualizováno: 2026-12-24
 
 ## Cíl
 
@@ -30,6 +30,11 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 - Příprava na GitHub (2026-11-02): MIT licence, README s badges, lokální cesty v `Directory.Build.user.props`,
   historie přepsaná bez cest (filter-repo), `tools/package.ps1` → zipy. PyCPU vydáno jako 0.9.0 (pre-release).
 
+- Kompatibilita s buildem 766861 (hra 2026-12-09, poslední spuštění bylo na 744825) ověřena **staticky** 2026-12-24:
+  build bez chyb a varování, testy 34 + 23, reference, cíle patchů a textová ID sedí. **Ve hře zatím neověřeno.**
+  Rizika do budoucna: hra přechází z YamlDotNet na VYaml (BuildAdvisor.Core používá YamlDotNet ze hry),
+  `Thread.Abort` v PyCPU nefunguje na CoreCLR (kdyby na něj Unity/Klei přešly).
+
 ## Rozpracováno
 
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: zbývá task 6 (nezávislá revize kódu), pak 1.0.
@@ -39,8 +44,8 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 1. Publikace na GitHub (repo `Ypsilonx/MOD_ONI`, release se zipy z `dist\`) – dělá uživatel.
 2. PyCPU task 6: nezávislá revize kódu. Varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
-3. Nástroje do `tools/`: filtr Player.log a kontrola kompatibility modů (dekompilace přes ilspycmd,
-   porovnání cílů Harmony patchů s aktuální `Assembly-CSharp.dll`).
+3. Ověřit mody ve hře na buildu 766861, pak projít Player.log. Kontrola po updatu hry: `tools/ModCheck` (hotovo 2026-12-24).
+4. Nástroj do `tools/`: filtr Player.log.
 
 ## Otevřené otázky / slepé uličky
 
