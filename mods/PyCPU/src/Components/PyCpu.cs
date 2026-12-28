@@ -93,6 +93,13 @@ namespace PyCPU
         private string hostError;
         private string reportedError;
         private float fileCheckTimer;
+
+        /// <summary>Soubor skriptu nešel otevřít nebo přečíst; CheckFile to zkouší znovu.</summary>
+        private bool retryOpen;
+
+        /// <summary>Soubor nešel přejmenovat; CPU běží dál se starým souborem a CheckFile to zkouší znovu.</summary>
+        private bool retryRename;
+
         private bool? wasActive;
         private bool? wasError;
 
@@ -173,9 +180,12 @@ namespace PyCPU
         /// </summary>
         private void OnRenamed()
         {
+            bool isRetry = retryRename;
+            retryRename = false;
             string newPath = ScriptFiles.PathFor(ScriptName);
             if (file == null || string.Equals(file.Path, newPath, StringComparison.OrdinalIgnoreCase))
                 return;
+            ScriptFile oldFile = file;
             string oldPath = file.Path;
             bool oldShared = UsersOf(oldPath) > 1;
             int targetUsers = UsersOf(newPath);
@@ -202,7 +212,12 @@ namespace PyCPU
             }
             catch (Exception e)
             {
-                FailHost($"Skript nejde přejmenovat: {e.Message}");
+                // Nejspíš přechodný zámek (OneDrive, editor): skript v paměti běží dál.
+                if (file == null)
+                    file = oldFile;
+                retryRename = true;
+                if (!isRetry)
+                    Debug.LogWarning($"{PyCpuMod.LogPrefix} {ScriptName}: skript nejde přejmenovat, zkusím to znovu: {e.Message}");
             }
         }
 
@@ -212,6 +227,8 @@ namespace PyCPU
         /// </summary>
         private void RetireFile()
         {
+            retryOpen = false;
+            retryRename = false;
             if (file == null)
                 return;
             string path = file.Path;
@@ -262,6 +279,7 @@ namespace PyCPU
                     started = false;
                     sleepLeft = 0;
                     script.Stop(inputs, outputs);
+                    ClearOutputs();
                 }
                 ReportError();
             }
@@ -310,6 +328,7 @@ namespace PyCPU
             storageJson = null;
             started = false;
             sleepLeft = 0;
+            ClearOutputs();
             OpenFile(announce: true);
         }
 
@@ -372,7 +391,8 @@ namespace PyCPU
             }
             catch (Exception e)
             {
-                FailHost($"Skript z knihovny nejde načíst: {e.Message}");
+                Debug.LogWarning($"{PyCpuMod.LogPrefix} {ScriptName}: z knihovny nejde načíst {name}.py: {e.Message}");
+                PopText(PopFXManager.Instance.sprite_Negative, ModStrings.PopLibraryLoadFailed);
             }
         }
 
@@ -383,6 +403,7 @@ namespace PyCPU
         /// <param name="announce">Ukázat nad budovou potvrzení „skript načten“ (ne při načítání savu).</param>
         private void OpenFile(bool announce)
         {
+            retryOpen = false;
             try
             {
                 file = new ScriptFile(ScriptFiles.PathFor(ScriptName));
@@ -397,13 +418,21 @@ namespace PyCPU
             }
             catch (Exception e)
             {
+                retryOpen = true;
                 FailHost($"Soubor skriptu nejde otevřít: {e.Message}");
             }
         }
 
-        /// <summary>Jednou za sekundu: změněný soubor načte znovu, smazaný obnoví z kopie.</summary>
+        /// <summary>Jednou za sekundu: změněný soubor načte znovu, smazaný obnoví z kopie, neúspěch zkusí znovu.</summary>
         private void CheckFile()
         {
+            if (retryOpen)
+            {
+                OpenFile(announce: false);
+                return;
+            }
+            if (retryRename)
+                OnRenamed();
             if (file == null)
                 return;
             try
@@ -419,6 +448,7 @@ namespace PyCPU
             }
             catch (Exception e)
             {
+                retryOpen = true;
                 FailHost($"Soubor skriptu nejde přečíst: {e.Message}");
             }
         }
@@ -433,11 +463,16 @@ namespace PyCPU
         {
             if (script != null)
             {
-                if (text == source && hostError == null)
+                if (text == source)
+                {
+                    // Skript v paměti je v pořádku, selhal jen přístup k souboru: pokračovat bez restartu.
+                    hostError = null;
                     return;
+                }
                 storageJson = script.StorageJson;
                 started = false;
                 sleepLeft = 0;
+                ClearOutputs();
             }
             source = text;
             hostError = null;
@@ -500,6 +535,9 @@ namespace PyCPU
                 animController.SetSymbolTint(ErrorDot, error ? DotRed : DotOff);
             }
         }
+
+        /// <summary>Zapomene hodnoty výstupů, aby je nový běh skriptu nezdědil po předchozím.</summary>
+        private void ClearOutputs() => Array.Clear(outputs, 0, outputs.Length);
 
         /// <summary>Nastaví výstup; signál do sítě posílá jen při změně hodnoty.</summary>
         private void SetOutput(int index, int value)

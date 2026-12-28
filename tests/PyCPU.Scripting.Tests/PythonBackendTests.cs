@@ -234,6 +234,57 @@ def tick(io, storage):
             Assert.Contains("storage['s']", script.Error);
         }
 
+        /// <summary>Chrání: rekurze ve skriptu nesmí přetéct zásobník a shodit hru (ta má 1 MB, test nechává půlku jí).</summary>
+        [Fact]
+        public void Recursion_IsStoppedWithError()
+        {
+            var script = Load("def f(n):\n    return f(n + 1)\ndef tick(io, storage):\n    f(0)\n");
+            var thread = new System.Threading.Thread(() => Tick(script, 0, 0, 0, 0), 512 * 1024);
+            thread.Start();
+            thread.Join();
+            Assert.Contains("recursion", script.Error);
+        }
+
+        /// <summary>Chrání: storage obsahující sám sebe nesmí při ukládání savu shodit hru.</summary>
+        [Fact]
+        public void Storage_SelfReferenceIsError()
+        {
+            var script = Load("def tick(io, storage):\n    storage['me'] = storage\n");
+            Tick(script, 0, 0, 0, 0);
+            Assert.Equal("{}", script.StorageJson);
+            Assert.Contains("storage", script.Error);
+        }
+
+        /// <summary>Chrání: chyba skriptu nesmí vrátit storage k poslednímu uložení savu.</summary>
+        [Fact]
+        public void Storage_SurvivesScriptError()
+        {
+            var script = Load("def tick(io, storage):\n    storage['n'] = 5\n    raise ValueError('boom')\n");
+            Tick(script, 0, 0, 0, 0);
+            Assert.NotNull(script.Error);
+            Assert.Equal("{\"n\":5}", script.StorageJson);
+        }
+
+        /// <summary>Chrání: text ve tvaru data a hodnoty nan/inf se uložením a načtením nezmění.</summary>
+        [Fact]
+        public void Storage_KeepsDateLikeTextAndSpecialFloats()
+        {
+            var script = Load(@"
+def tick(io, storage):
+    storage['d'] = '2026-01-02T03:04:05'
+    storage['nan'] = float('nan')
+    storage['inf'] = float('inf')
+");
+            Tick(script, 0, 0, 0, 0);
+            var restored = Load(@"
+def tick(io, storage):
+    io.out[0] = storage['d'] == '2026-01-02T03:04:05'
+    io.out[1] = storage['nan'] != storage['nan']
+    io.out[2] = storage['inf'] == float('inf')
+", script.StorageJson);
+            Assert.Equal(new[] { 1, 1, 1, 0 }, Tick(restored, 0, 0, 0, 0));
+        }
+
         [Fact]
         public void Logs_KeepLastLinesFromLogAndPrint()
         {

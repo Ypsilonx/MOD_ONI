@@ -44,6 +44,7 @@ namespace PyCPU.Scripting
             ScriptEngine engine = backend.Engine;
             PythonDictionary builtins = backend.CreateBuiltins(AddLog, out object log);
             io = backend.CreateIo(log);
+            lastStorageJson = storageJson;
             try
             {
                 storage = StorageConverter.FromJson(storageJson);
@@ -75,7 +76,9 @@ namespace PyCPU.Scripting
         {
             get
             {
-                if (Error == null)
+                // I po chybě skriptu platí aktuální storage, jinak by oprava skriptu vrátila data k poslednímu uložení.
+                // Null je jen tehdy, když nešel přečíst uložený JSON; ten pak zůstává beze změny.
+                if (storage != null)
                 {
                     try
                     {
@@ -83,7 +86,8 @@ namespace PyCPU.Scripting
                     }
                     catch (Exception e)
                     {
-                        Fail(e);
+                        if (Error == null)
+                            Fail(e);
                     }
                 }
                 return lastStorageJson;

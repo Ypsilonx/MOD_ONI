@@ -18,6 +18,12 @@ namespace PyCPU.Scripting
         /// <summary>Maximum trace událostí (řádků, volání) na jedno volání skriptu. 10 000 kroků ≈ 0,14 s.</summary>
         public const int MaxSteps = 10000;
 
+        /// <summary>
+        /// Největší hloubka volání funkcí ve skriptu. Hlubší rekurze by přetekla zásobník hlavního vlákna hry (1 MB)
+        /// a shodila celou hru dřív, než zabere <see cref="MaxSteps"/>; měřeno mimo hru: s 512 kB projde 25 úrovní, 50 už proces shodí.
+        /// </summary>
+        public const int MaxRecursion = 25;
+
         /// <summary>Moduly, které smí skript importovat (vestavěné v IronPythonu, bez přístupu k systému).</summary>
         private static readonly HashSet<string> AllowedModules = new HashSet<string> { "math", "cmath", "itertools" };
 
@@ -73,7 +79,7 @@ class IO:
         /// <summary>Vytvoří engine (~0,6 s při prvním volání v procesu) a připraví sandbox.</summary>
         public PythonBackend()
         {
-            Engine = Python.CreateEngine();
+            Engine = Python.CreateEngine(new Dictionary<string, object> { { "RecursionLimit", MaxRecursion } });
             ScriptScope prelude = Engine.CreateScope();
             Engine.Execute(Prelude, prelude);
             makeLog = prelude.GetVariable<object>("make_log");

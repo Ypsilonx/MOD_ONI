@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
 using IronPython.Runtime;
 using Newtonsoft.Json;
@@ -21,18 +22,31 @@ namespace PyCPU.Scripting
     /// </summary>
     internal static class StorageConverter
     {
+        /// <summary>
+        /// Největší zanoření storage. Slovník, který obsahuje sám sebe, by jinak přetekl zásobník a shodil hru.
+        /// </summary>
+        private const int MaxDepth = 50;
+
         /// <summary>Načte storage z JSON; null nebo prázdný řetězec dá prázdný dict.</summary>
         public static PythonDictionary FromJson(string json)
         {
             if (string.IsNullOrEmpty(json))
                 return new PythonDictionary();
-            return (PythonDictionary)FromToken(JObject.Parse(json));
+            // Bez DateParseHandling.None by Newtonsoft text ve tvaru data převedl na datum a změnil jeho zápis.
+            using (var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None })
+                return (PythonDictionary)FromToken(JObject.Load(reader));
         }
 
         /// <summary>Uloží storage do JSON.</summary>
         /// <exception cref="ScriptValueException">storage obsahuje typ, který nejde uložit.</exception>
-        public static string ToJson(PythonDictionary storage) =>
-            ToToken(storage, "storage").ToString(Formatting.None);
+        public static string ToJson(PythonDictionary storage)
+        {
+            var text = new StringWriter();
+            // Symbol: nan a inf se zapíšou jako čísla (výchozí nastavení z nich udělá text).
+            using (var writer = new JsonTextWriter(text) { FloatFormatHandling = FloatFormatHandling.Symbol })
+                ToToken(storage, "storage", 0).WriteTo(writer);
+            return text.ToString();
+        }
 
         /// <summary>Převede JSON uzel na Python hodnotu.</summary>
         private static object FromToken(JToken token)
@@ -63,9 +77,12 @@ namespace PyCPU.Scripting
             }
         }
 
-        /// <summary>Převede Python hodnotu na JSON uzel; path slouží jen pro chybovou hlášku.</summary>
-        private static JToken ToToken(object value, string path)
+        /// <summary>Převede Python hodnotu na JSON uzel; path slouží jen pro chybovou hlášku, depth je hloubka zanoření.</summary>
+        private static JToken ToToken(object value, string path, int depth)
         {
+            if (depth > MaxDepth)
+                throw new ScriptValueException(
+                    $"storage: víc než {MaxDepth} úrovní zanoření nejde uložit (neobsahuje storage sám sebe?).");
             switch (value)
             {
                 case null:
@@ -89,13 +106,13 @@ namespace PyCPU.Scripting
                         if (!(item.Key is string key))
                             throw new ScriptValueException(
                                 $"{path}: klíč {PythonScript.TypeName(item.Key)} nejde uložit, klíče musí být str.");
-                        obj[key] = ToToken(item.Value, $"{path}['{key}']");
+                        obj[key] = ToToken(item.Value, $"{path}['{key}']", depth + 1);
                     }
                     return obj;
                 case IList list:
                     var array = new JArray();
                     for (int n = 0; n < list.Count; n++)
-                        array.Add(ToToken(list[n], $"{path}[{n}]"));
+                        array.Add(ToToken(list[n], $"{path}[{n}]", depth + 1));
                     return array;
                 default:
                     throw new ScriptValueException(

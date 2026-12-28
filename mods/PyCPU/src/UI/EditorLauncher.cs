@@ -4,7 +4,7 @@ using System.IO;
 
 namespace PyCPU
 {
-    /// <summary>Otevření skriptu v editoru: VS Code se složkou skriptů, jinak aplikace přiřazená k .py.</summary>
+    /// <summary>Otevření skriptu v editoru: VS Code se složkou skriptů, jinak Poznámkový blok.</summary>
     public static class EditorLauncher
     {
         /// <summary>
@@ -21,7 +21,8 @@ namespace PyCPU
                 if (code != null)
                     Process.Start(new ProcessStartInfo(code, $"\"{folder}\" --goto \"{file}\"") { UseShellExecute = false });
                 else
-                    Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+                    // Ne aplikace přiřazená k .py: to bývá python.exe, který by skript spustil místo otevření.
+                    Process.Start(new ProcessStartInfo("notepad.exe", $"\"{file}\"") { UseShellExecute = false });
             }
             catch (Exception e)
             {

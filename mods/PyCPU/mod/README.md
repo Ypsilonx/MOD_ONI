@@ -18,7 +18,7 @@ názvem sdílí jeden skript (každé má ale vlastní `storage`).
 ## Skript
 
 ```python
-def start(io, storage):   # nepovinné: po spuštění, po úpravě souboru a po načtení savu
+def start(io, storage):   # nepovinné: po spuštění a po úpravě souboru (po načtení savu ne)
     pass
 
 def tick(io, storage):    # povinné: 5× za sekundu, když CPU běží
@@ -28,10 +28,13 @@ def stop(io, storage):    # nepovinné: když RUN zhasne
     pass
 ```
 
+Po načtení savu skript pokračuje tam, kde skončil, a `start()` se znovu nevolá. Proměnné nastavené ve `start()`
+přes `global` by proto chyběly: co má vydržet, patří do `storage`, konstanty piš nahoru mimo funkce.
+
 | Co | Význam |
 |---|---|
 | `io.inp[0..3]` | hodnoty vstupů, celé 32bitové číslo |
-| `io.out[0..3]` | výstupy; co sem zapíšeš, odešle se po skončení `tick`. Hodnota drží, dokud ji nezměníš |
+| `io.out[0..3]` | výstupy; co sem zapíšeš, odešle se po skončení `tick`. Hodnota drží, dokud ji nezměníš; po Restartu, úpravě skriptu a vypnutí RUN začíná na 0 |
 | `io.tick` | počet ticků od `start()` (první `tick` má 0). `io.tick % 5 == 0` = jednou za sekundu |
 | `io.sleep(n)` | přeskočí dalších `n` ticků (`io.sleep(4)` = `tick` jednou za sekundu) |
 | `io.log(...)`, `print(...)` | řádek do logu (posledních 20 řádků je v tooltipu budovy) |
@@ -52,6 +55,9 @@ def stop(io, storage):    # nepovinné: když RUN zhasne
   výstupy jdou na 0 a chyba je vidět v detailu budovy. Po opravě souboru se skript rozběhne sám.
 - **Restart** v panelu načte soubor znovu, **vymaže `storage`** a zavolá `start()`.
   Úprava souboru `storage` zachová.
+- Limit kroků nehlídá jednu dlouhou vestavěnou operaci: třeba `sum(range(20000000))` hru na chvíli zasekne
+  a nekonečné `list(itertools.count())` ji zamrazí úplně.
+- Funkce se smí volat do hloubky nejvýš 25 (rekurze), `storage` smí mít nejvýš 50 úrovní zanoření.
 - Tick je pevně 5 Hz. `io.sleep` ho nezrychlí ani nezpomalí, jen některé ticky vynechá.
 
 ## Omezení (sandbox)

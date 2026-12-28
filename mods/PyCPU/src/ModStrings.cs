@@ -41,6 +41,9 @@ namespace PyCPU
         /// <summary>Plovoucí text, když uložení do knihovny selže (detail v Player.log).</summary>
         public const string PopLibraryFailed = "Knihovna: chyba zápisu";
 
+        /// <summary>Plovoucí text, když nahrání z knihovny selže (detail v Player.log).</summary>
+        public const string PopLibraryLoadFailed = "Knihovna: chyba čtení";
+
         /// <summary>Tlačítko uložení do knihovny.</summary>
         public const string ButtonLibrary = "Do knihovny";
         /// <summary>Tooltip tlačítka knihovny.</summary>
@@ -72,7 +75,7 @@ namespace PyCPU
         public const string ButtonEdit = "Upravit ve VS Code";
         /// <summary>Tooltip tlačítka editoru.</summary>
         public const string ButtonEditTooltip =
-            "Otevře soubor skriptu ve VS Code (bez VS Code v programu přiřazeném k .py). Po uložení se skript do 1 s načte.";
+            "Otevře soubor skriptu ve VS Code (bez VS Code v Poznámkovém bloku). Po uložení se skript do 1 s načte.";
         /// <summary>Tlačítko restartu.</summary>
         public const string ButtonRestart = "Restart";
         /// <summary>Tooltip tlačítka restartu.</summary>

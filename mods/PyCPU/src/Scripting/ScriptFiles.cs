@@ -126,15 +126,15 @@ namespace PyCPU
         /// <summary>True, když soubor obsahuje nezměněnou šablonu.</summary>
         private static bool IsTemplate(string path) => File.ReadAllText(path).Replace("\r\n", "\n") == Template;
 
-        /// <summary>Volná cesta v koši pro daný skript (při kolizi s časovou značkou); koš vytvoří.</summary>
+        /// <summary>Volná cesta v koši pro daný skript (při kolizi s časovou značkou, případně i pořadím); koš vytvoří.</summary>
         private static string TrashPathFor(string path)
         {
             string trash = Path.Combine(Path.GetDirectoryName(path), TrashFolderName);
             Directory.CreateDirectory(trash);
             string target = Path.Combine(trash, Path.GetFileName(path));
-            if (File.Exists(target))
-                target = Path.Combine(trash,
-                    $"{Path.GetFileNameWithoutExtension(path)}_{System.DateTime.Now:yyyyMMdd_HHmmss}.py");
+            string stamped = $"{Path.GetFileNameWithoutExtension(path)}_{System.DateTime.Now:yyyyMMdd_HHmmss}";
+            for (int n = 1; File.Exists(target); n++)
+                target = Path.Combine(trash, n == 1 ? $"{stamped}.py" : $"{stamped}_{n}.py");
             return target;
         }
     }
