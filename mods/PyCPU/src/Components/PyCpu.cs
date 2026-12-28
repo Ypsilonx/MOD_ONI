@@ -510,17 +510,15 @@ namespace PyCPU
             EditorLauncher.Open(file.Path, ScriptFiles.Folder());
         }
 
-        /// <summary>Zkopíruje aktuální skript do knihovny (stejnojmenný soubor přepíše).</summary>
+        /// <summary>Zkopíruje aktuální skript do knihovny (stejnojmenný soubor přepíše, původní jde do jejího koše).</summary>
         public void SaveToLibrary()
         {
             try
             {
                 if (file != null && !file.Exists)
                     CheckFile();
-                string target = ScriptFiles.LibraryPathFor(ScriptName);
-                Directory.CreateDirectory(ScriptFiles.LibraryFolder());
-                File.Copy(file.Path, target, overwrite: true);
-                Debug.Log($"{PyCpuMod.LogPrefix} {ScriptName}: uloženo do knihovny ({target})");
+                string name = ScriptFiles.SaveToLibrary(ScriptName, File.ReadAllText(file.Path));
+                Debug.Log($"{PyCpuMod.LogPrefix} {ScriptName}: uloženo do knihovny ({name}.py)");
                 PopText(PopFXManager.Instance.sprite_Plus, ModStrings.PopSavedToLibrary);
             }
             catch (Exception e)

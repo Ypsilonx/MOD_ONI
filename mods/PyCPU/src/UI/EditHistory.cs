@@ -20,6 +20,8 @@ namespace PyCPU
             public int Cursor;
             /// <summary>Druhý konec výběru.</summary>
             public int Anchor;
+            /// <summary>Název z knihovny platný pro tento text (<see cref="ScriptDraft.NewName"/>).</summary>
+            public string NewName;
         }
 
         private readonly List<State> undo = new List<State>();
@@ -47,6 +49,18 @@ namespace PyCPU
             }
             typingCursor = oneChar ? before.Cursor + 1 : -1;
             redo.Clear();
+        }
+
+        /// <summary>Po uložení zapomene názvy z knihovny: krok zpět už nesmí CPU znovu přejmenovat.</summary>
+        public void ForgetNames()
+        {
+            foreach (List<State> steps in new[] { undo, redo })
+                for (int i = 0; i < steps.Count; i++)
+                {
+                    State state = steps[i];
+                    state.NewName = null;
+                    steps[i] = state;
+                }
         }
 
         /// <summary>Krok zpět.</summary>

@@ -2,7 +2,7 @@ namespace PyCPU
 {
     /// <summary>
     /// Rozepsaný skript jednoho CPU v editoru: hlídá neuložené změny a konflikt se souborem změněným jinde
-    /// (VS Code, knihovna, jiné CPU se stejným skriptem). Čistá logika bez hry, kvůli testům.
+    /// (VS Code, knihovna). Čistá logika bez hry, kvůli testům.
     /// </summary>
     public sealed class ScriptDraft
     {
@@ -49,6 +49,7 @@ namespace PyCPU
             }
             Saved = text;
             Change(text);
+            NewName = null;
             return true;
         }
 
@@ -60,7 +61,7 @@ namespace PyCPU
         {
             if (text == Text)
                 return;
-            History.Record(new EditHistory.State { Text = Text, Cursor = cursor, Anchor = anchor }, text);
+            History.Record(new EditHistory.State { Text = Text, Cursor = cursor, Anchor = anchor, NewName = NewName }, text);
             Text = text;
         }
 
@@ -69,7 +70,7 @@ namespace PyCPU
         /// <param name="text">Kód.</param>
         public void InsertFromLibrary(string name, string text)
         {
-            Change(text);
+            Change(Normalize(text));
             NewName = name;
         }
 
@@ -80,15 +81,14 @@ namespace PyCPU
         /// <returns>False, když není co vrátit.</returns>
         public bool Undo(bool redo, ref int cursor, ref int anchor)
         {
-            var current = new EditHistory.State { Text = Text, Cursor = cursor, Anchor = anchor };
+            var current = new EditHistory.State { Text = Text, Cursor = cursor, Anchor = anchor, NewName = NewName };
             EditHistory.State state;
             if (!(redo ? History.Redo(current, out state) : History.Undo(current, out state)))
                 return false;
             Text = state.Text;
             cursor = state.Cursor;
             anchor = state.Anchor;
-            if (!IsDirty)
-                NewName = null; // vložení z knihovny je vrácené, název CPU zůstává
+            NewName = IsDirty ? state.NewName : null; // vrácené vložení z knihovny vrátí i název
             return true;
         }
 
@@ -110,16 +110,17 @@ namespace PyCPU
             Saved = Text;
             External = null;
             NewName = null;
+            History.ForgetNames();
         }
 
         /// <summary>Zahodí neuložené změny.</summary>
         public void Revert()
         {
-            NewName = null;
             if (External != null)
                 TakeExternal();
             else
                 Change(Saved);
+            NewName = null;
         }
 
         /// <summary>Konflikt: nechat text z editoru; příští uložení soubor přepíše.</summary>
@@ -135,9 +136,10 @@ namespace PyCPU
             Saved = External;
             Change(External);
             External = null;
+            NewName = null;
         }
 
         /// <summary>Sjednotí konce řádků (VS Code může ukládat \r\n, textové pole umí jen \n).</summary>
-        private static string Normalize(string text) => (text ?? "").Replace("\r\n", "\n");
+        private static string Normalize(string text) => (text ?? "").Replace("\r\n", "\n").Replace('\r', '\n');
     }
 }

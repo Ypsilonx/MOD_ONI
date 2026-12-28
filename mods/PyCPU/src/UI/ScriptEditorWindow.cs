@@ -190,6 +190,11 @@ namespace PyCPU
             }
             pending = null;
             releaseFocus = true;
+            // Okno odsunuté mimo obrazovku (nebo po změně rozlišení) by jinak nešlo chytit za titulek.
+            windowRect.width = Mathf.Min(windowRect.width, Screen.width);
+            windowRect.height = Mathf.Min(windowRect.height, Screen.height);
+            windowRect.x = Mathf.Clamp(windowRect.x, 0, Screen.width - windowRect.width);
+            windowRect.y = Mathf.Clamp(windowRect.y, 0, Screen.height - windowRect.height);
             enabled = true;
             info.Invalidate();
             Sync();
@@ -579,7 +584,7 @@ namespace PyCPU
             }
             string edited = GUI.TextArea(area, draft.Text, codeStyle);
             if (cpu.IsEditable)
-                draft.Change(edited, cursor, anchor);
+                draft.Change(RemoveCarriageReturns(edited), cursor, anchor);
             if (Event.current.type == EventType.Repaint)
             {
                 painter.Draw(area, draft.Text, !cpu.IsEditable);
@@ -589,6 +594,20 @@ namespace PyCPU
             GUILayout.EndScrollView();
             if (Event.current.type == EventType.Repaint)
                 viewSize = GUILayoutUtility.GetLastRect().size;
+        }
+
+        /// <summary>Text vložený ze schránky Windows má řádky oddělené \r\n; \r odstraní a posune podle toho kurzor.</summary>
+        private static string RemoveCarriageReturns(string text)
+        {
+            if (text.IndexOf('\r') < 0)
+                return text;
+            string clean = text.Replace("\r", "");
+            TextEditor editor = CurrentTextEditor();
+            // Dřívější text \r nemá, všechny jsou tedy ve vložené části před kurzorem.
+            int cursor = Mathf.Max(0, editor.cursorIndex - (text.Length - clean.Length));
+            editor.text = clean;
+            editor.cursorIndex = editor.selectIndex = cursor;
+            return clean;
         }
 
         /// <summary>Podklad kódu a zvýrazněný řádek s chybou; text se kreslí až přes ně.</summary>

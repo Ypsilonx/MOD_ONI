@@ -104,6 +104,27 @@ namespace PyCPU.Scripting.Tests
             draft.Undo(false, ref cursor, ref anchor);
             Assert.Null(draft.NewName);
             Assert.Equal("moje", draft.Text);
+
+            // Totéž, když byl text rozepsaný už před vložením; Ctrl+Y vložení i s názvem vrátí.
+            draft.Change("rozepsané");
+            draft.InsertFromLibrary("pumpa", "z knihovny");
+            draft.Undo(false, ref cursor, ref anchor);
+            Assert.Null(draft.NewName);
+            draft.Undo(true, ref cursor, ref anchor);
+            Assert.Equal("pumpa", draft.NewName);
+
+            // Hráč dal v konfliktu přednost verzi ze souboru, ta s knihovnou nesouvisí.
+            draft.Sync("z VS Code");
+            draft.TakeExternal();
+            Assert.Null(draft.NewName);
+
+            // Po uložení už krok zpět název nevrací, hráč mohl CPU mezitím přejmenovat sám.
+            draft.InsertFromLibrary("pumpa", "z knihovny");
+            draft.Change("z knihovny, upraveno");
+            draft.MarkSaved();
+            draft.Undo(false, ref cursor, ref anchor);
+            Assert.Equal("z knihovny", draft.Text);
+            Assert.Null(draft.NewName);
         }
 
         /// <summary>Chrání: špatné odsazení po Enteru a ztrátu textu za kurzorem.</summary>

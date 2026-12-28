@@ -18,6 +18,9 @@ namespace PyCPU.Scripting
         /// <summary>Kolik posledních řádků logu se drží.</summary>
         public const int MaxLogLines = 20;
 
+        /// <summary>Delší řádek logu se ořízne: vypisuje se do UI hry a obří text by ji zasekl.</summary>
+        private const int MaxLogLineLength = 500;
+
         private readonly PythonBackend backend;
         private readonly Queue<string> logs = new Queue<string>();
         private readonly object io;
@@ -195,7 +198,7 @@ namespace PyCPU.Scripting
         /// <summary>Přidá řádek do logu, nejstarší řádky zahazuje.</summary>
         private void AddLog(string line)
         {
-            logs.Enqueue(line);
+            logs.Enqueue(line.Length <= MaxLogLineLength ? line : line.Substring(0, MaxLogLineLength) + "…");
             while (logs.Count > MaxLogLines)
                 logs.Dequeue();
         }

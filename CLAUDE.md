@@ -51,5 +51,7 @@ pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skil
 | `LibResolver.Register()` v `OnLoad` | `AssemblyResolve` na `lib\` | musí proběhnout před prvním použitím `ScriptBackendLoader` |
 | `ScriptBackendLoader.Get()` | načte `lib\PyCPU.Scripting.dll` | nikdy před `Assets.OnPrefabInit`; první vytvoření enginu ~0,6 s |
 | `IScriptBackend` / `IScriptInstance` | jediné rozhraní mezi `PyCPU.dll` a Pythonem | Python volat jen ze `Sim200ms` (hlavní vlákno), engine není thread-safe |
+| `KInputController.QueueButtonEvent` (prefix) | nepustí do hry klávesy a myš patřící editoru | jen stisk, uvolnění musí projít vždy |
+| `ScriptEditorWindow.Open(PyCpu)` | editor ve hře; logika bez hry v `ScriptDraft`, `EditHistory`, `CodeEditing`, `PythonHighlighter` | stav měnit přes `pending` v `Update`, ne uprostřed `OnGUI` |
 
 Stav práce: viz `STATUS.md`.

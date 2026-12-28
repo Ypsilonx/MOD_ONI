@@ -20,6 +20,9 @@ namespace PyCPU
         private string writtenText;
         private float nextWrite;
 
+        /// <summary>Po chybě zkusit znovu až v tomto čase, jinak by se opakovala každý snímek.</summary>
+        private float retryAt;
+
         /// <summary>Vrátí do editoru text zachráněný minule.</summary>
         /// <param name="scriptPath">Soubor skriptu.</param>
         /// <param name="draft">Právě otevřený skript.</param>
@@ -58,7 +61,7 @@ namespace PyCPU
         {
             if (scriptPath == null || (!draft.IsDirty && writtenPath == null))
                 return;
-            if (draft.IsDirty && !now && Time.unscaledTime < nextWrite)
+            if (!now && (Time.unscaledTime < retryAt || (draft.IsDirty && Time.unscaledTime < nextWrite)))
                 return;
             try
             {
@@ -84,6 +87,7 @@ namespace PyCPU
             catch (Exception e)
             {
                 // Nejspíš přechodný zámek (OneDrive); zkusí se to při dalším intervalu.
+                retryAt = Time.unscaledTime + WriteInterval;
                 Debug.LogWarning($"{PyCpuMod.LogPrefix} Rozepsaný skript nejde zálohovat: {e.Message}");
             }
         }
