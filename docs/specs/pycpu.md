@@ -32,13 +32,13 @@ Analýza ONICPU (MIT, imengyu, poslední commit 2026-01):
      editor objeví nad ní.
    - Knihovna pro další hry: `Klei\OxygenNotIncluded\pycpu_library\`, tlačítko „Do knihovny“ (kopie, přepíše
      stejnojmenný). Nahrání: výběr v herním panelu se seznamem (`INToggleSideScreenControl`) nebo záložka
-     v editoru nahradí skript CPU (původní upravená verze do koše) a CPU se podle něj přejmenuje; obsazený název dostane číslo
-     (změna 2026-12-28, číslování jen tady: ruční přejmenování na obsazený název dál znamená sdílení).
+     v editoru nahradí skript CPU (původní upravená verze do koše) a CPU se podle něj přejmenuje; obsazený název dostane číslo.
    - Životní cyklus souboru (rozhodnuto 2026-10-30): nové CPU = `cpu_<id>.py` ze šablony; přejmenování CPU
-     soubor jen přejmenuje (obsah zůstane). Přejmenování na název, který používá jiné CPU, = připojení ke
-     sdílenému skriptu (sdílí se jen kód, běh a storage má každé CPU vlastní). Ze sdíleného souboru odchází
-     přejmenované CPU s kopií. Po rozebrání (a jen když skript nepoužívá jiné CPU) se nezměněná šablona smaže,
-     upravený skript jde do `pycpu\_smazane\`. Číslování `pumpa_1`… zamítnuto: zrušilo by sdílení.
+     soubor jen přejmenuje (obsah zůstane). Po rozebrání se nezměněná šablona smaže, upravený
+     skript jde do `pycpu\_smazane\`.
+   - Každé CPU má vlastní skript (rozhodnuto 2026-12-28, sdílení podle názvu zrušeno): obsazený název dostane číslo
+     (`pumpa_2`) při přejmenování i vložení z knihovny. Save se sdílenými skripty se při načtení rozdělí: první CPU
+     si nechá název a soubor, ostatní dostanou číslo a kopii kódu.
    - UI ve hře je malé: status itemy (stav, živé IN/OUT, tooltip s chybou a logem), plovoucí text po načtení,
      tečky PROGRAM/ERROR a tlačítka výše (každé tlačítko = komponenta s `ISidescreenButtonControl`).
    - Editor ve hře (rozhodnuto 2026-12-28, původně zamítnut jako křehké UI): IMGUI okno podle vzoru BuildAdvisoru,

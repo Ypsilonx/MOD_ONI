@@ -57,12 +57,10 @@ namespace PyCPU
 
         /// <summary>Plovoucí text po přejmenování skriptu spolu s CPU.</summary>
         public const string PopRenamed = "Skript přejmenován";
-        /// <summary>Plovoucí text po připojení ke sdílenému skriptu, {0} počet CPU.</summary>
-        public const string PopShared = "Sdílený skript (běží na {0} CPU)";
+        /// <summary>Plovoucí text po přejmenování na obsazený název, {0} přidělený název.</summary>
+        public const string PopNameTaken = "Název už má jiné CPU, toto je {0}";
         /// <summary>Plovoucí text po nahrání skriptu z knihovny, {0} název.</summary>
         public const string PopFromLibrary = "Nahráno z knihovny: {0}";
-        /// <summary>Řádek tooltipu stavu u sdíleného skriptu, {0} počet CPU.</summary>
-        public const string SharedInfo = "Sdílený skript: stejný soubor používá {0} CPU (každé má vlastní běh a storage).";
 
         /// <summary>Klíč nadpisu panelu s knihovnou (panel čte nadpis z tabulky STRINGS).</summary>
         public const string LibraryTitleKey = "STRINGS.UI.UISIDESCREENS.PYCPU_LIBRARY.TITLE";

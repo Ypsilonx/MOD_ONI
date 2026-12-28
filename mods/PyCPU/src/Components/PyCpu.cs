@@ -41,7 +41,7 @@ namespace PyCPU
         /// <summary>Událost dokončené dekonstrukce (Deconstructable.OnCompleteWork); při ukončení hry nepřijde.</summary>
         private const int DeconstructedEvent = -702296337;
 
-        /// <summary>Všechna CPU ve hře (kvůli skriptům sdíleným víc budovami).</summary>
+        /// <summary>Všechna CPU ve hře (kvůli hlídání, že má každé vlastní skript).</summary>
         private static readonly HashSet<PyCpu> All = new HashSet<PyCpu>();
 
         /// <summary>Symboly teček PROGRAM a ERROR v animaci (převzaté z ONICPU).</summary>
@@ -174,6 +174,7 @@ namespace PyCPU
                 outputs[i] = ports.GetOutputValue(PyCpuConfig.OutputPortIds[i]);
             PyCpuStatusItems.Add(selectable, this);
             All.Add(this);
+            CopySharedSource();
             Subscribe(DeconstructedEvent, _ => RetireFile());
             Subscribe(NameChangedEvent, _ => OnRenamed());
             OpenFile(announce: false);
@@ -186,23 +187,9 @@ namespace PyCPU
             base.OnCleanUp();
         }
 
-        /// <summary>Kolik CPU (včetně tohoto) běží na stejném souboru skriptu.</summary>
-        public int ShareCount => UsersOf(ScriptPath);
-
-        /// <summary>Počet CPU, která používají daný soubor skriptu.</summary>
-        private static int UsersOf(string path)
-        {
-            int count = 0;
-            foreach (PyCpu cpu in All)
-                if (path != null && string.Equals(cpu.ScriptPath, path, StringComparison.OrdinalIgnoreCase))
-                    count++;
-            return count;
-        }
-
         /// <summary>
-        /// Přejmenování CPU. Když nový název už používá jiné CPU, připojí se k jeho (sdílenému) skriptu a svůj
-        /// starý uklidí. Jinak se soubor jen přejmenuje a obsah zůstane; sdílený soubor ostatním CPU zůstane
-        /// a toto CPU dostane kopii. Osiřelý soubor nového názvu (bez CPU) jde do koše.
+        /// Přejmenování CPU přejmenuje i soubor, obsah zůstane. Název, který už má jiné CPU, dostane číslo, protože každé
+        /// CPU má vlastní skript. Osiřelý soubor nového názvu (bez CPU) jde do koše.
         /// </summary>
         private void OnRenamed()
         {
@@ -211,24 +198,21 @@ namespace PyCPU
             string newPath = ScriptFiles.PathFor(ScriptName);
             if (file == null || string.Equals(file.Path, newPath, StringComparison.OrdinalIgnoreCase))
                 return;
+            if (IsUsedByOther(ScriptName))
+            {
+                RenameTo(ScriptName); // SetName zavolá OnRenamed znovu, už s volným názvem
+                PopText(PopFXManager.Instance.sprite_Plus, string.Format(ModStrings.PopNameTaken, ScriptName));
+                return;
+            }
             ScriptFile oldFile = file;
             string oldPath = file.Path;
-            bool oldShared = UsersOf(oldPath) > 1;
-            int targetUsers = UsersOf(newPath);
             try
             {
-                if (targetUsers > 0)
-                {
-                    RetireFile();
-                    OpenFile(announce: false);
-                    PopText(PopFXManager.Instance.sprite_Plus, string.Format(ModStrings.PopShared, targetUsers + 1));
-                    return;
-                }
                 if (File.Exists(newPath))
                     Debug.Log($"{PyCpuMod.LogPrefix} {ScriptName}: osiřelý soubor stejného názvu {ScriptFiles.Retire(newPath)}");
                 // Odpojit dřív, než se soubor přesune, jinak by ho CheckFile obnovil.
                 file = null;
-                if (!oldShared && File.Exists(oldPath))
+                if (File.Exists(oldPath))
                     File.Move(oldPath, newPath);
                 else
                     new ScriptFile(newPath).Write(source ?? ScriptFiles.Template);
@@ -248,8 +232,25 @@ namespace PyCPU
         }
 
         /// <summary>
-        /// Po rozebrání nebo připojení ke sdílenému skriptu uklidí vlastní soubor (<see cref="ScriptFiles.Retire"/>),
-        /// pokud ho nepoužívá jiné CPU.
+        /// Save z verze, kde víc CPU sdílelo jeden skript: vezme si kopii kódu ze společného souboru. Nový název
+        /// a vlastní soubor pak přidělí <see cref="OpenFile"/>.
+        /// </summary>
+        private void CopySharedSource()
+        {
+            try
+            {
+                if (IsUsedByOther(ScriptName))
+                    source = File.ReadAllText(ScriptFiles.PathFor(ScriptName));
+            }
+            catch (Exception e)
+            {
+                // Zůstane kopie kódu ze savu.
+                Debug.LogWarning($"{PyCpuMod.LogPrefix} {ScriptName}: společný skript nejde přečíst: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Po rozebrání uklidí soubor skriptu (<see cref="ScriptFiles.Retire"/>).
         /// </summary>
         private void RetireFile()
         {
@@ -258,11 +259,8 @@ namespace PyCPU
             if (file == null)
                 return;
             string path = file.Path;
-            bool shared = UsersOf(path) > 1;
             // Odpojit hned, jinak by CheckFile v dalším ticku smazaný soubor obnovil.
             file = null;
-            if (shared)
-                return;
             try
             {
                 Debug.Log($"{PyCpuMod.LogPrefix} {ScriptName}: starý skript {ScriptFiles.Retire(path)}");
@@ -400,19 +398,28 @@ namespace PyCPU
         public bool IsEditable => halted || Error != null;
 
         /// <summary>
-        /// Přejmenuje CPU (a tím i soubor skriptu) podle skriptu z knihovny. Když název používá jiné CPU, přidá číslo:
-        /// stejný název by znamenal sdílený skript a úprava jednoho by měnila i druhé.
+        /// Přejmenuje CPU, a tím i soubor skriptu. Když název používá jiné CPU, přidá číslo, aby mělo každé vlastní skript.
         /// </summary>
-        /// <param name="name">Název skriptu v knihovně.</param>
+        /// <param name="name">Požadovaný název.</param>
         private void RenameTo(string name)
         {
             string unique = name;
-            for (int n = 2; IsUsedByOther(unique); n++)
-                unique = $"{name}_{n}";
+            if (IsUsedByOther(name))
+                for (int n = 2; !IsFree(unique = $"{name}_{n}"); n++) { }
             if (unique == ScriptName)
                 return;
             nameable.SetName(unique);
-            // Titulek otevřeného panelu budovy hra po SetName sama neobnoví.
+            if (DetailsScreen.Instance != null && DetailsScreen.Instance.target == gameObject)
+                StartCoroutine(RefreshTitle());
+        }
+
+        /// <summary>
+        /// Obnoví titulek otevřeného panelu budovy, hra to po SetName sama neudělá. Až v dalším snímku: po ručním
+        /// přejmenování do něj hra ještě zapíše text, který hráč napsal.
+        /// </summary>
+        private System.Collections.IEnumerator RefreshTitle()
+        {
+            yield return null;
             if (DetailsScreen.Instance != null && DetailsScreen.Instance.target == gameObject)
                 DetailsScreen.Instance.OnRefreshData(null);
         }
@@ -421,8 +428,21 @@ namespace PyCPU
         private bool IsUsedByOther(string name)
         {
             string path = ScriptFiles.PathFor(name);
-            bool isMine = string.Equals(ScriptPath, path, StringComparison.OrdinalIgnoreCase);
-            return UsersOf(path) > (isMine ? 1 : 0);
+            foreach (PyCpu cpu in All)
+                if (cpu != this && string.Equals(cpu.ScriptPath, path, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Smí se název s číslem přidělit tomuto CPU? Cizí soubor nestačí nemít v evidenci: při načítání savu může
+        /// patřit CPU, které hra ještě nepřipravila.
+        /// </summary>
+        private bool IsFree(string name)
+        {
+            string path = ScriptFiles.PathFor(name);
+            return string.Equals(ScriptPath, path, StringComparison.OrdinalIgnoreCase)
+                || (!File.Exists(path) && !IsUsedByOther(name));
         }
 
         /// <summary>
@@ -529,8 +549,7 @@ namespace PyCPU
         }
 
         /// <summary>
-        /// Nahraje do CPU skript z knihovny a přejmenuje CPU podle něj. Původní upravenou verzi zazálohuje do koše;
-        /// CPU, která původní skript sdílela, si ho nechají.
+        /// Nahraje do CPU skript z knihovny a přejmenuje CPU podle něj. Původní upravenou verzi zazálohuje do koše.
         /// </summary>
         /// <param name="name">Název skriptu v knihovně (bez .py).</param>
         public void LoadFromLibrary(string name)
@@ -556,8 +575,8 @@ namespace PyCPU
         }
 
         /// <summary>
-        /// Připojí soubor podle aktuálního názvu budovy: existující soubor načte (i sdílený jiným CPU),
-        /// chybějící vytvoří z kopie v savu, u nové budovy ze šablony.
+        /// Připojí soubor podle aktuálního názvu budovy: existující soubor načte, chybějící vytvoří
+        /// z kopie v savu, u nové budovy ze šablony. Název obsazený jiným CPU (starší save) nejdřív očísluje.
         /// </summary>
         /// <param name="announce">Ukázat nad budovou potvrzení „skript načten“ (ne při načítání savu).</param>
         private void OpenFile(bool announce)
@@ -565,6 +584,12 @@ namespace PyCPU
             retryOpen = false;
             try
             {
+                if (IsUsedByOther(ScriptName))
+                {
+                    string taken = ScriptName;
+                    RenameTo(taken);
+                    Debug.Log($"{PyCpuMod.LogPrefix} {taken}: název už má jiné CPU, toto dostalo vlastní skript {ScriptName}");
+                }
                 file = new ScriptFile(ScriptFiles.PathFor(ScriptName));
                 if (file.Exists)
                 {

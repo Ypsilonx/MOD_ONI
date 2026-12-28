@@ -12,8 +12,8 @@ a řídicím vstupem **RUN** (uprostřed). Řídí ji skript v Pythonu (IronPyth
 3. Uprav ho a ulož. Hra ho do 1 s načte znovu (nad budovou se ukáže „skript načten“ nebo chyba).
 4. Hotový skript z knihovny nahraješ výběrem v panelu **Knihovna** (např. `priklad_blikac`).
 
-Název budovy = název skriptu. Přejmenováním budovy se přejmenuje i soubor. Dvě CPU se stejným
-názvem sdílí jeden skript (každé má ale vlastní `storage`).
+Název budovy = název skriptu. Přejmenováním budovy se přejmenuje i soubor. Každé CPU má
+vlastní skript: když název už má jiné CPU, přidá se číslo (`pumpa_2`).
 
 ## Editor ve hře
 
@@ -25,7 +25,7 @@ Tlačítko **Editor** v panelu CPU otevře skript v okně přímo ve hře. Pracu
 - Záložka **Stav**: živé hodnoty, log, chyba a `storage`. Do políčka u IN napiš ruční hodnotu (`5`, `0xFF`, `0b101`)
   a vyzkoušíš skript bez senzorů; platí, dokud je editor otevřený.
 - Záložka **Knihovna**: uložení kódu, náhled a vložení skriptu do editoru. Po uložení se CPU přejmenuje podle vloženého
-  skriptu; když název už má jiné CPU, přidá se číslo (`pumpa_2`), aby skript nesdílela.
+  skriptu; obsazený název dostane číslo.
 - Neuložený text se průběžně zálohuje do `pycpu\_rozepsane\` a po dalším otevření editoru se vrátí.
 
 ## Skript

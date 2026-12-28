@@ -22,7 +22,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
   ověřen ve hře včetně limitu kroků (`Thread.Abort` na Unity Mono funguje). Textura: popisky IN/OUT/RUN, „Python“.
 - PyCPU task 4a ověřen ve hře: stav a živé IN/OUT v detailu budovy, potvrzení po načtení, tečky PROGRAM/ERROR,
   tlačítka VS Code a Restart, `io.sleep`, `io.tick` (28 testů).
-- PyCPU task 4b ověřen ve hře: `cpu_<id>.py` se přejmenuje spolu s CPU, stejný název = sdílený skript,
+- PyCPU task 4b ověřen ve hře: `cpu_<id>.py` se přejmenuje spolu s CPU,
   knihovna `Klei\OxygenNotIncluded\pycpu_library` (tlačítko „Do knihovny“, výběr v panelu), koš `pycpu\_smazane`.
 - PyCPU task 5 přijat (doladí se podle používání): `mod/README.md` (nápověda, kopíruje se jako `NAPOVEDA.md` do `pycpu\`
   při „Upravit ve VS Code“), 3 příklady `mod/examples/priklad_*.py` → knihovna při startu (nepřepisuje), 34 testů.
@@ -44,18 +44,20 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 - PyCPU editor ve hře (spec → Klíčová rozhodnutí 3), po krocích: (1) okno, psaní, blokování vstupu – ověřeno ve hře 2026-12-28,
   doplněno Tab / Shift+Tab a zavření na Esc; (2) ukládání, konflikt s VS Code, řádek chyby, živé IN/OUT, log, storage – napsáno 2026-12-28,
-  ověřeno ve hře; oprava poskakování po Tab a barvy kódu jako ve VS Code
-  **čekají na ověření ve hře**;
+  ověřeno ve hře včetně opravy poskakování po Tab a barev kódu;
   (2b) Spustit / Pauza / Krok po ticích / Stop a ruční hodnoty vstupů – ověřeno ve hře;
   (3) odsazení po Enteru, Ctrl+Z, záložky Knihovna a Nápověda, záchrana neuloženého textu (`pycpu\_rozepsane`), Esc při psaní,
   zámek kódu mimo Stop/chybu, přejmenování CPU podle skriptu z knihovny –
-  ověřeno ve hře 2026-12-28. Zbývá revize kódu editoru. Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
+  ověřeno ve hře 2026-12-28. Revize kódu editoru hotová 2026-12-28, opravy nasazené, **čekají na ověření ve hře**. Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
   a žádná klávesa přitom neovlivní hru.
+
+- PyCPU sdílení skriptů zrušeno 2026-12-28 (každé CPU má vlastní, obsazený název dostane číslo, starý save se rozdělí při
+  načtení): nasazeno, **čeká na ověření ve hře**.
 
 ## Další krok
 
 1. Publikace na GitHub (repo `Ypsilonx/MOD_ONI`, release se zipy z `dist\`) – dělá uživatel.
-2. PyCPU: dokončit editor ve hře (kroky 2 a 3), pak verze 1.0. Varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
+2. PyCPU: ověřit ve hře opravy z revize editoru a zrušené sdílení, pak verze 1.0. Varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
 3. Ověřit mody ve hře na buildu 766861, pak projít Player.log. Kontrola po updatu hry: `tools/ModCheck` (hotovo 2026-12-24).
 4. Nástroj do `tools/`: filtr Player.log.
 
