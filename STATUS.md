@@ -43,7 +43,9 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 - BuildAdvisor (rádce staveb podle stavu kolonie, plán `docs/plans/2026-11-08-buildadvisor.md`): okno (Ctrl+Shift+B, měnitelná velikost), materiály u budov a v postupu stavby (`{role}`), u každé úrovně nastavení budov a „Když to nefunguje“. 18 návodů v `mod/recipes/` (voda, toalety, parní místnost, kyslík, CO₂, odsolování, slimelung, elektřina, jídlo, chlazení, zdroje vody, morálka, chov zvířat, rafinace kovů, ropa a plast, uzávěry, výzkum, izolace), schémata s ikonami budov ze hry, fakta z kódu hry, čekají na ověření ve hře. Revize kódu 2026-11-08 hotová, opravy nasazené. Klik a kolečko nad oknem blokuje patch (ověřeno ve hře). Úrovně pro mody (Hermetic Airlocks, Airlock Door, Gigawatt Wire); úrovně s neznámou budovou (jiné DLC, chybějící mod) se skryjí. **Pozastaveno 2026-11-08** (uživatel zváží další využití). Nápady na pokračování: kategorie v seznamu návodů, předpočítání textů detailu (výkon, z revize), fáze 2 = most ke Claude Code (spec). Stav výzkumu u budov z modů nemusí sedět (mod nemusí zapsat TechItem). ❌ Fajfky u kroků zamítnuty uživatelem.
 
 - PyCPU editor ve hře (spec → Klíčová rozhodnutí 3), po krocích: (1) okno, psaní, blokování vstupu – ověřeno ve hře 2026-12-28,
-  neukládá; doplněno Tab / Shift+Tab a zavření na Esc, **čeká na ověření ve hře**; (2) ukládání, konflikt s VS Code, řádek chyby, živé IN/OUT, log, storage;
+  doplněno Tab / Shift+Tab a zavření na Esc; (2) ukládání, konflikt s VS Code, řádek chyby, živé IN/OUT, log, storage – napsáno 2026-12-28,
+  ověřeno ve hře; oprava poskakování po Tab a barvy kódu jako ve VS Code
+  **čekají na ověření ve hře**;
   (3) odsazení po Enteru, Ctrl+Z, nápověda. Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
   a žádná klávesa přitom neovlivní hru.
 

@@ -43,7 +43,7 @@ Analýza ONICPU (MIT, imengyu, poslední commit 2026-01):
    - Editor ve hře (rozhodnuto 2026-12-28, původně zamítnut jako křehké UI): IMGUI okno podle vzoru BuildAdvisoru,
      VS Code zůstává. Pracuje se stejným `.py`; při změně souboru venku a neuloženém textu se zeptá, kterou verzi nechat.
      Uložit a spustit (Ctrl+S) funguje i při pauze. Klávesy a myš drží patch `KInputController.QueueButtonEvent`.
-     Barvy kódu až podle zkušeností, bez krokování a breakpointů (zastavily by hru).
+     Barvy kódu jako motiv Dark+ (vrstvy textu přes sebe, `PythonHighlighter`), bez krokování a breakpointů (zastavily by hru).
 4. **API skriptu:**
    ```python
    import math                  # povolené jen math, cmath, itertools

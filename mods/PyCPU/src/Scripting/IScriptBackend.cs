@@ -43,6 +43,9 @@ namespace PyCPU
         /// <summary>Aktuální obsah <c>storage</c> jako JSON (pro uložení do savu).</summary>
         string StorageJson { get; }
 
+        /// <summary>Čitelný výpis <c>storage</c> pro hráče; na rozdíl od StorageJson nikdy nezastaví skript.</summary>
+        string DescribeStorage();
+
         /// <summary>Zavolá volitelnou funkci <c>start(io, storage)</c>.</summary>
         void Start(int[] inputs, int[] outputs);
 

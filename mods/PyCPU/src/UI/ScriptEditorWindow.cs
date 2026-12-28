@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PyCPU
 {
     /// <summary>
-    /// Editor skriptu přímo ve hře (IMGUI okno): vlevo čísla řádků, vedle nich kód. Jedno okno pro všechna CPU.
+    /// Editor skriptu přímo ve hře (IMGUI okno): vlevo kód s čísly řádků, vpravo stav CPU. Jedno okno pro všechna CPU.
     /// Vzniká při prvním otevření a zaniká se hrou; zavřené je vypnuté (enabled = false), takže nic nekreslí.
     /// Klávesy a myš do hry nepouští <c>KInputController_QueueButtonEvent_Patch</c> a <see cref="ClickShield"/>.
     /// </summary>
@@ -11,22 +12,24 @@ namespace PyCPU
     {
         // --- Nastavení k doladění podle sebe ---
         /// <summary>Výchozí velikost okna (pak se dá měnit tažením za pravý dolní roh).</summary>
-        private const float WindowWidth = 900f;
-        private const float WindowHeight = 640f;
+        private const float WindowWidth = 1150f;
+        private const float WindowHeight = 700f;
+        /// <summary>Šířka pravého sloupce se stavem, hodnotami a logem.</summary>
+        private const float InfoWidth = 300f;
         /// <summary>Velikost písma kódu.</summary>
         private const int CodeFontSize = 16;
         /// <summary>Písmo kódu (musí být neproporcionální a nainstalované ve Windows).</summary>
         private const string CodeFont = "Consolas";
-        /// <summary>Barvy: okno, podklad kódu, kód, čísla řádků.</summary>
+        /// <summary>Barvy: okno, podklad kódu, čísla řádků, řádek s chybou. Barvy kódu jsou v CodePainter.</summary>
         private static readonly Color WindowColor = new Color(0.11f, 0.12f, 0.15f, 0.98f);
         private static readonly Color CodeBackColor = new Color(0.07f, 0.08f, 0.10f, 1f);
-        private static readonly Color CodeColor = new Color(0.86f, 0.88f, 0.91f);
         private static readonly Color LineNumberColor = new Color(0.45f, 0.48f, 0.54f);
+        private static readonly Color ErrorLineColor = new Color(0.45f, 0.12f, 0.12f);
         // ---
 
         private const int WindowId = 0x0C90;
         private const string CodeControl = "PyCpuCode";
-        private const float MinWindowWidth = 450f;
+        private const float MinWindowWidth = 750f;
         private const float MinWindowHeight = 250f;
         private const float ResizeHandleSize = 20f;
         private const float TitleBarHeight = 24f;
@@ -35,7 +38,27 @@ namespace PyCPU
         private static ScriptEditorWindow current;
 
         private PyCpu cpu;
-        private string code = "";
+        private ScriptDraft draft;
+
+        /// <summary>Rozepsané skripty jiných CPU, aby je přepnutí editoru nezahodilo (do ukončení hry).</summary>
+        private readonly Dictionary<PyCpu, ScriptDraft> otherDrafts = new Dictionary<PyCpu, ScriptDraft>();
+
+        /// <summary>Zdroják CPU, se kterým už se editor srovnal; nová instance znamená změnu.</summary>
+        private string seenSource;
+
+        private readonly ScriptInfoPanel info = new ScriptInfoPanel();
+
+        /// <summary>
+        /// Akce z tlačítka odložená do Update. Uprostřed OnGUI by změnila počet prvků a Unity by hodila výjimku.
+        /// </summary>
+        private System.Action pending;
+
+        /// <summary>Výsledek posledního uložení, null = ukázat nápovědu ke klávesám.</summary>
+        private string message;
+
+        private string seenError;
+        private int errorLine;
+
         private Rect windowRect;
         private Vector2 scroll;
         private Vector2 viewSize;
@@ -60,9 +83,11 @@ namespace PyCPU
         private GUIStyle windowStyle;
         private GUIStyle codeStyle;
         private GUIStyle numberStyle;
+        private CodePainter painter;
         private Font font;
         private Texture2D windowBack;
         private Texture2D codeBack;
+        private Texture2D errorBack;
         private ClickShield shield;
 
         /// <summary>Mají stisky kláves zůstat v editoru a nejít do hry?</summary>
@@ -94,18 +119,27 @@ namespace PyCPU
             shield = new ClickShield(transform);
         }
 
-        /// <summary>Načte skript CPU a zobrazí okno. Pro stejné CPU jako minule nechá rozepsaný text být.</summary>
+        /// <summary>Načte skript CPU a zobrazí okno. Rozepsaný text každého CPU zůstává.</summary>
         private void Show(PyCpu target)
         {
             if (cpu != target)
             {
+                if (cpu != null && draft.IsDirty)
+                    otherDrafts[cpu] = draft;
                 cpu = target;
-                code = (target.Source ?? "").Replace("\r\n", "\n");
+                if (!otherDrafts.TryGetValue(target, out draft))
+                    draft = new ScriptDraft(target.Source);
+                otherDrafts.Remove(target);
+                seenSource = null;
                 scroll = Vector2.zero;
                 lastCursor = -1;
             }
+            pending = null;
+            message = null;
             releaseFocus = true;
             enabled = true;
+            info.Invalidate();
+            Sync();
         }
 
         /// <summary>Zavře okno na Esc nebo když CPU zmizí, po kliknutí mimo okno vrátí klávesy hře.</summary>
@@ -116,6 +150,16 @@ namespace PyCPU
                 enabled = false;
                 return;
             }
+            if (pending != null)
+            {
+                System.Action action = pending;
+                pending = null;
+                action();
+                // Akce okno zavřela: nezapínat znovu plochu, kterou OnDisable právě vypnul.
+                if (!enabled)
+                    return;
+            }
+            Sync();
             shield.SetRect(windowRect);
             bool clicked = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
             if (typing && clicked && !BlocksMouse)
@@ -123,6 +167,61 @@ namespace PyCPU
                 typing = false;
                 releaseFocus = true;
             }
+        }
+
+        /// <summary>Srovná editor se skriptem CPU (změna z VS Code nebo knihovny) a obnoví pravý sloupec.</summary>
+        private void Sync()
+        {
+            if (!ReferenceEquals(cpu.Source, seenSource))
+            {
+                seenSource = cpu.Source;
+                if (draft.Sync(seenSource))
+                    TextReplaced();
+            }
+            if (!ReferenceEquals(cpu.Error, seenError))
+            {
+                seenError = cpu.Error;
+                errorLine = CodeEditing.ErrorLine(seenError);
+            }
+            info.Refresh(cpu);
+        }
+
+        /// <summary>Text se vyměnil celý: pozice kurzoru už neplatí.</summary>
+        private void TextReplaced()
+        {
+            releaseFocus = true;
+            lastCursor = -1;
+        }
+
+        /// <summary>Uloží skript do souboru a spustí ho. Když se soubor mezitím změnil jinde, nejdřív se zeptá.</summary>
+        private void Save()
+        {
+            // Při pauze hra soubor nehlídá, proto se před přepsáním porovná přímo s diskem.
+            string onDisk = cpu.ReadFile();
+            if (onDisk != null && draft.Sync(onDisk))
+                TextReplaced();
+            if (draft.External != null)
+                return;
+            string error = cpu.SaveSource(draft.Text);
+            message = error == null ? ModStrings.EditorSaved : string.Format(ModStrings.EditorSaveFailed, error);
+            if (error == null)
+            {
+                draft.MarkSaved();
+                info.Invalidate();
+            }
+        }
+
+        /// <summary>Konflikt: nechat text z editoru. Verze ze souboru jde do koše, aby se neztratila.</summary>
+        private void KeepMine()
+        {
+            string error = cpu.BackupFile();
+            if (error != null)
+            {
+                message = string.Format(ModStrings.EditorSaveFailed, error);
+                return;
+            }
+            draft.KeepMine();
+            message = ModStrings.EditorKeptMine;
         }
 
         /// <summary>Zavřené okno nesmí dál blokovat vstup do hry.</summary>
@@ -142,6 +241,7 @@ namespace PyCPU
             Destroy(font);
             Destroy(windowBack);
             Destroy(codeBack);
+            Destroy(errorBack);
         }
 
         /// <summary>Vykreslí okno.</summary>
@@ -152,10 +252,10 @@ namespace PyCPU
             EnsureStyles();
             UpdateResize();
             windowRect = GUI.Window(WindowId, windowRect, DrawWindow,
-                string.Format(ModStrings.EditorTitle, cpu.ScriptName), windowStyle);
+                string.Format(ModStrings.EditorTitle, cpu.ScriptName, draft.IsDirty ? ModStrings.EditorUnsaved : ""), windowStyle);
         }
 
-        /// <summary>Obsah okna: kód, spodní řádek s nápovědou a tlačítkem Zavřít, úchyt velikosti.</summary>
+        /// <summary>Obsah okna: případný konflikt, kód, pravý sloupec, tlačítka a úchyt velikosti.</summary>
         private void DrawWindow(int id)
         {
             if (releaseFocus)
@@ -175,37 +275,75 @@ namespace PyCPU
                 ev.Use();
             }
 
-            DrawCode();
-
+            if (draft.External != null)
+                DrawConflict();
             GUILayout.BeginHorizontal();
-            GUILayout.Label(typing ? ModStrings.EditorTyping : ModStrings.EditorIdle);
-            GUILayout.FlexibleSpace();
-            bool close = GUILayout.Button(ModStrings.EditorClose, GUILayout.Width(100));
-            GUILayout.Space(ResizeHandleSize);
+            DrawCode();
+            info.Draw(InfoWidth, font);
             GUILayout.EndHorizontal();
+            GUILayout.Label(message ?? (typing ? ModStrings.EditorTyping : ModStrings.EditorIdle));
+            DrawButtons();
             GUI.Label(handle, "◢");
 
             GUI.DragWindow(new Rect(0, 0, windowRect.width, TitleBarHeight));
 
             if (ev.type == EventType.Repaint)
                 typing = GUI.GetNameOfFocusedControl() == CodeControl;
-            if (close)
-                enabled = false;
+        }
+
+        /// <summary>Dotaz, kterou verzi nechat, když se soubor změnil jinde a v editoru je neuložený text.</summary>
+        private void DrawConflict()
+        {
+            GUILayout.BeginHorizontal(GUI.skin.box);
+            GUILayout.Label(ModStrings.EditorConflict);
+            if (GUILayout.Button(ModStrings.EditorKeepMine, GUILayout.ExpandWidth(false)))
+                pending = KeepMine;
+            if (GUILayout.Button(ModStrings.EditorTakeExternal, GUILayout.ExpandWidth(false)))
+                pending = () => { draft.TakeExternal(); TextReplaced(); };
+            GUILayout.EndHorizontal();
+        }
+
+        /// <summary>Spodní řada tlačítek.</summary>
+        private void DrawButtons()
+        {
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(ModStrings.EditorSave))
+                pending = Save;
+            GUI.enabled = draft.IsDirty;
+            if (GUILayout.Button(ModStrings.EditorRevert))
+                pending = () => { draft.Revert(); TextReplaced(); };
+            GUI.enabled = true;
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(ModStrings.EditorRestart))
+                pending = () => { cpu.Restart(); info.Invalidate(); };
+            if (GUILayout.Button(ModStrings.ButtonEdit))
+                pending = cpu.OpenInEditor;
+            if (GUILayout.Button(ModStrings.EditorClose, GUILayout.Width(80)))
+                pending = () => enabled = false;
+            GUILayout.Space(ResizeHandleSize);
+            GUILayout.EndHorizontal();
         }
 
         /// <summary>Klávesy, které textové pole IMGUI neumí. Musí proběhnout dřív, než je dostane pole.</summary>
         private void HandleKey(Event ev)
         {
+            if (ev.control && ev.keyCode == KeyCode.S)
+            {
+                pending = Save;
+                ev.Use();
+                return;
+            }
+            message = null;
             // Jeden stisk Tab přijde jako dvě události (klávesa a znak); znak se jen zahodí.
             if (ev.keyCode != KeyCode.Tab && ev.character != '\t')
                 return;
             if (ev.keyCode == KeyCode.Tab)
             {
                 TextEditor editor = CurrentTextEditor();
-                int cursor = Mathf.Min(editor.cursorIndex, code.Length);
-                int anchor = Mathf.Min(editor.selectIndex, code.Length);
-                code = CodeEditing.Tab(code, ref cursor, ref anchor, ev.shift);
-                editor.text = code;
+                int cursor = Mathf.Min(editor.cursorIndex, draft.Text.Length);
+                int anchor = Mathf.Min(editor.selectIndex, draft.Text.Length);
+                draft.Text = CodeEditing.Tab(draft.Text, ref cursor, ref anchor, ev.shift);
+                editor.text = draft.Text;
                 editor.cursorIndex = cursor;
                 editor.selectIndex = anchor;
             }
@@ -223,21 +361,43 @@ namespace PyCPU
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.BeginHorizontal();
             GUILayout.Label(lineNumbers, numberStyle, GUILayout.ExpandWidth(false));
-            GUI.SetNextControlName(CodeControl);
-            code = GUILayout.TextArea(code, codeStyle, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            var content = new GUIContent(draft.Text);
+            Rect area = GUILayoutUtility.GetRect(content, codeStyle, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
             if (Event.current.type == EventType.Repaint)
-                FollowCursor(GUILayoutUtility.GetLastRect());
+                DrawCodeBack(area, content);
+            GUI.SetNextControlName(CodeControl);
+            // Pole je vždy velké jako celý kód, posouvá ho ScrollView. Vlastní posun si ale IMGUI při úpravě textu
+            // z HandleKey spočítá podle rozměru 1×1 (tak pole vypadá v události Layout) a kód by poskočil.
+            if (typing)
+                CurrentTextEditor().scrollOffset = Vector2.zero;
+            draft.Text = GUI.TextArea(area, draft.Text, codeStyle);
+            if (Event.current.type == EventType.Repaint)
+            {
+                painter.Draw(area, draft.Text);
+                FollowCursor(area, content);
+            }
             GUILayout.EndHorizontal();
             GUILayout.EndScrollView();
             if (Event.current.type == EventType.Repaint)
                 viewSize = GUILayoutUtility.GetLastRect().size;
         }
 
+        /// <summary>Podklad kódu a zvýrazněný řádek s chybou; text se kreslí až přes ně.</summary>
+        private void DrawCodeBack(Rect area, GUIContent content)
+        {
+            GUI.DrawTexture(area, codeBack);
+            int start = CodeEditing.LineStart(draft.Text, errorLine);
+            if (start < 0)
+                return;
+            float y = codeStyle.GetCursorPixelPosition(area, content, start).y;
+            GUI.DrawTexture(new Rect(area.x, y, area.width, codeStyle.lineHeight), errorBack);
+        }
+
         /// <summary>Čísla řádků se skládají znovu, jen když se změní jejich počet.</summary>
         private void UpdateLineNumbers()
         {
             int count = 1;
-            foreach (char c in code)
+            foreach (char c in draft.Text)
                 if (c == '\n')
                     count++;
             if (count == lineCount)
@@ -251,7 +411,8 @@ namespace PyCPU
 
         /// <summary>Když se kurzor pohne mimo viditelnou část kódu, posune na něj (IMGUI to samo neumí).</summary>
         /// <param name="area">Obdélník textového pole uvnitř posuvné oblasti.</param>
-        private void FollowCursor(Rect area)
+        /// <param name="content">Text pole.</param>
+        private void FollowCursor(Rect area, GUIContent content)
         {
             if (!typing)
                 return;
@@ -261,7 +422,7 @@ namespace PyCPU
             lastCursor = cursor;
             float line = codeStyle.lineHeight;
             // Rezerva pod kurzorem a vpravo od něj zakryje i místo pro posuvníky.
-            Vector2 pos = codeStyle.GetCursorPixelPosition(area, new GUIContent(code), Mathf.Min(cursor, code.Length));
+            Vector2 pos = codeStyle.GetCursorPixelPosition(area, content, Mathf.Min(cursor, content.text.Length));
             scroll.y = Mathf.Clamp(scroll.y, pos.y + 3 * line - viewSize.y, Mathf.Max(0, pos.y - line));
             scroll.x = pos.x < viewSize.x - 3 * line ? 0 : Mathf.Clamp(scroll.x, pos.x + 3 * line - viewSize.x, pos.x - line);
         }
@@ -294,6 +455,7 @@ namespace PyCPU
                 return;
             windowBack = SolidTexture(WindowColor);
             codeBack = SolidTexture(CodeBackColor);
+            errorBack = SolidTexture(ErrorLineColor);
             font = Font.CreateDynamicFontFromOSFont(CodeFont, CodeFontSize);
 
             windowStyle = new GUIStyle(GUI.skin.window) { fontSize = 15, fontStyle = FontStyle.Bold };
@@ -306,13 +468,12 @@ namespace PyCPU
             };
             foreach (GUIStyleState state in new[] { codeStyle.normal, codeStyle.hover, codeStyle.focused, codeStyle.active })
             {
-                state.background = codeBack;
-                state.textColor = CodeColor;
+                state.background = null; // podklad kreslí DrawCodeBack, aby šel zvýraznit řádek
+                state.textColor = Color.clear; // text kreslí barevně CodePainter
             }
+            painter = new CodePainter(codeStyle);
             // Stejné odsazení jako kód, jinak by se čísla s řádky nekryla.
             numberStyle = new GUIStyle(codeStyle) { alignment = TextAnchor.UpperRight };
-            numberStyle.normal.background = null;
-            numberStyle.hover.background = null;
             numberStyle.normal.textColor = LineNumberColor;
             numberStyle.hover.textColor = LineNumberColor;
         }

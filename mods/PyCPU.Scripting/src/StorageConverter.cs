@@ -37,13 +37,17 @@ namespace PyCPU.Scripting
                 return (PythonDictionary)FromToken(JObject.Load(reader));
         }
 
-        /// <summary>Uloží storage do JSON.</summary>
+        /// <summary>Uloží storage do JSON; <paramref name="indented"/> = po řádcích, pro čtení.</summary>
         /// <exception cref="ScriptValueException">storage obsahuje typ, který nejde uložit.</exception>
-        public static string ToJson(PythonDictionary storage)
+        public static string ToJson(PythonDictionary storage, bool indented = false)
         {
             var text = new StringWriter();
             // Symbol: nan a inf se zapíšou jako čísla (výchozí nastavení z nich udělá text).
-            using (var writer = new JsonTextWriter(text) { FloatFormatHandling = FloatFormatHandling.Symbol })
+            using (var writer = new JsonTextWriter(text)
+            {
+                FloatFormatHandling = FloatFormatHandling.Symbol,
+                Formatting = indented ? Formatting.Indented : Formatting.None,
+            })
                 ToToken(storage, "storage", 0).WriteTo(writer);
             return text.ToString();
         }

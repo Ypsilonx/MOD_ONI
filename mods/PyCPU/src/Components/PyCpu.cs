@@ -335,6 +335,59 @@ namespace PyCPU
             OpenFile(announce: true);
         }
 
+        /// <summary>Uloží text z editoru ve hře do souboru a hned ho načte; funguje i při pauze.</summary>
+        /// <param name="text">Nový zdrojový kód.</param>
+        /// <returns>Chyba zápisu, nebo null. Chyby skriptu jsou v <see cref="Error"/>.</returns>
+        public string SaveSource(string text)
+        {
+            if (file == null)
+                return ModStrings.NoFile;
+            try
+            {
+                file.Write(text);
+            }
+            catch (Exception e)
+            {
+                return e.Message;
+            }
+            LoadScript(text, announce: true);
+            return null;
+        }
+
+        /// <summary>Aktuální obsah souboru skriptu, null když nejde přečíst.</summary>
+        public string ReadFile()
+        {
+            try
+            {
+                return file != null && file.Exists ? File.ReadAllText(file.Path) : null;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"{PyCpuMod.LogPrefix} {ScriptName}: soubor nejde přečíst: {e.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>Zkopíruje soubor skriptu do koše, než ho editor přepíše.</summary>
+        /// <returns>Chyba, nebo null.</returns>
+        public string BackupFile()
+        {
+            if (file == null)
+                return ModStrings.NoFile;
+            try
+            {
+                ScriptFiles.Backup(file.Path);
+                return null;
+            }
+            catch (Exception e)
+            {
+                return e.Message;
+            }
+        }
+
+        /// <summary>Čitelný výpis storage pro editor.</summary>
+        public string DescribeStorage() => script?.DescribeStorage() ?? "{}";
+
         /// <summary>Otevře soubor skriptu v editoru (VS Code se složkou skriptů kolonie).</summary>
         public void OpenInEditor()
         {
@@ -457,8 +510,8 @@ namespace PyCPU
         }
 
         /// <summary>
-        /// Načte skript. Stejný zdroják už běžícího skriptu nenačítá znovu. Při změně zdrojáku převezme
-        /// storage a zavolá znovu start().
+        /// Načte skript. Stejný zdroják už běžícího skriptu nenačítá znovu. Při změně zdrojáku nebo po chybě
+        /// převezme storage a zavolá znovu start().
         /// </summary>
         /// <param name="text">Zdrojový kód.</param>
         /// <param name="announce">Ukázat nad budovou potvrzení „skript načten“, když se načte bez chyby.</param>
@@ -466,7 +519,8 @@ namespace PyCPU
         {
             if (script != null)
             {
-                if (text == source)
+                // Skript zastavený chybou se uložením beze změny zkusí spustit znovu.
+                if (text == source && script.Error == null)
                 {
                     // Skript v paměti je v pořádku, selhal jen přístup k souboru: pokračovat bez restartu.
                     hostError = null;

@@ -95,6 +95,19 @@ namespace PyCPU.Scripting
         }
 
         /// <inheritdoc />
+        public string DescribeStorage()
+        {
+            try
+            {
+                return storage == null ? "{}" : StorageConverter.ToJson(storage, indented: true);
+            }
+            catch (ScriptValueException e)
+            {
+                return e.Message;
+            }
+        }
+
+        /// <inheritdoc />
         public void Start(int[] inputs, int[] outputs) => Call(start, inputs, outputs);
 
         /// <inheritdoc />

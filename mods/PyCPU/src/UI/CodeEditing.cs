@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace PyCPU
 {
@@ -62,6 +63,34 @@ namespace PyCPU
             cursor = newCursor;
             anchor = newAnchor;
             return result.ToString();
+        }
+
+        /// <summary>Řádek v chybě Pythonu, např. <c>File "pumpa.py", line 12, in tick</c>.</summary>
+        private static readonly Regex ErrorLinePattern = new Regex(@"^\s*File "".*"", line (\d+)", RegexOptions.Multiline | RegexOptions.RightToLeft);
+
+        /// <summary>Číslo řádku (od 1), na kterém chyba vznikla: poslední řádek tracebacku. Bez řádku vrátí 0.</summary>
+        public static int ErrorLine(string error)
+        {
+            Match match = ErrorLinePattern.Match(error ?? "");
+            return match.Success ? int.Parse(match.Groups[1].Value) : 0;
+        }
+
+        /// <summary>Index začátku řádku v textu.</summary>
+        /// <param name="text">Text s řádky oddělenými \n.</param>
+        /// <param name="line">Číslo řádku od 1.</param>
+        /// <returns>Index, nebo -1, když takový řádek není.</returns>
+        public static int LineStart(string text, int line)
+        {
+            if (line < 1)
+                return -1;
+            int start = 0;
+            for (int i = 1; i < line; i++)
+            {
+                start = text.IndexOf('\n', start) + 1;
+                if (start == 0)
+                    return -1;
+            }
+            return start;
         }
 
         /// <summary>O kolik se posune pozice v textu, když se na začátku řádku přidá nebo ubere odsazení.</summary>

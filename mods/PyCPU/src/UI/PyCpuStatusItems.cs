@@ -48,23 +48,26 @@ namespace PyCPU
         /// <summary>Krátký text stavu, např. „Skript test: běží“.</summary>
         private static string StateText(PyCpu cpu)
         {
-            string status;
+            string status = StatusText(cpu);
+            if (cpu.State == PyCpuState.Error)
+                status = STRINGS.UI.FormatAsKeyWord(status);
+            return string.Format(ModStrings.StateLine, cpu.ScriptName, status);
+        }
+
+        /// <summary>Samotný stav bez značek formátování (i pro editor ve hře).</summary>
+        internal static string StatusText(PyCpu cpu)
+        {
             switch (cpu.State)
             {
                 case PyCpuState.Error:
-                    status = STRINGS.UI.FormatAsKeyWord(ModStrings.StateError);
-                    break;
+                    return ModStrings.StateError;
                 case PyCpuState.Stopped:
-                    status = ModStrings.StateStopped;
-                    break;
+                    return ModStrings.StateStopped;
                 case PyCpuState.Sleeping:
-                    status = string.Format(ModStrings.StateSleeping, cpu.SleepLeft);
-                    break;
+                    return string.Format(ModStrings.StateSleeping, cpu.SleepLeft);
                 default:
-                    status = ModStrings.StateRunning;
-                    break;
+                    return ModStrings.StateRunning;
             }
-            return string.Format(ModStrings.StateLine, cpu.ScriptName, status);
         }
 
         /// <summary>Tooltip stavu: soubor, chyba a poslední řádky logu.</summary>
@@ -96,7 +99,7 @@ namespace PyCPU
         }
 
         /// <summary>Tooltip pinů: každý pin dekadicky, hexadecimálně a binárně.</summary>
-        private static string PinsTooltip(string prefix, Func<int, int> value)
+        internal static string PinsTooltip(string prefix, Func<int, int> value)
         {
             var sb = new StringBuilder();
             for (int i = 0; i < PyCpuConfig.PinCount; i++)

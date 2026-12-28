@@ -75,14 +75,44 @@ namespace PyCPU
         public const string ButtonEditor = "Editor";
         /// <summary>Tooltip tlačítka editoru ve hře.</summary>
         public const string ButtonEditorTooltip = "Otevře skript v okně přímo ve hře.";
-        /// <summary>Titulek okna editoru, {0} název skriptu.</summary>
-        public const string EditorTitle = "PyCPU – {0}.py (zkušební verze, zatím neukládá)";
+        /// <summary>Titulek okna editoru, {0} název skriptu, {1} <see cref="EditorUnsaved"/> nebo nic.</summary>
+        public const string EditorTitle = "PyCPU – {0}.py{1}";
+        /// <summary>Doplněk titulku u rozepsaného textu.</summary>
+        public const string EditorUnsaved = " (neuloženo)";
         /// <summary>Spodní řádek editoru při psaní.</summary>
-        public const string EditorTyping = "Píšeš do editoru, klávesy nejdou do hry. Klik mimo okno = zpět do hry, Esc = zavřít.";
+        public const string EditorTyping = "Píšeš do editoru, klávesy nejdou do hry. Ctrl+S = uložit a spustit, klik mimo okno = zpět do hry, Esc = zavřít.";
         /// <summary>Spodní řádek editoru, když kurzor není v kódu.</summary>
         public const string EditorIdle = "Klávesy ovládají hru. Kliknutím do kódu začneš psát, Esc = zavřít.";
         /// <summary>Tlačítko zavření editoru.</summary>
         public const string EditorClose = "Zavřít";
+        /// <summary>Tlačítko uložení.</summary>
+        public const string EditorSave = "Uložit a spustit (Ctrl+S)";
+        /// <summary>Tlačítko zahození neuložených změn.</summary>
+        public const string EditorRevert = "Vrátit změny";
+        /// <summary>Tlačítko restartu v editoru.</summary>
+        public const string EditorRestart = "Restart (smaže storage)";
+        /// <summary>Zpráva po uložení.</summary>
+        public const string EditorSaved = "Uloženo. Skript běží, jakmile není pauza a RUN není červený.";
+        /// <summary>Zpráva při chybě zápisu, {0} důvod.</summary>
+        public const string EditorSaveFailed = "Nejde uložit: {0}";
+        /// <summary>Důvod, proč nejde uložit: CPU nemá připojený soubor.</summary>
+        public const string NoFile = "soubor skriptu není dostupný";
+        /// <summary>Otázka při konfliktu se souborem.</summary>
+        public const string EditorConflict = "Soubor se mezitím změnil jinde (třeba ve VS Code). Kterou verzi nechat?";
+        /// <summary>Konflikt: nechat text z editoru.</summary>
+        public const string EditorKeepMine = "Můj text";
+        /// <summary>Konflikt: převzít soubor.</summary>
+        public const string EditorTakeExternal = "Verzi ze souboru";
+        /// <summary>Zpráva po volbě vlastního textu.</summary>
+        public const string EditorKeptMine = "Nechávám tvůj text, ulož ho přes Ctrl+S. Verze ze souboru je v pycpu\\_smazane.";
+        /// <summary>Nadpisy pravého sloupce editoru.</summary>
+        public const string EditorState = "Stav";
+        /// <summary>Nadpis vstupů.</summary>
+        public const string EditorInputs = "Vstupy";
+        /// <summary>Nadpis výstupů.</summary>
+        public const string EditorOutputs = "Výstupy";
+        /// <summary>Nadpis storage.</summary>
+        public const string EditorStorage = "storage";
 
         /// <summary>Tlačítko otevření skriptu v editoru.</summary>
         public const string ButtonEdit = "Upravit ve VS Code";
