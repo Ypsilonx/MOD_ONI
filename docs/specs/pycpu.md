@@ -31,8 +31,9 @@ Analýza ONICPU (MIT, imengyu, poslední commit 2026-01):
    - Tlačítko „Upravit ve VS Code“ spustí `code <soubor>`. Hra běží v režimu okna bez rámečku, takže se
      editor objeví nad ní.
    - Knihovna pro další hry: `Klei\OxygenNotIncluded\pycpu_library\`, tlačítko „Do knihovny“ (kopie, přepíše
-     stejnojmenný). Nahrání: výběr v herním panelu se seznamem (`INToggleSideScreenControl`) přepíše skript CPU
-     (původní upravená verze do koše), název CPU zůstane.
+     stejnojmenný). Nahrání: výběr v herním panelu se seznamem (`INToggleSideScreenControl`) nebo záložka
+     v editoru nahradí skript CPU (původní upravená verze do koše) a CPU se podle něj přejmenuje; obsazený název dostane číslo
+     (změna 2026-12-28, číslování jen tady: ruční přejmenování na obsazený název dál znamená sdílení).
    - Životní cyklus souboru (rozhodnuto 2026-10-30): nové CPU = `cpu_<id>.py` ze šablony; přejmenování CPU
      soubor jen přejmenuje (obsah zůstane). Přejmenování na název, který používá jiné CPU, = připojení ke
      sdílenému skriptu (sdílí se jen kód, běh a storage má každé CPU vlastní). Ze sdíleného souboru odchází
@@ -47,6 +48,7 @@ Analýza ONICPU (MIT, imengyu, poslední commit 2026-01):
      možná náhrada: nahrát jeden tick a procházet ho zpětně). Běh se ovládá po ticích: Spustit, Pauza (výstupy drží), Krok,
      Stop (volá `stop()`, výstupy 0, storage zůstane). Pauza a Stop se ukládají do savu, červený RUN má přednost.
      Ruční hodnoty IN platí jen při otevřeném editoru.
+     Kód jde měnit jen po Stopu nebo na chybě, aby text v okně odpovídal tomu, co běží.
 4. **API skriptu:**
    ```python
    import math                  # povolené jen math, cmath, itertools

@@ -22,6 +22,9 @@ namespace PyCPU
             new Color32(0x6A, 0x99, 0x55, 255), // Comment
         };
 
+        /// <summary>Neprůhlednost zamčeného kódu (1 = bez ztlumení).</summary>
+        private const float LockedAlpha = 0.6f;
+
         private readonly GUIStyle[] styles = new GUIStyle[PythonHighlighter.KindCount];
         private readonly GUIContent[] layers = new GUIContent[PythonHighlighter.KindCount];
         private string source;
@@ -39,7 +42,8 @@ namespace PyCPU
         /// <summary>Vykreslí kód; volat jen při události Repaint.</summary>
         /// <param name="area">Obdélník textového pole.</param>
         /// <param name="code">Text pole.</param>
-        public void Draw(Rect area, string code)
+        /// <param name="locked">Kód je jen ke čtení: vykreslit ztlumeně.</param>
+        public void Draw(Rect area, string code, bool locked)
         {
             if (code != source)
             {
@@ -48,9 +52,13 @@ namespace PyCPU
                 for (int i = 0; i < layers.Length; i++)
                     layers[i] = parts[i] == null ? null : new GUIContent(parts[i]);
             }
+            Color original = GUI.color;
+            if (locked)
+                GUI.color = new Color(1f, 1f, 1f, LockedAlpha);
             for (int i = 0; i < layers.Length; i++)
                 if (layers[i] != null)
                     styles[i].Draw(area, layers[i], false, false, false, false);
+            GUI.color = original;
         }
     }
 }

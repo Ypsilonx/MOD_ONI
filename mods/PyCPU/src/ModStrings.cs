@@ -68,12 +68,12 @@ namespace PyCPU
         public const string LibraryTitleKey = "STRINGS.UI.UISIDESCREENS.PYCPU_LIBRARY.TITLE";
         /// <summary>Popis panelu knihovny.</summary>
         public const string LibraryDescription =
-            "Kliknutím nahraješ skript z knihovny do tohoto CPU: přepíše jeho skript (i u CPU, která ho sdílejí), " +
-            "původní verze jde do pycpu\\_smazane. Název CPU zůstane.";
+            "Kliknutím nahraješ skript z knihovny do tohoto CPU a CPU se podle něj přejmenuje. " +
+            "Původní verze skriptu jde do pycpu\\_smazane.";
         /// <summary>Popis prázdné knihovny.</summary>
         public const string LibraryEmpty = "Knihovna je prázdná. Skript do ní uložíš tlačítkem „Do knihovny“.";
         /// <summary>Tooltip volby v knihovně, {0} název skriptu.</summary>
-        public const string LibraryOptionTooltip = "Přepsat skript tohoto CPU obsahem {0}.py z knihovny";
+        public const string LibraryOptionTooltip = "Nahrát do tohoto CPU skript {0}.py z knihovny a přejmenovat CPU podle něj";
 
         /// <summary>Tlačítko editoru ve hře.</summary>
         public const string ButtonEditor = "Editor";
@@ -96,7 +96,33 @@ namespace PyCPU
         /// <summary>Tlačítko restartu v editoru.</summary>
         public const string EditorRestart = "Restart (smaže storage)";
         /// <summary>Zpráva po uložení.</summary>
-        public const string EditorSaved = "Uloženo a načteno. Pozastavené nebo zastavené CPU rozběhne Spustit.";
+        public const string EditorSaved = "Uloženo a načteno. Rozběhne ho Spustit.";
+        /// <summary>Záložky pravého sloupce editoru.</summary>
+        public static readonly string[] EditorTabs = { "Stav", "Knihovna", "Nápověda" };
+        /// <summary>Tlačítko kroku zpět.</summary>
+        public const string EditorUndo = "Zpět (Ctrl+Z)";
+        /// <summary>Zpráva po obnovení textu z minula.</summary>
+        public const string EditorRestored = "Obnoven rozepsaný text z minula, zatím neuložený. Vrátit změny ho zahodí.";
+        /// <summary>Zpráva po vložení z knihovny, {0} název.</summary>
+        public const string EditorInserted = "Vloženo z knihovny: {0}. Uložením se CPU podle něj přejmenuje, Ctrl+Z vrátí předchozí kód.";
+        /// <summary>Doplněk stavu, když je kód jen ke čtení.</summary>
+        public const string EditorLocked = " – kód je zamčený, pro úpravy dej Stop";
+        /// <summary>Totéž, když se text v okně liší od běžícího kódu.</summary>
+        public const string EditorLockedUnsaved = " – POZOR, běží uložený kód, ne text v okně. Pro úpravy dej Stop";
+        /// <summary>Tlačítko vložení u zamčeného kódu.</summary>
+        public const string LibraryInsertLocked = "Pro vložení dej nejdřív Stop";
+        /// <summary>Nadpis uložení do knihovny.</summary>
+        public const string LibrarySaveHeader = "Uložit kód z editoru pod názvem";
+        /// <summary>Tlačítko uložení, když název v knihovně už je.</summary>
+        public const string LibraryOverwrite = "Přepsat v knihovně";
+        /// <summary>Nadpis seznamu.</summary>
+        public const string LibraryListHeader = "Skripty v knihovně (kliknutím náhled)";
+        /// <summary>Tlačítko vložení do editoru.</summary>
+        public const string LibraryInsert = "Vložit do editoru (nahradí kód)";
+        /// <summary>Zpráva po uložení, {0} název.</summary>
+        public const string LibrarySaved = "Uloženo do knihovny: {0}";
+        /// <summary>Zpráva při chybě, {0} důvod.</summary>
+        public const string LibraryFailed = "Knihovna: {0}";
         /// <summary>Tlačítko spuštění.</summary>
         public const string EditorRun = "▶ Spustit";
         /// <summary>Tlačítko pauzy.</summary>

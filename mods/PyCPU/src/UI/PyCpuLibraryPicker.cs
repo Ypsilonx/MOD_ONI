@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using UnityEngine;
 
 namespace PyCPU
 {
     /// <summary>
     /// Výběr skriptu z knihovny v bočním panelu (hotový herní panel se seznamem voleb, NToggleSideScreen).
-    /// Volba přepíše skript CPU skriptem z knihovny (<see cref="PyCpu.LoadFromLibrary"/>), název CPU zůstane.
+    /// Volba nahradí skript CPU skriptem z knihovny a CPU podle něj přejmenuje (<see cref="PyCpu.LoadFromLibrary"/>).
     /// </summary>
     public class PyCpuLibraryPicker : KMonoBehaviour, INToggleSideScreenControl
     {
@@ -75,12 +73,8 @@ namespace PyCPU
             tooltips.Clear();
             try
             {
-                string folder = ScriptFiles.LibraryFolder();
-                if (!Directory.Exists(folder))
-                    return;
-                foreach (string path in Directory.GetFiles(folder, "*.py").OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+                foreach (string name in ScriptFiles.LibraryNames())
                 {
-                    string name = Path.GetFileNameWithoutExtension(path);
                     names.Add(name);
                     options.Add(new LocString(name));
                     tooltips.Add(new LocString(string.Format(ModStrings.LibraryOptionTooltip, name)));

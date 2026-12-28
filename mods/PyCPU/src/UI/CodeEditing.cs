@@ -65,6 +65,27 @@ namespace PyCPU
             return result.ToString();
         }
 
+        /// <summary>
+        /// Klávesa Enter: nový řádek se stejným odsazením, po dvojtečce o jednu úroveň větším. Nahradí výběr.
+        /// </summary>
+        /// <param name="text">Celý kód.</param>
+        /// <param name="cursor">Kurzor; vrací nový.</param>
+        /// <param name="anchor">Druhý konec výběru; vrací nový.</param>
+        /// <returns>Upravený kód.</returns>
+        public static string NewLine(string text, ref int cursor, ref int anchor)
+        {
+            int from = Math.Min(cursor, anchor);
+            int to = Math.Max(cursor, anchor);
+            int lineStart = from == 0 ? 0 : text.LastIndexOf('\n', from - 1) + 1;
+            string line = text.Substring(lineStart, from - lineStart);
+            string body = line.TrimStart(' ');
+            int indent = line.Length - body.Length;
+            if (!body.StartsWith("#") && body.TrimEnd().EndsWith(":"))
+                indent += IndentSize;
+            cursor = anchor = from + 1 + indent;
+            return text.Substring(0, from) + "\n" + new string(' ', indent) + text.Substring(to);
+        }
+
         /// <summary>Řádek v chybě Pythonu, např. <c>File "pumpa.py", line 12, in tick</c>.</summary>
         private static readonly Regex ErrorLinePattern = new Regex(@"^\s*File "".*"", line (\d+)", RegexOptions.Multiline | RegexOptions.RightToLeft);
 

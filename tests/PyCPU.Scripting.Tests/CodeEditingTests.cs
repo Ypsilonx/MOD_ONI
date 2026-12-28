@@ -93,13 +93,78 @@ namespace PyCPU.Scripting.Tests
             Assert.Equal(expected, value);
         }
 
+        /// <summary>Chrání: přejmenování CPU podle skriptu z knihovny, jehož vložení hráč vrátil zpět.</summary>
+        [Fact]
+        public void Draft_UndoneLibraryInsertDoesNotRename()
+        {
+            var draft = new ScriptDraft("moje");
+            draft.InsertFromLibrary("pumpa", "z knihovny");
+            Assert.Equal("pumpa", draft.NewName);
+            int cursor = 0, anchor = 0;
+            draft.Undo(false, ref cursor, ref anchor);
+            Assert.Null(draft.NewName);
+            Assert.Equal("moje", draft.Text);
+        }
+
+        /// <summary>Chrání: špatné odsazení po Enteru a ztrátu textu za kurzorem.</summary>
+        [Theory]
+        [InlineData("def f():", 8, 8, "def f():\n    ", 13)]
+        [InlineData("    a = 1", 9, 9, "    a = 1\n    ", 14)]
+        [InlineData("  # pozn:", 9, 9, "  # pozn:\n  ", 12)]
+        [InlineData("  abc", 3, 4, "  a\n  c", 6)]
+        [InlineData("", 0, 0, "\n", 1)]
+        public void NewLine_KeepsIndent(string text, int cursor, int anchor, string expected, int expectedCursor)
+        {
+            Assert.Equal(expected, CodeEditing.NewLine(text, ref cursor, ref anchor));
+            Assert.Equal(expectedCursor, cursor);
+            Assert.Equal(expectedCursor, anchor);
+        }
+
+        /// <summary>Chrání: Ctrl+Z, které vrátí jiný text; slovo je jeden krok a vrátit jde i zahození změn.</summary>
+        [Fact]
+        public void Undo_ReturnsWordsAndRevert()
+        {
+            var draft = new ScriptDraft("");
+            foreach (string text in new[] { "a", "ab", "ab ", "ab c", "ab cd" })
+                draft.Change(text, text.Length - 1, text.Length - 1);
+            draft.Revert();
+            Assert.Equal("", draft.Text);
+
+            int cursor = 0, anchor = 0;
+            Assert.True(draft.Undo(false, ref cursor, ref anchor));
+            Assert.Equal("ab cd", draft.Text);
+            Assert.True(draft.Undo(false, ref cursor, ref anchor));
+            Assert.Equal("ab", draft.Text);
+            Assert.Equal(2, cursor);
+            Assert.True(draft.Undo(true, ref cursor, ref anchor));
+            Assert.Equal("ab cd", draft.Text);
+            Assert.True(draft.Undo(false, ref cursor, ref anchor));
+            Assert.True(draft.Undo(false, ref cursor, ref anchor));
+            Assert.Equal("", draft.Text);
+            Assert.False(draft.Undo(false, ref cursor, ref anchor));
+        }
+
+        /// <summary>Chrání: tiché přepsání souboru změněného ve VS Code textem zachráněným z minulé hry.</summary>
+        [Fact]
+        public void Draft_RestoredOverChangedFileIsConflict()
+        {
+            var draft = new ScriptDraft("nové");
+            draft.Restore("rozepsané", fileChanged: true);
+            Assert.False(draft.Sync("nové"));
+            Assert.Equal("nové", draft.External);
+            Assert.Equal("rozepsané", draft.Text);
+            draft.Revert();
+            Assert.Equal("nové", draft.Text);
+            Assert.False(draft.IsDirty);
+        }
+
         /// <summary>Chrání: ztrátu rozepsaného textu, když se soubor změní ve VS Code, a falešný konflikt po uložení.</summary>
         [Fact]
         public void Draft_NeverLosesUnsavedText()
         {
             var draft = new ScriptDraft("a\r\n");
             Assert.True(draft.Sync("b"));   // nic rozepsaného: převzít
-            draft.Text = "moje";
+            draft.Change("moje");
             Assert.False(draft.Sync("c"));  // rozepsáno: jen ohlásit
             Assert.Equal("moje", draft.Text);
             Assert.Equal("c", draft.External);

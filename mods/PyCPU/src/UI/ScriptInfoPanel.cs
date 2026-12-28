@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PyCPU
 {
     /// <summary>
-    /// Pravý sloupec editoru: stav, chyba, živé IN/OUT s ručním zadáním vstupů, log a storage. Texty se skládají v <see cref="Refresh"/>
+    /// Záložka Stav v editoru: stav, chyba, živé IN/OUT s ručním zadáním vstupů, log a storage. Texty se skládají v <see cref="Refresh"/>
     /// několikrát za sekundu, ne při každém kreslení, a jen když je okno otevřené.
     /// </summary>
     internal sealed class ScriptInfoPanel
@@ -16,14 +16,8 @@ namespace PyCPU
         /// <summary>Delší storage se ve výpisu ořízne.</summary>
         private const int MaxStorageChars = 3000;
 
-        /// <summary>Začátek jmen políček s ručními vstupy (podle nich okno pozná, že se píše).</summary>
-        public const string FieldPrefix = "PyCpuIn";
-
         /// <summary>Šířka políčka ručního vstupu.</summary>
         private const float FieldWidth = 80f;
-
-        private static readonly Color HeaderColor = new Color(0.55f, 0.75f, 0.95f);
-        private static readonly Color ErrorColor = new Color(1f, 0.5f, 0.5f);
 
         /// <summary>Dvojice nadpis a obsah v pořadí zobrazení.</summary>
         private readonly List<KeyValuePair<string, string>> sections = new List<KeyValuePair<string, string>>();
@@ -36,9 +30,6 @@ namespace PyCPU
         private float nextStorage;
         private string storage = "";
         private Vector2 scroll;
-        private GUIStyle header;
-        private GUIStyle body;
-        private GUIStyle error;
 
         /// <summary>Vrátí CPU skutečné vstupy a vyprázdní políčka (zavření okna, jiné CPU).</summary>
         /// <param name="cpu">CPU, které se přestává upravovat; může být už zbourané.</param>
@@ -86,15 +77,15 @@ namespace PyCPU
         /// <summary>Přidá sekci.</summary>
         private void Add(string title, string text) => sections.Add(new KeyValuePair<string, string>(title, text));
 
-        /// <summary>Vykreslí sloupec.</summary>
+        /// <summary>Vykreslí záložku.</summary>
         /// <param name="cpu">Upravované CPU (ruční vstupy).</param>
-        /// <param name="width">Šířka sloupce v pixelech.</param>
-        /// <param name="font">Neproporcionální písmo editoru.</param>
-        public void Draw(PyCpu cpu, float width, Font font)
+        /// <param name="header">Styl nadpisů.</param>
+        /// <param name="body">Styl hodnot.</param>
+        /// <param name="error">Styl chyby skriptu.</param>
+        public void Draw(PyCpu cpu, GUIStyle header, GUIStyle body, GUIStyle error)
         {
-            EnsureStyles(font);
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Width(width));
-            DrawInputs(cpu);
+            scroll = GUILayout.BeginScrollView(scroll);
+            DrawInputs(cpu, header, body);
             foreach (KeyValuePair<string, string> section in sections)
             {
                 GUILayout.Label(section.Key, header);
@@ -104,7 +95,7 @@ namespace PyCPU
         }
 
         /// <summary>Vstupy: živá hodnota a políčko, kterým ji jde pro zkoušku přepsat.</summary>
-        private void DrawInputs(PyCpu cpu)
+        private void DrawInputs(PyCpu cpu, GUIStyle header, GUIStyle body)
         {
             GUILayout.Label(ModStrings.EditorInputs, header);
             for (int i = 0; i < fields.Length; i++)
@@ -115,24 +106,12 @@ namespace PyCPU
                 cpu.SetManualInput(i, value);
                 Color original = GUI.backgroundColor;
                 if (!valid)
-                    GUI.backgroundColor = ErrorColor;
-                GUI.SetNextControlName(FieldPrefix + i);
+                    GUI.backgroundColor = Color.red;
+                GUI.SetNextControlName(ScriptEditorWindow.ControlPrefix + "In" + i);
                 fields[i] = GUILayout.TextField(fields[i], GUILayout.Width(FieldWidth));
                 GUI.backgroundColor = original;
                 GUILayout.EndHorizontal();
             }
-        }
-
-        /// <summary>Vytvoří styly (jen uvnitř OnGUI). Bez richText: log a chyby můžou obsahovat znaky &lt; a &gt;.</summary>
-        private void EnsureStyles(Font font)
-        {
-            if (header != null)
-                return;
-            header = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, richText = false };
-            header.normal.textColor = HeaderColor;
-            body = new GUIStyle(GUI.skin.label) { font = font, fontSize = 13, wordWrap = true, richText = false };
-            error = new GUIStyle(body);
-            error.normal.textColor = ErrorColor;
         }
     }
 }

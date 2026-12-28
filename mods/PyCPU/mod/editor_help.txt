@@ -1,0 +1,70 @@
+KLÁVESY
+Ctrl+S       uložit
+Ctrl+Z       zpět
+Ctrl+Y       znovu
+Tab          odsadit (i označené řádky)
+Shift+Tab    ubrat odsazení
+Esc          zavřít editor
+Klik mimo okno vrátí klávesy hře.
+
+BĚH
+Stop      zastaví, kód jde upravit
+Spustit   uloží a rozběhne
+Pauza     zastaví na místě, kód je zamčený,
+          Spustit pokračuje dál
+Krok      provede jeden tick a stojí
+
+SKRIPT
+def start(io, storage):
+    # nepovinné, jednou při spuštění
+    storage["n"] = 0
+
+def tick(io, storage):
+    # povinné, 5x za sekundu
+    io.out[0] = io.inp[0]
+
+def stop(io, storage):
+    # nepovinné, při zastavení
+    pass
+
+CO MÁŠ K DISPOZICI
+io.inp[0..3]   vstupy IN0-IN3
+io.out[0..3]   výstupy OUT0-OUT3
+io.tick        počet ticků od start()
+io.sleep(n)    přeskočí n ticků
+io.log(...)    řádek do logu
+storage        data uložená v savu
+import jen math, cmath, itertools
+
+ČASTÉ OBRATY
+Jednou za sekundu:
+  if io.tick % 5 == 0:
+
+Zelená při vstupu nad 20:
+  io.out[0] = io.inp[0] > 20
+
+Přečíst bit 2 z ribbonu:
+  b = (io.inp[0] >> 2) & 1
+
+Zapnout bit 2 na ribbonu:
+  io.out[0] |= 1 << 2
+
+Vypnout bit 2 na ribbonu:
+  io.out[0] &= ~(1 << 2)
+
+Hystereze (zapnout pod 20, vypnout nad 80):
+  if io.inp[0] < 20:
+      io.out[0] = 1
+  elif io.inp[0] > 80:
+      io.out[0] = 0
+
+POZOR
+- Po načtení savu se start() nevolá. Co má
+  vydržet, patří do storage.
+- Nejvýš 10 000 kroků na jedno volání,
+  rekurze nejvýš 25 úrovní.
+- Budovy ze hry čtou z ribbonu jen 4 bity
+  (hodnoty 0-15).
+
+Podrobná nápověda je v souboru NAPOVEDA.md
+ve složce skriptů (tlačítko Upravit ve VS Code).

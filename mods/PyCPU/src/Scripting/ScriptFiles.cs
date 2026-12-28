@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace PyCPU
@@ -71,13 +73,39 @@ namespace PyCPU
 
         /// <summary>
         /// Knihovna skriptů sdílená všemi koloniemi: <c>Klei\OxygenNotIncluded\pycpu_library\</c>.
-        /// Skript z ní se do CPU nahraje výběrem v panelu (přepíše skript CPU, název CPU zůstane).
+        /// Skript z ní se do CPU nahraje výběrem v panelu nebo v editoru (nahradí skript CPU a CPU se podle něj přejmenuje).
         /// </summary>
         public static string LibraryFolder() => Path.Combine(Util.RootFolder(), "pycpu_library");
 
         /// <summary>Plná cesta ke skriptu v knihovně pro daný název budovy.</summary>
         public static string LibraryPathFor(string buildingName) =>
             Path.Combine(LibraryFolder(), SanitizeName(buildingName) + ".py");
+
+        /// <summary>Názvy skriptů v knihovně (bez .py) podle abecedy.</summary>
+        public static List<string> LibraryNames()
+        {
+            string folder = LibraryFolder();
+            if (!Directory.Exists(folder))
+                return new List<string>();
+            return Directory.GetFiles(folder, "*.py").Select(Path.GetFileNameWithoutExtension)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>Přečte skript z knihovny (konce řádků \n).</summary>
+        public static string ReadLibrary(string name) => File.ReadAllText(LibraryPathFor(name)).Replace("\r\n", "\n");
+
+        /// <summary>Uloží kód do knihovny; stejnojmenný skript předtím zkopíruje do jejího koše.</summary>
+        /// <param name="name">Název, neplatné znaky se nahradí.</param>
+        /// <param name="text">Kód.</param>
+        /// <returns>Skutečný název souboru bez .py.</returns>
+        public static string SaveToLibrary(string name, string text)
+        {
+            string path = LibraryPathFor(name);
+            Directory.CreateDirectory(LibraryFolder());
+            Backup(path);
+            File.WriteAllText(path, text, Utf8);
+            return Path.GetFileNameWithoutExtension(path);
+        }
 
         /// <summary>Plná cesta ke skriptu pro daný název budovy.</summary>
         public static string PathFor(string buildingName) => Path.Combine(Folder(), SanitizeName(buildingName) + ".py");

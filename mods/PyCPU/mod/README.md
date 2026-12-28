@@ -15,6 +15,19 @@ a řídicím vstupem **RUN** (uprostřed). Řídí ji skript v Pythonu (IronPyth
 Název budovy = název skriptu. Přejmenováním budovy se přejmenuje i soubor. Dvě CPU se stejným
 názvem sdílí jeden skript (každé má ale vlastní `storage`).
 
+## Editor ve hře
+
+Tlačítko **Editor** v panelu CPU otevře skript v okně přímo ve hře. Pracuje se stejným souborem jako VS Code.
+
+- **Spustit / Pauza / Krok / Stop** ovládají jen tohle CPU. Při pauze výstupy drží, Krok provede jeden `tick`,
+  Stop zavolá `stop()` a výstupy dá na 0 (`storage` zůstane). Pauza a Stop se ukládají do savu.
+- Kód jde měnit jen po **Stopu** nebo když CPU stojí na chybě. Při běhu a pauze je zamčený, takže v okně vidíš to, co běží.
+- Záložka **Stav**: živé hodnoty, log, chyba a `storage`. Do políčka u IN napiš ruční hodnotu (`5`, `0xFF`, `0b101`)
+  a vyzkoušíš skript bez senzorů; platí, dokud je editor otevřený.
+- Záložka **Knihovna**: uložení kódu, náhled a vložení skriptu do editoru. Po uložení se CPU přejmenuje podle vloženého
+  skriptu; když název už má jiné CPU, přidá se číslo (`pumpa_2`), aby skript nesdílela.
+- Neuložený text se průběžně zálohuje do `pycpu\_rozepsane\` a po dalším otevření editoru se vrátí.
+
 ## Skript
 
 ```python
@@ -71,6 +84,7 @@ přes `global` by proto chyběly: co má vydržet, patří do `storage`, konstan
 |---|---|
 | `save_files\<kolonie>\pycpu\*.py` | skripty CPU této kolonie |
 | `save_files\<kolonie>\pycpu\_smazane\` | skripty rozebraných CPU a zálohy před nahráním z knihovny |
+| `save_files\<kolonie>\pycpu\_rozepsane\` | neuložený text z editoru ve hře |
 | `Klei\OxygenNotIncluded\pycpu_library\*.py` | knihovna sdílená všemi koloniemi (tlačítko **Do knihovny**) |
 
 Skript je navíc uložený i v savu: když soubor zmizí, po načtení savu se obnoví.

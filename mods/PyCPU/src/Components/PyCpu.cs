@@ -394,15 +394,60 @@ namespace PyCPU
             OpenFile(announce: true);
         }
 
-        /// <summary>Uloží text z editoru ve hře do souboru a hned ho načte; funguje i při pauze.</summary>
+        /// <summary>
+        /// Smí se kód v editoru měnit? Jen když CPU stojí (Stop nebo chyba), aby hráč neupravoval něco jiného, než co běží.
+        /// </summary>
+        public bool IsEditable => halted || Error != null;
+
+        /// <summary>
+        /// Přejmenuje CPU (a tím i soubor skriptu) podle skriptu z knihovny. Když název používá jiné CPU, přidá číslo:
+        /// stejný název by znamenal sdílený skript a úprava jednoho by měnila i druhé.
+        /// </summary>
+        /// <param name="name">Název skriptu v knihovně.</param>
+        private void RenameTo(string name)
+        {
+            string unique = name;
+            for (int n = 2; IsUsedByOther(unique); n++)
+                unique = $"{name}_{n}";
+            if (unique == ScriptName)
+                return;
+            nameable.SetName(unique);
+            // Titulek otevřeného panelu budovy hra po SetName sama neobnoví.
+            if (DetailsScreen.Instance != null && DetailsScreen.Instance.target == gameObject)
+                DetailsScreen.Instance.OnRefreshData(null);
+        }
+
+        /// <summary>Používá skript s tímto názvem jiné CPU?</summary>
+        private bool IsUsedByOther(string name)
+        {
+            string path = ScriptFiles.PathFor(name);
+            bool isMine = string.Equals(ScriptPath, path, StringComparison.OrdinalIgnoreCase);
+            return UsersOf(path) > (isMine ? 1 : 0);
+        }
+
+        /// <summary>
+        /// Uloží text z editoru ve hře do souboru a hned ho načte; funguje i při pauze hry. CPU stojící na chybě
+        /// zůstane zastavené, rozběhne ho až Spustit.
+        /// </summary>
         /// <param name="text">Nový zdrojový kód.</param>
+        /// <param name="newName">Kód je z knihovny: přejmenovat CPU na tento název a původní skript dát do koše. Jinak null.</param>
         /// <returns>Chyba zápisu, nebo null. Chyby skriptu jsou v <see cref="Error"/>.</returns>
-        public string SaveSource(string text)
+        public string SaveSource(string text, string newName)
         {
             if (file == null)
                 return ModStrings.NoFile;
+            if (Error != null)
+            {
+                halted = true;
+                paused = false;
+            }
             try
             {
+                if (newName != null)
+                {
+                    ScriptFiles.Backup(file.Path);
+                    RenameTo(newName);
+                }
                 file.Write(text);
             }
             catch (Exception e)
@@ -486,8 +531,8 @@ namespace PyCPU
         }
 
         /// <summary>
-        /// Přepíše skript tohoto CPU (a všech, která ho sdílejí) skriptem z knihovny. Původní upravenou verzi
-        /// zazálohuje do koše. Název CPU se nemění.
+        /// Nahraje do CPU skript z knihovny a přejmenuje CPU podle něj. Původní upravenou verzi zazálohuje do koše;
+        /// CPU, která původní skript sdílela, si ho nechají.
         /// </summary>
         /// <param name="name">Název skriptu v knihovně (bez .py).</param>
         public void LoadFromLibrary(string name)
@@ -498,6 +543,7 @@ namespace PyCPU
             {
                 string text = File.ReadAllText(ScriptFiles.LibraryPathFor(name));
                 ScriptFiles.Backup(file.Path);
+                RenameTo(name);
                 file.Write(text);
                 Debug.Log($"{PyCpuMod.LogPrefix} {ScriptName}: načteno z knihovny ({name}.py)");
                 LoadScript(text, announce: false);
