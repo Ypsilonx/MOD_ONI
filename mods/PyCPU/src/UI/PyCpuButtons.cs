@@ -36,10 +36,26 @@ namespace PyCPU
         public bool SidescreenButtonInteractable() => true;
 
         /// <inheritdoc />
-        public int HorizontalGroupID() => ButtonRow;
+        public virtual int HorizontalGroupID() => ButtonRow;
 
         /// <inheritdoc />
         public int ButtonSideScreenSortOrder() => 20;
+    }
+
+    /// <summary>Tlačítko „Editor“ (okno ve hře), samo na celém řádku.</summary>
+    public class PyCpuEditorButton : PyCpuButton
+    {
+        /// <inheritdoc />
+        public override string SidescreenButtonText => ModStrings.ButtonEditor;
+
+        /// <inheritdoc />
+        public override string SidescreenButtonTooltip => ModStrings.ButtonEditorTooltip;
+
+        /// <inheritdoc />
+        public override int HorizontalGroupID() => -1;
+
+        /// <inheritdoc />
+        public override void OnSidescreenButtonPressed() => ScriptEditorWindow.Open(cpu);
     }
 
     /// <summary>Tlačítko „Upravit ve VS Code“.</summary>

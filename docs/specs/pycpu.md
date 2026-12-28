@@ -39,8 +39,11 @@ Analýza ONICPU (MIT, imengyu, poslední commit 2026-01):
      přejmenované CPU s kopií. Po rozebrání (a jen když skript nepoužívá jiné CPU) se nezměněná šablona smaže,
      upravený skript jde do `pycpu\_smazane\`. Číslování `pumpa_1`… zamítnuto: zrušilo by sdílení.
    - UI ve hře je malé: status itemy (stav, živé IN/OUT, tooltip s chybou a logem), plovoucí text po načtení,
-     tečky PROGRAM/ERROR a tlačítka výše (každé tlačítko = komponenta s `ISidescreenButtonControl`). Editor ve hře (jako ONICPU)
-     zamítnut: velký a křehký kus UI, psaní kódu v něm je nepohodlné.
+     tečky PROGRAM/ERROR a tlačítka výše (každé tlačítko = komponenta s `ISidescreenButtonControl`).
+   - Editor ve hře (rozhodnuto 2026-12-28, původně zamítnut jako křehké UI): IMGUI okno podle vzoru BuildAdvisoru,
+     VS Code zůstává. Pracuje se stejným `.py`; při změně souboru venku a neuloženém textu se zeptá, kterou verzi nechat.
+     Uložit a spustit (Ctrl+S) funguje i při pauze. Klávesy a myš drží patch `KInputController.QueueButtonEvent`.
+     Barvy kódu až podle zkušeností, bez krokování a breakpointů (zastavily by hru).
 4. **API skriptu:**
    ```python
    import math                  # povolené jen math, cmath, itertools

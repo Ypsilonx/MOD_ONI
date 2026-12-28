@@ -71,6 +71,19 @@ namespace PyCPU
         /// <summary>Tooltip volby v knihovně, {0} název skriptu.</summary>
         public const string LibraryOptionTooltip = "Přepsat skript tohoto CPU obsahem {0}.py z knihovny";
 
+        /// <summary>Tlačítko editoru ve hře.</summary>
+        public const string ButtonEditor = "Editor";
+        /// <summary>Tooltip tlačítka editoru ve hře.</summary>
+        public const string ButtonEditorTooltip = "Otevře skript v okně přímo ve hře.";
+        /// <summary>Titulek okna editoru, {0} název skriptu.</summary>
+        public const string EditorTitle = "PyCPU – {0}.py (zkušební verze, zatím neukládá)";
+        /// <summary>Spodní řádek editoru při psaní.</summary>
+        public const string EditorTyping = "Píšeš do editoru, klávesy nejdou do hry. Klik mimo okno = zpět do hry, Esc = zavřít.";
+        /// <summary>Spodní řádek editoru, když kurzor není v kódu.</summary>
+        public const string EditorIdle = "Klávesy ovládají hru. Kliknutím do kódu začneš psát, Esc = zavřít.";
+        /// <summary>Tlačítko zavření editoru.</summary>
+        public const string EditorClose = "Zavřít";
+
         /// <summary>Tlačítko otevření skriptu v editoru.</summary>
         public const string ButtonEdit = "Upravit ve VS Code";
         /// <summary>Tooltip tlačítka editoru.</summary>

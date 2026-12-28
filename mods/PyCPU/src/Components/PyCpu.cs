@@ -113,6 +113,9 @@ namespace PyCPU
         /// <summary>Plná cesta k souboru skriptu, null než se soubor poprvé připojí.</summary>
         public string ScriptPath => file?.Path;
 
+        /// <summary>Zdrojový kód, který je právě načtený (pro editor ve hře).</summary>
+        public string Source => source;
+
         /// <summary>Chyba skriptu nebo jeho načtení, null když je vše v pořádku.</summary>
         public string Error => hostError ?? script?.Error;
 

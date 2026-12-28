@@ -1,6 +1,6 @@
 # Stav projektu
 
-Aktualizováno: 2026-12-24
+Aktualizováno: 2026-12-28
 
 ## Cíl
 
@@ -37,13 +37,20 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 ## Rozpracováno
 
-- PyCPU podle `docs/plans/2026-10-29-pycpu.md`: zbývá task 6 (nezávislá revize kódu), pak 1.0.
+- PyCPU podle `docs/plans/2026-10-29-pycpu.md`: task 6 (revize kódu) hotový 2026-12-28, opravy nasazené,
+  rekurze a přejmenování ověřené ve hře 2026-12-28, pak 1.0. Opraveno: pád při rekurzi (limit 25 úrovní, `PythonBackend.MaxRecursion`) a storage
+  obsahujícím sám sebe, storage po chybě skriptu, staré výstupy po Restartu a úpravě, opakování po chybě souboru, data a nan/inf ve storage.
 - BuildAdvisor (rádce staveb podle stavu kolonie, plán `docs/plans/2026-11-08-buildadvisor.md`): okno (Ctrl+Shift+B, měnitelná velikost), materiály u budov a v postupu stavby (`{role}`), u každé úrovně nastavení budov a „Když to nefunguje“. 18 návodů v `mod/recipes/` (voda, toalety, parní místnost, kyslík, CO₂, odsolování, slimelung, elektřina, jídlo, chlazení, zdroje vody, morálka, chov zvířat, rafinace kovů, ropa a plast, uzávěry, výzkum, izolace), schémata s ikonami budov ze hry, fakta z kódu hry, čekají na ověření ve hře. Revize kódu 2026-11-08 hotová, opravy nasazené. Klik a kolečko nad oknem blokuje patch (ověřeno ve hře). Úrovně pro mody (Hermetic Airlocks, Airlock Door, Gigawatt Wire); úrovně s neznámou budovou (jiné DLC, chybějící mod) se skryjí. **Pozastaveno 2026-11-08** (uživatel zváží další využití). Nápady na pokračování: kategorie v seznamu návodů, předpočítání textů detailu (výkon, z revize), fáze 2 = most ke Claude Code (spec). Stav výzkumu u budov z modů nemusí sedět (mod nemusí zapsat TechItem). ❌ Fajfky u kroků zamítnuty uživatelem.
+
+- PyCPU editor ve hře (spec → Klíčová rozhodnutí 3), po krocích: (1) okno, psaní, blokování vstupu – ověřeno ve hře 2026-12-28,
+  neukládá; doplněno Tab / Shift+Tab a zavření na Esc, **čeká na ověření ve hře**; (2) ukládání, konflikt s VS Code, řádek chyby, živé IN/OUT, log, storage;
+  (3) odsazení po Enteru, Ctrl+Z, nápověda. Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
+  a žádná klávesa přitom neovlivní hru.
 
 ## Další krok
 
 1. Publikace na GitHub (repo `Ypsilonx/MOD_ONI`, release se zipy z `dist\`) – dělá uživatel.
-2. PyCPU task 6: nezávislá revize kódu. Varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
+2. PyCPU: dokončit editor ve hře (kroky 2 a 3), pak verze 1.0. Varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
 3. Ověřit mody ve hře na buildu 766861, pak projít Player.log. Kontrola po updatu hry: `tools/ModCheck` (hotovo 2026-12-24).
 4. Nástroj do `tools/`: filtr Player.log.
 
@@ -57,4 +64,6 @@ lokální kopie cizích modů…) jsou ve skillu `oni-mod` → Pasti. Tady jen p
   až nastane. ❌ Mod na opravu zamítnut: aktualizace modů proběhne při startu dřív, než by jeho kód běžel.
 - ❌ Limit kroků výjimkou z trace funkce: `try/except` ve skriptu ji spolkne a IronPython pak trace vypne
   (smyčka běží dál). Řešeno `Thread.CurrentThread.Abort` + `ResetAbort` v `PythonBackend.RunLimited`.
+- ❌ Limit rekurze 50 a víc: výjimka při rozbalování spotřebuje >10 kB zásobníku na úroveň a proces spadne (512 kB, .NET Framework).
+- PyCPU: limit kroků nehlídá dlouhé vestavěné operace (`sum(range(…))`), rozhodnuto jen popsat v nápovědě.
 - ❌ Reflexe na `Generator.wattageRating` / `animSpeed`: v Unity 6 verzi hry neexistují.

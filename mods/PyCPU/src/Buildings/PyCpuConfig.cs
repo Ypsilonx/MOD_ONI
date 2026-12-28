@@ -90,6 +90,7 @@ namespace PyCPU
         {
             go.AddOrGet<UserNameable>();
             go.AddOrGet<PyCpu>();
+            go.AddOrGet<PyCpuEditorButton>();
             go.AddOrGet<PyCpuEditButton>();
             go.AddOrGet<PyCpuRestartButton>();
             go.AddOrGet<PyCpuLibraryButton>();
