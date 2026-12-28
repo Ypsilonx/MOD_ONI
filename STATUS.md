@@ -29,16 +29,17 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 - Příprava na GitHub (2026-11-02): MIT licence, README s badges, lokální cesty v `Directory.Build.user.props`,
   historie přepsaná bez cest (filter-repo), `tools/package.ps1` → zipy. PyCPU vydáno jako 0.9.0 (pre-release).
+- PyCPU 1.0.0 připraveno 2026-12-28 (editor ve hře, vlastní skript pro každé CPU): `dist\PyCPU-1.0.0.zip`.
 
 - Kompatibilita s buildem 766861 (hra 2026-12-09, poslední spuštění bylo na 744825) ověřena **staticky** 2026-12-24:
-  build bez chyb a varování, testy 34 + 23, reference, cíle patchů a textová ID sedí. **Ve hře zatím neověřeno.**
+  build bez chyb a varování, testy 34 + 23, reference, cíle patchů a textová ID sedí. Ve hře 2026-12-28: všechny tři mody se načtou, `Player.log` bez výjimek.
   Rizika do budoucna: hra přechází z YamlDotNet na VYaml (BuildAdvisor.Core používá YamlDotNet ze hry),
   `Thread.Abort` v PyCPU nefunguje na CoreCLR (kdyby na něj Unity/Klei přešly).
 
 ## Rozpracováno
 
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: task 6 (revize kódu) hotový 2026-12-28, opravy nasazené,
-  rekurze a přejmenování ověřené ve hře 2026-12-28, pak 1.0. Opraveno: pád při rekurzi (limit 25 úrovní, `PythonBackend.MaxRecursion`) a storage
+  rekurze a přejmenování ověřené ve hře 2026-12-28. Opraveno: pád při rekurzi (limit 25 úrovní, `PythonBackend.MaxRecursion`) a storage
   obsahujícím sám sebe, storage po chybě skriptu, staré výstupy po Restartu a úpravě, opakování po chybě souboru, data a nan/inf ve storage.
 - BuildAdvisor (rádce staveb podle stavu kolonie, plán `docs/plans/2026-11-08-buildadvisor.md`): okno (Ctrl+Shift+B, měnitelná velikost), materiály u budov a v postupu stavby (`{role}`), u každé úrovně nastavení budov a „Když to nefunguje“. 18 návodů v `mod/recipes/` (voda, toalety, parní místnost, kyslík, CO₂, odsolování, slimelung, elektřina, jídlo, chlazení, zdroje vody, morálka, chov zvířat, rafinace kovů, ropa a plast, uzávěry, výzkum, izolace), schémata s ikonami budov ze hry, fakta z kódu hry, čekají na ověření ve hře. Revize kódu 2026-11-08 hotová, opravy nasazené. Klik a kolečko nad oknem blokuje patch (ověřeno ve hře). Úrovně pro mody (Hermetic Airlocks, Airlock Door, Gigawatt Wire); úrovně s neznámou budovou (jiné DLC, chybějící mod) se skryjí. **Pozastaveno 2026-11-08** (uživatel zváží další využití). Nápady na pokračování: kategorie v seznamu návodů, předpočítání textů detailu (výkon, z revize), fáze 2 = most ke Claude Code (spec). Stav výzkumu u budov z modů nemusí sedět (mod nemusí zapsat TechItem). ❌ Fajfky u kroků zamítnuty uživatelem.
 
@@ -48,17 +49,17 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
   (2b) Spustit / Pauza / Krok po ticích / Stop a ruční hodnoty vstupů – ověřeno ve hře;
   (3) odsazení po Enteru, Ctrl+Z, záložky Knihovna a Nápověda, záchrana neuloženého textu (`pycpu\_rozepsane`), Esc při psaní,
   zámek kódu mimo Stop/chybu, přejmenování CPU podle skriptu z knihovny –
-  ověřeno ve hře 2026-12-28. Revize kódu editoru hotová 2026-12-28, opravy nasazené, **čekají na ověření ve hře**. Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
+  ověřeno ve hře 2026-12-28. Revize kódu editoru hotová 2026-12-28, opravy ověřené ve hře 2026-12-28 (uložení do knihovny v tom běhu nemá v souborech stopu). Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
   a žádná klávesa přitom neovlivní hru.
 
 - PyCPU sdílení skriptů zrušeno 2026-12-28 (každé CPU má vlastní, obsazený název dostane číslo, starý save se rozdělí při
-  načtení): nasazeno, **čeká na ověření ve hře**.
+  načtení): ověřeno ve hře 2026-12-28, jen rozdělení starého savu při načtení v logu nemá stopu (nejspíš nenastalo).
 
 ## Další krok
 
-1. Publikace na GitHub (repo `Ypsilonx/MOD_ONI`, release se zipy z `dist\`) – dělá uživatel.
-2. PyCPU: ověřit ve hře opravy z revize editoru a zrušené sdílení, pak verze 1.0. Varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
-3. Ověřit mody ve hře na buildu 766861, pak projít Player.log. Kontrola po updatu hry: `tools/ModCheck` (hotovo 2026-12-24).
+1. Push na GitHub a release PyCPU 1.0.0 se zipem z `dist\` – dělá uživatel.
+2. PyCPU: varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
+3. Po updatu hry spustit `tools/ModCheck` (uložená verze pro porovnání: 766861).
 4. Nástroj do `tools/`: filtr Player.log.
 
 ## Otevřené otázky / slepé uličky

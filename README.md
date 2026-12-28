@@ -14,7 +14,7 @@ Fungují v základní hře i v DLC Spaced Out. Texty ve hře jsou česky.
 
 | Mod | Verze | Co dělá |
 |---|---|---|
-| [**PyCPU**](#pycpu) | 0.9.0 (pre-release) | automatizační budova řízená vlastním skriptem v Pythonu |
+| [**PyCPU**](#pycpu) | 1.0.0 | automatizační budova řízená vlastním skriptem v Pythonu |
 | [**Infinite Generator**](#infinite-generator) | 1.2.0 | generátor elektřiny bez vstupů s nastavitelným výkonem |
 
 ---
@@ -32,9 +32,12 @@ def tick(io, storage):
         io.out[0] = 1 - io.out[0]
 ```
 
+- **Editor přímo ve hře** (tlačítko **Editor**): barvy kódu, označený řádek s chybou, živé hodnoty vstupů a výstupů,
+  spuštění, pauza, krok po ticích a stop, ruční hodnoty vstupů na vyzkoušení bez senzorů.
 - **Skripty jsou obyčejné `.py` soubory** vedle savu (`save_files\<kolonie>\pycpu\<název budovy>.py`).
   Tlačítko **Upravit ve VS Code** otevře skript v editoru (VS Code, jinak výchozí program pro `.py`).
   Po uložení se skript do 1 s načte znovu, hru není třeba restartovat.
+  Každé CPU má vlastní skript.
 - **`storage`**: slovník, který se ukládá do savu (čítače, stavy automatů…).
 - **Knihovna skriptů** sdílená mezi koloniemi a tři ukázkové skripty (blikač, čítač, práce s piny).
 - **Sandbox**: skript nemá přístup k souborům, `os`, `sys` ani .NET. Nekonečnou smyčku zastaví
@@ -43,7 +46,6 @@ def tick(io, storage):
 Kompletní nápověda (API `io`, signály a ribbony, omezení) je v [mods/PyCPU/mod/README.md](mods/PyCPU/mod/README.md).
 Ve hře se kopíruje jako `NAPOVEDA.md` vedle skriptů. Návrh modu: [docs/specs/pycpu.md](docs/specs/pycpu.md).
 
-> **Stav 0.9:** všechny funkce jsou ověřené ve hře, verze 1.0 vyjde po revizi kódu.
 > Chyby a nápady prosím hlaste v [Issues](https://github.com/Ypsilonx/MOD_ONI/issues).
 
 ## Infinite Generator
