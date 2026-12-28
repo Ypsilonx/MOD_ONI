@@ -75,6 +75,24 @@ namespace PyCPU.Scripting.Tests
             Assert.Equal("x x s č", Words(CodeKind.Variable));
         }
 
+        /// <summary>Chrání: jinou hodnotu ručního vstupu, než hráč napsal, a pád na rozepsaném čísle.</summary>
+        [Theory]
+        [InlineData("", true, null)]
+        [InlineData(" 12 ", true, 12)]
+        [InlineData("-1", true, -1)]
+        [InlineData("4294967295", true, -1)]
+        [InlineData("0xFF", true, 255)]
+        [InlineData("0b101", true, 5)]
+        [InlineData("0x", false, null)]
+        [InlineData("0b12", false, null)]
+        [InlineData("4294967296", false, null)]
+        [InlineData("1.5", false, null)]
+        public void PinValue_ParsesManualInput(string text, bool valid, int? expected)
+        {
+            Assert.Equal(valid, PinValue.TryParse(text, out int? value));
+            Assert.Equal(expected, value);
+        }
+
         /// <summary>Chrání: ztrátu rozepsaného textu, když se soubor změní ve VS Code, a falešný konflikt po uložení.</summary>
         [Fact]
         public void Draft_NeverLosesUnsavedText()

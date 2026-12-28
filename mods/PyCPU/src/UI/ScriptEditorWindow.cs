@@ -31,6 +31,7 @@ namespace PyCPU
         private const string CodeControl = "PyCpuCode";
         private const float MinWindowWidth = 750f;
         private const float MinWindowHeight = 250f;
+        private const float RunButtonWidth = 90f;
         private const float ResizeHandleSize = 20f;
         private const float TitleBarHeight = 24f;
 
@@ -64,8 +65,11 @@ namespace PyCPU
         private Vector2 viewSize;
         private bool resizing;
 
-        /// <summary>Kurzor je v kódu, klávesy patří editoru.</summary>
+        /// <summary>Kurzor je v kódu nebo v políčku ručního vstupu, klávesy patří editoru.</summary>
         private bool typing;
+
+        /// <summary>Kurzor je přímo v kódu.</summary>
+        private bool inCode;
 
         /// <summary>
         /// Snímek, ve kterém se okno zavřelo. Do jeho konce se Esc ještě blokuje: jinak by tentýž stisk,
@@ -117,6 +121,7 @@ namespace PyCPU
             float height = Mathf.Min(WindowHeight, Screen.height);
             windowRect = new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height);
             shield = new ClickShield(transform);
+            info.ClearManualInputs(null);
         }
 
         /// <summary>Načte skript CPU a zobrazí okno. Rozepsaný text každého CPU zůstává.</summary>
@@ -126,6 +131,7 @@ namespace PyCPU
             {
                 if (cpu != null && draft.IsDirty)
                     otherDrafts[cpu] = draft;
+                info.ClearManualInputs(cpu);
                 cpu = target;
                 if (!otherDrafts.TryGetValue(target, out draft))
                     draft = new ScriptDraft(target.Source);
@@ -164,7 +170,7 @@ namespace PyCPU
             bool clicked = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
             if (typing && clicked && !BlocksMouse)
             {
-                typing = false;
+                typing = inCode = false;
                 releaseFocus = true;
             }
         }
@@ -193,15 +199,16 @@ namespace PyCPU
             lastCursor = -1;
         }
 
-        /// <summary>Uloží skript do souboru a spustí ho. Když se soubor mezitím změnil jinde, nejdřív se zeptá.</summary>
-        private void Save()
+        /// <summary>Uloží skript do souboru a načte ho. Když se soubor mezitím změnil jinde, nejdřív se zeptá.</summary>
+        /// <returns>True, když je uloženo.</returns>
+        private bool Save()
         {
             // Při pauze hra soubor nehlídá, proto se před přepsáním porovná přímo s diskem.
             string onDisk = cpu.ReadFile();
             if (onDisk != null && draft.Sync(onDisk))
                 TextReplaced();
             if (draft.External != null)
-                return;
+                return false;
             string error = cpu.SaveSource(draft.Text);
             message = error == null ? ModStrings.EditorSaved : string.Format(ModStrings.EditorSaveFailed, error);
             if (error == null)
@@ -209,6 +216,22 @@ namespace PyCPU
                 draft.MarkSaved();
                 info.Invalidate();
             }
+            return error == null;
+        }
+
+        /// <summary>
+        /// Spustit a Krok pracují s tím, co je v editoru: rozepsaný text nejdřív uloží. Uložení zároveň znovu
+        /// rozběhne skript zastavený chybou.
+        /// </summary>
+        /// <param name="action">Co s CPU udělat, když je uloženo.</param>
+        private void SaveAnd(System.Action action)
+        {
+            if ((draft.IsDirty || cpu.Error != null) && !Save())
+                return;
+            action();
+            message = SpeedControlScreen.Instance != null && SpeedControlScreen.Instance.IsPaused
+                ? ModStrings.EditorGamePaused : null;
+            info.Invalidate();
         }
 
         /// <summary>Konflikt: nechat text z editoru. Verze ze souboru jde do koše, aby se neztratila.</summary>
@@ -227,7 +250,8 @@ namespace PyCPU
         /// <summary>Zavřené okno nesmí dál blokovat vstup do hry.</summary>
         private void OnDisable()
         {
-            typing = false;
+            typing = inCode = false;
+            info.ClearManualInputs(cpu);
             closedFrame = Time.frameCount;
             resizing = false;
             shield.Hide();
@@ -277,9 +301,10 @@ namespace PyCPU
 
             if (draft.External != null)
                 DrawConflict();
+            DrawRunControls();
             GUILayout.BeginHorizontal();
             DrawCode();
-            info.Draw(InfoWidth, font);
+            info.Draw(cpu, InfoWidth, font);
             GUILayout.EndHorizontal();
             GUILayout.Label(message ?? (typing ? ModStrings.EditorTyping : ModStrings.EditorIdle));
             DrawButtons();
@@ -288,7 +313,33 @@ namespace PyCPU
             GUI.DragWindow(new Rect(0, 0, windowRect.width, TitleBarHeight));
 
             if (ev.type == EventType.Repaint)
-                typing = GUI.GetNameOfFocusedControl() == CodeControl;
+            {
+                string focused = GUI.GetNameOfFocusedControl();
+                inCode = focused == CodeControl;
+                typing = inCode || focused.StartsWith(ScriptInfoPanel.FieldPrefix);
+            }
+        }
+
+        /// <summary>Horní řada: spuštění, pauza, krok po ticích a zastavení tohoto CPU.</summary>
+        private void DrawRunControls()
+        {
+            PyCpuState state = cpu.State;
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(ModStrings.EditorRun, GUILayout.Width(RunButtonWidth)))
+                pending = () => SaveAnd(cpu.Run);
+            GUI.enabled = state == PyCpuState.Running || state == PyCpuState.Sleeping;
+            if (GUILayout.Button(ModStrings.EditorPause, GUILayout.Width(RunButtonWidth)))
+                pending = cpu.Pause;
+            GUI.enabled = true;
+            if (GUILayout.Button(ModStrings.EditorStep, GUILayout.Width(RunButtonWidth)))
+                pending = () => SaveAnd(cpu.Step);
+            GUI.enabled = state != PyCpuState.Halted;
+            if (GUILayout.Button(ModStrings.EditorStop, GUILayout.Width(RunButtonWidth)))
+                pending = cpu.Halt;
+            GUI.enabled = true;
+            GUILayout.Space(10);
+            GUILayout.Label(PyCpuStatusItems.StatusText(cpu));
+            GUILayout.EndHorizontal();
         }
 
         /// <summary>Dotaz, kterou verzi nechat, když se soubor změnil jinde a v editoru je neuložený text.</summary>
@@ -308,7 +359,7 @@ namespace PyCPU
         {
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(ModStrings.EditorSave))
-                pending = Save;
+                pending = () => Save();
             GUI.enabled = draft.IsDirty;
             if (GUILayout.Button(ModStrings.EditorRevert))
                 pending = () => { draft.Revert(); TextReplaced(); };
@@ -329,11 +380,13 @@ namespace PyCPU
         {
             if (ev.control && ev.keyCode == KeyCode.S)
             {
-                pending = Save;
+                pending = () => Save();
                 ev.Use();
                 return;
             }
             message = null;
+            if (!inCode)
+                return;
             // Jeden stisk Tab přijde jako dvě události (klávesa a znak); znak se jen zahodí.
             if (ev.keyCode != KeyCode.Tab && ev.character != '\t')
                 return;
@@ -368,7 +421,7 @@ namespace PyCPU
             GUI.SetNextControlName(CodeControl);
             // Pole je vždy velké jako celý kód, posouvá ho ScrollView. Vlastní posun si ale IMGUI při úpravě textu
             // z HandleKey spočítá podle rozměru 1×1 (tak pole vypadá v události Layout) a kód by poskočil.
-            if (typing)
+            if (inCode)
                 CurrentTextEditor().scrollOffset = Vector2.zero;
             draft.Text = GUI.TextArea(area, draft.Text, codeStyle);
             if (Event.current.type == EventType.Repaint)
@@ -414,7 +467,7 @@ namespace PyCPU
         /// <param name="content">Text pole.</param>
         private void FollowCursor(Rect area, GUIContent content)
         {
-            if (!typing)
+            if (!inCode)
                 return;
             int cursor = CurrentTextEditor().cursorIndex;
             if (cursor == lastCursor || viewSize.y <= 0)

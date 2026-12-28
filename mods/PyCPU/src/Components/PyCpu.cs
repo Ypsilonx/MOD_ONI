@@ -16,6 +16,10 @@ namespace PyCPU
         Sleeping,
         /// <summary>RUN je červený.</summary>
         Stopped,
+        /// <summary>Pozastaveno v editoru: tick se nevolá, výstupy drží poslední hodnotu.</summary>
+        Paused,
+        /// <summary>Zastaveno tlačítkem Stop v editoru; výstupy jsou 0.</summary>
+        Halted,
         /// <summary>Chyba skriptu nebo jeho načtení; výstupy jsou 0.</summary>
         Error,
     }
@@ -86,6 +90,20 @@ namespace PyCPU
         [Serialize]
         private int tickCount;
 
+        /// <summary>Pauza z editoru (v savu, aby se CPU po načtení samo nerozběhlo).</summary>
+        [Serialize]
+        private bool paused;
+
+        /// <summary>Stop z editoru.</summary>
+        [Serialize]
+        private bool halted;
+
+        /// <summary>Při pauze provést jeden tick.</summary>
+        private bool stepRequested;
+
+        /// <summary>Ruční hodnoty vstupů z editoru; null = skutečný signál. Do savu nejdou.</summary>
+        private readonly int?[] manualInputs = new int?[PyCpuConfig.PinCount];
+
         private readonly int[] inputs = new int[PyCpuConfig.PinCount];
         private readonly int[] outputs = new int[PyCpuConfig.PinCount];
         private IScriptInstance script;
@@ -131,10 +149,15 @@ namespace PyCPU
         /// <summary>Kolik ticků ještě skript spí po <c>io.sleep(n)</c>.</summary>
         public int SleepLeft => sleepLeft;
 
+        /// <summary>Hodnota <c>io.tick</c> posledního ticku.</summary>
+        public int TickCount => tickCount;
+
         /// <summary>Aktuální stav pro zobrazení ve hře.</summary>
         public PyCpuState State =>
             Error != null ? PyCpuState.Error
             : !IsRunning ? PyCpuState.Stopped
+            : halted ? PyCpuState.Halted
+            : paused ? PyCpuState.Paused
             : sleepLeft > 0 ? PyCpuState.Sleeping
             : PyCpuState.Running;
 
@@ -270,29 +293,65 @@ namespace PyCPU
             }
 
             for (int i = 0; i < PyCpuConfig.PinCount; i++)
-                inputs[i] = ports.GetInputValue(PyCpuConfig.InputPortIds[i]);
+                inputs[i] = manualInputs[i] ?? ports.GetInputValue(PyCpuConfig.InputPortIds[i]);
 
-            bool running = IsRunning;
+            bool running = IsRunning && !halted;
             if (Error == null)
             {
-                if (running)
+                if (!running)
+                    StopScript();
+                else if (!paused || stepRequested)
                     RunTick();
-                else if (started)
-                {
-                    started = false;
-                    sleepLeft = 0;
-                    script.Stop(inputs, outputs);
-                    ClearOutputs();
-                }
                 ReportError();
             }
+            stepRequested = false;
 
             // Zastavené nebo chybné CPU drží výstupy na 0 (bezpečný stav).
             bool active = running && Error == null;
             for (int i = 0; i < PyCpuConfig.PinCount; i++)
                 SetOutput(i, active ? outputs[i] : 0);
-            UpdateVisuals(active);
+            UpdateVisuals(active && !paused);
         }
+
+        /// <summary>Zavolá stop(), pokud skript běžel; další spuštění začne od start().</summary>
+        private void StopScript()
+        {
+            if (!started || Error != null)
+                return;
+            started = false;
+            sleepLeft = 0;
+            script.Stop(inputs, outputs);
+            ClearOutputs();
+        }
+
+        /// <summary>Editor: spustí CPU, po pauze naváže, po Stop začne od start().</summary>
+        public void Run() => paused = halted = false;
+
+        /// <summary>Editor: přestane volat tick(), výstupy drží.</summary>
+        public void Pause() => paused = true;
+
+        /// <summary>Editor: provede jeden tick (hned, jak hra běží) a zůstane pozastavené.</summary>
+        public void Step()
+        {
+            halted = false;
+            paused = true;
+            stepRequested = true;
+        }
+
+        /// <summary>Editor: zavolá stop() a výstupy dá na 0; storage zůstane.</summary>
+        public void Halt()
+        {
+            // Hned, ne až v dalším ticku: Spustit hned po Stop by jinak stop() i start() přeskočilo.
+            StopScript();
+            ReportError();
+            halted = true;
+            paused = false;
+        }
+
+        /// <summary>Editor: nahradí vstup ruční hodnotou.</summary>
+        /// <param name="index">Číslo vstupu.</param>
+        /// <param name="value">Hodnota, null = zase skutečný signál.</param>
+        public void SetManualInput(int index, int? value) => manualInputs[index] = value;
 
         /// <summary>
         /// Jeden tick běžícího CPU: případně start(), pak tick(), pokud skript zrovna nespí.

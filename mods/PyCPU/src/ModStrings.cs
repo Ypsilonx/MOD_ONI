@@ -24,6 +24,10 @@ namespace PyCPU
         public const string StateSleeping = "čeká (io.sleep, ještě {0} ticků)";
         /// <summary>Stav: RUN je červený.</summary>
         public const string StateStopped = "zastaven (RUN červený)";
+        /// <summary>Stav: pauza z editoru.</summary>
+        public const string StatePaused = "pozastaven v editoru, výstupy drží";
+        /// <summary>Stav: Stop z editoru.</summary>
+        public const string StateHalted = "zastaven v editoru (Stop)";
         /// <summary>Stav: chyba skriptu.</summary>
         public const string StateError = "CHYBA";
         /// <summary>Nadpis logu v tooltipu.</summary>
@@ -80,19 +84,31 @@ namespace PyCPU
         /// <summary>Doplněk titulku u rozepsaného textu.</summary>
         public const string EditorUnsaved = " (neuloženo)";
         /// <summary>Spodní řádek editoru při psaní.</summary>
-        public const string EditorTyping = "Píšeš do editoru, klávesy nejdou do hry. Ctrl+S = uložit a spustit, klik mimo okno = zpět do hry, Esc = zavřít.";
+        public const string EditorTyping = "Píšeš do editoru, klávesy nejdou do hry. Ctrl+S = uložit, klik mimo okno = zpět do hry, Esc = zavřít.";
         /// <summary>Spodní řádek editoru, když kurzor není v kódu.</summary>
         public const string EditorIdle = "Klávesy ovládají hru. Kliknutím do kódu začneš psát, Esc = zavřít.";
         /// <summary>Tlačítko zavření editoru.</summary>
         public const string EditorClose = "Zavřít";
         /// <summary>Tlačítko uložení.</summary>
-        public const string EditorSave = "Uložit a spustit (Ctrl+S)";
+        public const string EditorSave = "Uložit (Ctrl+S)";
         /// <summary>Tlačítko zahození neuložených změn.</summary>
         public const string EditorRevert = "Vrátit změny";
         /// <summary>Tlačítko restartu v editoru.</summary>
         public const string EditorRestart = "Restart (smaže storage)";
         /// <summary>Zpráva po uložení.</summary>
-        public const string EditorSaved = "Uloženo. Skript běží, jakmile není pauza a RUN není červený.";
+        public const string EditorSaved = "Uloženo a načteno. Pozastavené nebo zastavené CPU rozběhne Spustit.";
+        /// <summary>Tlačítko spuštění.</summary>
+        public const string EditorRun = "▶ Spustit";
+        /// <summary>Tlačítko pauzy.</summary>
+        public const string EditorPause = "Pauza";
+        /// <summary>Tlačítko jednoho ticku.</summary>
+        public const string EditorStep = "Krok";
+        /// <summary>Tlačítko zastavení.</summary>
+        public const string EditorStop = "■ Stop";
+        /// <summary>Zpráva, když se má něco spustit při pauze hry.</summary>
+        public const string EditorGamePaused = "Hra je pozastavená, provede se po jejím spuštění.";
+        /// <summary>Číslo posledního ticku, {0} hodnota.</summary>
+        public const string EditorTick = "io.tick = {0}";
         /// <summary>Zpráva při chybě zápisu, {0} důvod.</summary>
         public const string EditorSaveFailed = "Nejde uložit: {0}";
         /// <summary>Důvod, proč nejde uložit: CPU nemá připojený soubor.</summary>
@@ -108,7 +124,7 @@ namespace PyCPU
         /// <summary>Nadpisy pravého sloupce editoru.</summary>
         public const string EditorState = "Stav";
         /// <summary>Nadpis vstupů.</summary>
-        public const string EditorInputs = "Vstupy";
+        public const string EditorInputs = "Vstupy (do políčka ruční hodnota, prázdné = ze hry)";
         /// <summary>Nadpis výstupů.</summary>
         public const string EditorOutputs = "Výstupy";
         /// <summary>Nadpis storage.</summary>

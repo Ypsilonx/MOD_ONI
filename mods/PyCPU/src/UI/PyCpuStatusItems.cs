@@ -63,6 +63,10 @@ namespace PyCPU
                     return ModStrings.StateError;
                 case PyCpuState.Stopped:
                     return ModStrings.StateStopped;
+                case PyCpuState.Paused:
+                    return ModStrings.StatePaused;
+                case PyCpuState.Halted:
+                    return ModStrings.StateHalted;
                 case PyCpuState.Sleeping:
                     return string.Format(ModStrings.StateSleeping, cpu.SleepLeft);
                 default:
@@ -104,12 +108,15 @@ namespace PyCPU
             var sb = new StringBuilder();
             for (int i = 0; i < PyCpuConfig.PinCount; i++)
             {
-                int v = value(i);
                 if (i > 0)
                     sb.Append('\n');
-                sb.Append($"{prefix}{i} = {v}   0x{v:X}   0b{Convert.ToString(v, 2)}");
+                sb.Append(PinText(prefix, i, value(i)));
             }
             return sb.ToString();
         }
+
+        /// <summary>Hodnota jednoho pinu dekadicky, hexadecimálně a binárně.</summary>
+        internal static string PinText(string prefix, int index, int v) =>
+            $"{prefix}{index} = {v}   0x{v:X}   0b{Convert.ToString(v, 2)}";
     }
 }

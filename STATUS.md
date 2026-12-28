@@ -46,6 +46,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
   doplněno Tab / Shift+Tab a zavření na Esc; (2) ukládání, konflikt s VS Code, řádek chyby, živé IN/OUT, log, storage – napsáno 2026-12-28,
   ověřeno ve hře; oprava poskakování po Tab a barvy kódu jako ve VS Code
   **čekají na ověření ve hře**;
+  (2b) Spustit / Pauza / Krok po ticích / Stop a ruční hodnoty vstupů – napsáno 2026-12-28, **čeká na ověření ve hře**;
   (3) odsazení po Enteru, Ctrl+Z, nápověda. Hotovo, až jde ve hře napsat, uložit a opravit skript bez VS Code
   a žádná klávesa přitom neovlivní hru.
 
