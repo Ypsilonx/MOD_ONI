@@ -13,9 +13,12 @@ namespace InfiniteGenerator
         public static void Prefix()
         {
             ModStrings.Register();
-            // Podkategorie "generators" (jako DevGenerator); bez ní hra v logu hlásí
-            // "has not been added to plan screen subcategory organization".
-            ModUtil.AddBuildingToPlanScreen("Power", InfiniteGeneratorConfig.ID, "generators");
+            // Podkategorie "generators" jako DevGenerator.
+            const string subcategory = "generators";
+            ModUtil.AddBuildingToPlanScreen("Power", InfiniteGeneratorConfig.ID, subcategory);
+            // AddBuildingToPlanScreen tenhle slovník nedoplní; tlačítko v menu z něj bere název podkategorie
+            // a bez záznamu hlásí "has not been added to plan screen subcategory organization".
+            TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[InfiniteGeneratorConfig.ID] = subcategory;
         }
     }
 }

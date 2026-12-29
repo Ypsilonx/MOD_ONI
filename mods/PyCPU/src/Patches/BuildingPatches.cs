@@ -10,7 +10,11 @@ namespace PyCPU
         public static void Prefix()
         {
             ModStrings.Register();
-            ModUtil.AddBuildingToPlanScreen("Automation", PyCpuConfig.ID, "logicgates");
+            const string subcategory = "logicgates";
+            ModUtil.AddBuildingToPlanScreen("Automation", PyCpuConfig.ID, subcategory);
+            // AddBuildingToPlanScreen tenhle slovník nedoplní; tlačítko v menu z něj bere název podkategorie
+            // a bez záznamu hlásí "has not been added to plan screen subcategory organization".
+            TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[PyCpuConfig.ID] = subcategory;
         }
     }
 
