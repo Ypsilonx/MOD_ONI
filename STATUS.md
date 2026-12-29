@@ -40,12 +40,12 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 ## Rozpracováno
 
 - **OniBridge** (most hra ⇄ Claude Code přes MCP, spec `docs/specs/onibridge.md`, plán `docs/plans/2026-12-29-onibridge.md`):
-  tasky 1 až 5 fungují nad živou hrou 2026-12-29: stav hry, plán stavby po krocích (uložení i obnovení po načtení, první
-  plán postavený uživatelem), čtení kolonie, zásahy na povolení (`src/Actions/`), mapa a budovy (popis základny potvrzen).
-  Neověřené: `set_schedule`, přežití zásahů po uložení a načtení, tlačítko „Žádný plán“, červené kolize, klik na panel,
-  automatizace v mapě a skryté kulisy ruin (nasadí se po vypnutí hry).
-  Task 6 (sítě a snímek obrazovky: `networks`, `screenshot`) funguje nad živou hrou 2026-12-29.
-  Kolonie Idyllic Pit má vypnutý hlad, morálku i stres a zapnuté Fast Workers: radit podle `game_settings`.
+  **odložený 2026-12-29 na přání uživatele, použitelný.** Tasky 1 až 6b fungují nad živou hrou: čtení kolonie, mapy, budov,
+  sítí a místností, snímek obrazovky, plán po krocích s kontrolou návrhu, oblasti od hráče, zásahy na povolení.
+  Neověřené: `set_schedule`, přežití zásahů a oblastí po načtení savu, červené kolize v mapě, klik na panel neprojde do světa.
+  Známá vada: přepínač „Claude: smí měnit“ není oranžový, `GUI.backgroundColor` se na tmavém tlačítku ztratí (`PlanOverlay.DrawActionsButton`).
+  Kolonie Idyllic Pit: vypnutý hlad, morálka i stres, zapnuté Fast Workers (radit podle `game_settings`). Ve hře je nakreslený
+  plán „Koupelna a čistírna“ (8 kroků), nepostavený; před krokem 8 zkontrolovat `networks` liquid a chlór u zásobníku.
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: task 6 (revize kódu) hotový 2026-12-28, opravy nasazené,
   rekurze a přejmenování ověřené ve hře 2026-12-28. Opraveno: pád při rekurzi (limit 25 úrovní, `PythonBackend.MaxRecursion`) a storage
   obsahujícím sám sebe, storage po chybě skriptu, staré výstupy po Restartu a úpravě, opakování po chybě souboru, data a nan/inf ve storage.
@@ -65,7 +65,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 ## Další krok
 
-1. OniBridge: čistírna vody se splachovacími záchody (plán nakreslený ve hře, po každém kroku ověřit `networks`), pak task 7.
+1. OniBridge (až se k němu uživatel vrátí): opravit barvu přepínače v `mods/OniBridge/src/UI/PlanOverlay.cs`, pak task 6c z plánu (chat ve hře přes skript a `claude -p`), začít ověřením limitů a `stream-json` v dokumentaci.
 2. PyCPU: varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
 3. Po updatu hry spustit `tools/ModCheck` (uložená verze pro porovnání: 766861).
 
@@ -81,4 +81,7 @@ lokální kopie cizích modů…) jsou ve skillu `oni-mod` → Pasti. Tady jen p
   (smyčka běží dál). Řešeno `Thread.CurrentThread.Abort` + `ResetAbort` v `PythonBackend.RunLimited`.
 - ❌ Limit rekurze 50 a víc: výjimka při rozbalování spotřebuje >10 kB zásobníku na úroveň a proces spadne (512 kB, .NET Framework).
 - PyCPU: limit kroků nehlídá dlouhé vestavěné operace (`sum(range(…))`), rozhodnuto jen popsat v nápovědě.
+- ❌ OniBridge: `check_placement` neznamená dobrý návrh. První plán záchodů šel postavit, ale umyvadlo bylo mimo cestu a místnost
+  chyběla. Proto povinné `checks` v `show_plan`. `plan_status` nepozná nespojené dráty a trubky, to hlídá `networks`.
+- ❌ OniBridge chat ve hře: psaní do okna terminálu skriptem (bere hře fokus) a „channels“ (zkušební, vývojářský přepínač).
 - ❌ Reflexe na `Generator.wattageRating` / `animSpeed`: v Unity 6 verzi hry neexistují.

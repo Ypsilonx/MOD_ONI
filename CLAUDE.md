@@ -5,8 +5,8 @@ Vlastní mody do hry Oxygen Not Included (C#, Harmony), každý v `mods/<ModName
 - **PyCPU**: programovatelné IO zařízení se skripty v Pythonu (IronPython), ve vývoji, viz `docs/specs/pycpu.md`.
 - **BuildAdvisor**: rádce staveb podle výzkumu a zásob kolonie, ve vývoji, viz `docs/specs/buildadvisor.md`.
   Logika bez hry v `mods/BuildAdvisor.Core/` (DLL v kořeni modu, jen YamlDotNet ze hry).
-- **OniBridge**: HTTP most v běžící hře (127.0.0.1:8109, `ONIBRIDGE_PORT`) pro MCP server `tools/oni-mcp/`, ve vývoji,
-  viz `docs/specs/onibridge.md`. Zatím jen čte a nevydává se.
+- **OniBridge**: HTTP most v běžící hře (127.0.0.1:8109, `ONIBRIDGE_PORT`) pro MCP server `tools/oni-mcp/`, odložený,
+  viz `docs/specs/onibridge.md`. Čte, kreslí plán a mění kolonii jen s přepínačem ve hře. Nevydává se.
 
 Velikost: M. Doména: skill `oni-mod` (struktura, ověřování ve hře, body napojení, pasti). Tento projekt je
 pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skillu, sem jen projektové věci.
