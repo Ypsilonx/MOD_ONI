@@ -1,0 +1,4 @@
+# Bez requiredDlcIds/forbiddenDlcIds = mod funguje v základní hře i ve Spaced Out.
+minimumSupportedBuild: 766861
+version: 0.1.0
+APIVersion: 2

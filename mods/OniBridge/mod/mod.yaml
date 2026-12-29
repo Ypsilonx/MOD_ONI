@@ -1,0 +1,3 @@
+title: "OniBridge"
+description: "Místní most mezi běžící hrou a Claude Code (MCP). Jen čte stav hry, poslouchá pouze na tomto počítači."
+staticID: "Ypsix.OniBridge"

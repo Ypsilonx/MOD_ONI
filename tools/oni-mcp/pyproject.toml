@@ -1,0 +1,16 @@
+[project]
+name = "oni-mcp"
+version = "0.1.0"
+description = "MCP server pro běžící hru Oxygen Not Included (přes mod OniBridge)"
+requires-python = ">=3.12"
+dependencies = ["mcp>=2.4,<3"]
+
+[project.scripts]
+oni-mcp = "oni_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
