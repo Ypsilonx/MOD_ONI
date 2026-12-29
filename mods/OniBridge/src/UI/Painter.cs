@@ -9,6 +9,17 @@ namespace OniBridge.UI
         /// <summary>Ikony budov; null = budova ikonu nemá.</summary>
         private static readonly Dictionary<BuildingDef, Sprite> Sprites = new Dictionary<BuildingDef, Sprite>();
 
+        /// <summary>Myš v souřadnicích GUI (počátek vlevo nahoře).</summary>
+        public static Vector2 MousePosition() => new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+
+        /// <summary>Plocha v políčkách → obdélník na obrazovce.</summary>
+        public static Rect ToScreen(int x, int y, int width, int height)
+        {
+            Vector2 min = Camera.main.WorldToScreenPoint(new Vector3(x, y));
+            Vector2 max = Camera.main.WorldToScreenPoint(new Vector3(x + width, y + height));
+            return Rect.MinMaxRect(min.x, Screen.height - max.y, max.x, Screen.height - min.y);
+        }
+
         /// <summary>Vyplní obdélník barvou.</summary>
         public static void Fill(Rect rect, Color color)
         {

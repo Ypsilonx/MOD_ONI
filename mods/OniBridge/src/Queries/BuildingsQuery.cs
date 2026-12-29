@@ -50,6 +50,8 @@ namespace OniBridge.Queries
                 at.x,
                 at.y,
                 orientation = building.Orientation.ToString(),
+                // Umyvadla: směr chůze, při kterém se použijí. null = budova směr nemá.
+                used_when_walking = building.GetComponent<DirectionControl>()?.allowedDirection.ToString(),
                 material = element == null ? null : Names.Clean(element.Element.name),
                 temperature_c = element == null ? (double?)null : Math.Round(element.Temperature - KelvinOffset, 1),
                 // null = budova žádný provozní stav nemá (postel, skříň…).

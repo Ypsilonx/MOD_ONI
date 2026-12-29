@@ -28,14 +28,12 @@ namespace OniBridge.UI
         private const float ShowButtonBottom = 170f;
         /// <summary>Tlačítko povolení zásahů je nad tlačítkem „Zobrazit plán“ s touto mezerou.</summary>
         private const float ButtonGap = 6f;
-        private const int FontSize = 14;
         private static readonly Color ReadyColor = new Color(0.35f, 0.95f, 0.45f);
         private static readonly Color ConflictColor = new Color(1f, 0.30f, 0.30f);
         private static readonly Color BlockedColor = new Color(1f, 0.62f, 0.20f);
         private static readonly Color OrderedColor = new Color(0.40f, 0.70f, 1f);
         private static readonly Color DoneColor = new Color(0.65f, 0.65f, 0.65f);
         private static readonly Color MarkColor = new Color(1f, 0.95f, 0.40f);
-        private static readonly Color PanelColor = new Color(0.11f, 0.12f, 0.15f, 0.95f);
         /// <summary>Neprůhlednost ikony budovy v obrysu.</summary>
         private const float GhostAlpha = 0.65f;
         // ---
@@ -43,7 +41,10 @@ namespace OniBridge.UI
         private const int WindowId = 0x0B1D;
 
         private PlanTracker tracker;
-        private bool planVisible = true;
+        /// <summary>Po načtení hry je plán skrytý, ukáže ho až hráč tlačítkem nebo nový plán.</summary>
+        private bool planVisible;
+        /// <summary>Je přes hru otevřené menu nebo celoobrazovkové okno? OnGUI kreslí nad vším, proto se vrstva schová.</summary>
+        private bool menuOpen;
         /// <summary>Uložený plán se načítá až v prvním Update, kdy už kolonie opravdu stojí.</summary>
         private bool restored;
         private bool coordsVisible = true;
@@ -51,8 +52,8 @@ namespace OniBridge.UI
         /// <summary>Akce tlačítka odložená do Update: uprostřed OnGUI se nesmí změnit počet prvků.</summary>
         private System.Action pending;
 
-        private GUIStyle window, text, tagStyle;
-        private Texture2D background;
+        private bool checksVisible;
+        private OverlayStyles styles;
 
         /// <summary>Vrstva v načtené kolonii, null v menu.</summary>
         public static PlanOverlay Current { get; private set; }
@@ -63,10 +64,13 @@ namespace OniBridge.UI
         /// <summary>Zobrazený plán, null = žádný.</summary>
         public BuildPlan Plan { get; private set; }
 
+        /// <summary>Zakrývá hru menu? Pak se nic z mostu nekreslí.</summary>
+        public static bool IsMenuOpen => Current == null || Current.menuOpen;
+
         /// <summary>Je myš nad panelem plánu nebo některým tlačítkem mostu? Pak klik nepatří hře.</summary>
         public static bool IsMouseOverPanel =>
-            Current != null && (ActionsButtonRect.Contains(MousePosition())
-                || (Current.IsPlanShown ? Current.panel : ShowButtonRect).Contains(MousePosition()));
+            Current != null && !Current.menuOpen && (ActionsButtonRect.Contains(Painter.MousePosition()) || ZonesButtonRect.Contains(Painter.MousePosition())
+                || (Current.IsPlanShown ? Current.panel : ShowButtonRect).Contains(Painter.MousePosition()));
 
         /// <summary>Je plán pro asteroid, na který se hráč dívá? Jinde se nekreslí.</summary>
         private bool IsPlanHere =>
@@ -88,12 +92,23 @@ namespace OniBridge.UI
             }
         }
 
+        /// <summary>Tlačítko režimu oblastí, nad přepínačem zásahů.</summary>
+        private static Rect ZonesButtonRect
+        {
+            get
+            {
+                var rect = ActionsButtonRect;
+                rect.y -= ShowButtonHeight + ButtonGap;
+                return rect;
+            }
+        }
+
         private void Awake() => Current = this;
 
         /// <summary>Uvolní texturu, je to nativní objekt a vrstva vzniká při každém načtení savu.</summary>
         private void OnDestroy()
         {
-            Destroy(background);
+            styles?.Dispose();
             if (Current == this)
                 Current = null;
         }
@@ -129,6 +144,10 @@ namespace OniBridge.UI
             pending = null;
             action?.Invoke();
 
+            menuOpen = ReadMenuOpen();
+            if (menuOpen)
+                return;
+
             bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             if (ctrl && shift && Input.GetKeyDown(PlanKey))
@@ -139,6 +158,12 @@ namespace OniBridge.UI
             if (IsPlanShown)
                 tracker.Tick(Time.unscaledTime);
         }
+
+        /// <summary>Menu hry (Esc), modální okno, nebo výzkum, dovednosti a mapa hvězd přes celou obrazovku.</summary>
+        private static bool ReadMenuOpen() =>
+            (PauseScreen.Instance != null && PauseScreen.Instance.gameObject.activeInHierarchy)
+            || (CameraController.Instance != null && CameraController.Instance.DisableUserCameraControl)
+            || (ManagementMenu.Instance != null && ManagementMenu.Instance.IsFullscreenUIActive());
 
         /// <summary>Vrátí plán uložený pro tuto kolonii.</summary>
         private void Restore()
@@ -163,7 +188,10 @@ namespace OniBridge.UI
 
         private void OnGUI()
         {
-            EnsureStyles();
+            if (menuOpen)
+                return;
+            if (styles == null)
+                styles = new OverlayStyles();
             if (Event.current.type == EventType.Repaint && Camera.main != null)
             {
                 if (IsPlanShown)
@@ -172,8 +200,10 @@ namespace OniBridge.UI
                     DrawCoords();
             }
             DrawActionsButton();
+            if (GUI.Button(ZonesButtonRect, "Vyznačit oblast") && ZoneOverlay.Current != null)
+                pending = ZoneOverlay.Current.Toggle;
             if (IsPlanShown)
-                panel = GUILayout.Window(WindowId, panel, DrawPanel, Plan.Title, window, GUILayout.Width(PanelWidth));
+                panel = GUILayout.Window(WindowId, panel, DrawPanel, Plan.Title, styles.Window, GUILayout.Width(PanelWidth));
             else
                 DrawShowButton();
         }
@@ -214,7 +244,7 @@ namespace OniBridge.UI
                     {
                         if (spot.State == ItemState.Done)
                             continue;
-                        var rect = ToScreen(spot);
+                        var rect = Painter.ToScreen(spot.X, spot.Y, spot.Width, spot.Height);
                         if (!rect.Overlaps(new Rect(0, 0, Screen.width, Screen.height)))
                             continue;
                         var color = ColorOf(item, spot.State);
@@ -228,7 +258,7 @@ namespace OniBridge.UI
                             Painter.Icon(rect, item.Def, GhostAlpha);
                         Painter.Frame(rect, color, 2f);
                         if (!labeled)
-                            DrawTag(new Vector2(rect.x, rect.y), $"{number}. {item.Name}", color);
+                            styles.DrawTag(new Vector2(rect.x, rect.y), $"{number}. {item.Name}", color);
                         labeled = true;
                     }
                 }
@@ -238,25 +268,14 @@ namespace OniBridge.UI
         /// <summary>Souřadnice políčka pod kurzorem nahoře uprostřed obrazovky, aby o něm šlo mluvit s Claudem.</summary>
         private void DrawCoords()
         {
-            var mouse = MousePosition();
+            var mouse = Painter.MousePosition();
             if (IsMouseOverPanel || !new Rect(0, 0, Screen.width, Screen.height).Contains(mouse))
                 return;
             var world = Camera.main.ScreenToWorldPoint(Input.mousePosition);
             string label = $"{Mathf.FloorToInt(world.x)}, {Mathf.FloorToInt(world.y)}";
-            var size = tagStyle.CalcSize(new GUIContent(label));
+            var size = styles.Tag.CalcSize(new GUIContent(label));
             // DrawTag bere levý dolní roh.
-            DrawTag(new Vector2((Screen.width - size.x) / 2f, CoordsTop + size.y + 2f), label, Color.white);
-        }
-
-        /// <summary>Popisek na tmavém podkladu, spodním okrajem k danému bodu.</summary>
-        private void DrawTag(Vector2 bottomLeft, string label, Color color)
-        {
-            var content = new GUIContent(label);
-            var size = tagStyle.CalcSize(content);
-            var rect = new Rect(bottomLeft.x, bottomLeft.y - size.y - 2f, size.x, size.y);
-            Painter.Fill(rect, new Color(0f, 0f, 0f, 0.75f));
-            tagStyle.normal.textColor = color;
-            tagStyle.Draw(rect, content, false, false, false, false);
+            styles.DrawTag(new Vector2((Screen.width - size.x) / 2f, CoordsTop + size.y + 2f), label, Color.white);
         }
 
         /// <summary>Obsah panelu: krok, co postavit a tlačítka.</summary>
@@ -265,10 +284,10 @@ namespace OniBridge.UI
             var step = Plan.CurrentStep;
             string conflicts = string.Join(", ", Plan.Steps.Select((s, i) => s.HasConflict ? (i + 1).ToString() : null).Where(n => n != null));
             if (conflicts.Length > 0)
-                GUILayout.Label($"<b><color=#{ColorUtility.ToHtmlStringRGB(ConflictColor)}>Něco překáží, krok: {conflicts}</color></b>", text);
-            GUILayout.Label($"<b>Krok {Plan.Current + 1}/{Plan.Steps.Count}: {step.Title}</b>", text);
+                GUILayout.Label($"<b><color=#{ColorUtility.ToHtmlStringRGB(ConflictColor)}>Něco překáží, krok: {conflicts}</color></b>", styles.Text);
+            GUILayout.Label($"<b>Krok {Plan.Current + 1}/{Plan.Steps.Count}: {step.Title}</b>", styles.Text);
             if (!string.IsNullOrEmpty(step.Text))
-                GUILayout.Label(step.Text, text);
+                GUILayout.Label(step.Text, styles.Text);
             for (int i = 0; i < step.Items.Count; i++)
             {
                 var item = step.Items[i];
@@ -276,7 +295,20 @@ namespace OniBridge.UI
                 string rotation = item.Orientation == Orientation.Neutral ? "" : " (otočit klávesou O)";
                 string note = string.IsNullOrEmpty(item.Note) ? "" : $"\n   {item.Note}";
                 string hex = ColorUtility.ToHtmlStringRGB(ColorOf(item, item.State));
-                GUILayout.Label($"<color=#{hex}>{i + 1}. {item.Name}{count}{rotation}: {StateText(item)}</color>{note}", text);
+                GUILayout.Label($"<color=#{hex}>{i + 1}. {item.Name}{count}{rotation}: {StateText(item)}</color>{note}", styles.Text);
+            }
+
+            if (Plan.Checks.Count > 0)
+            {
+                if (GUILayout.Button(checksVisible ? "Skrýt kontrolu návrhu" : "Co Claude ověřil"))
+                    pending = () =>
+                    {
+                        checksVisible = !checksVisible;
+                        panel.height = 0f;
+                    };
+                if (checksVisible)
+                    foreach (string check in Plan.Checks)
+                        GUILayout.Label(check, styles.Text);
             }
 
             GUILayout.BeginHorizontal();
@@ -293,7 +325,7 @@ namespace OniBridge.UI
             if (GUILayout.Button("Skrýt"))
                 pending = () => planVisible = false;
             GUILayout.EndHorizontal();
-            GUILayout.Label($"<size={FontSize - 3}>Ctrl+Shift+{PlanKey} plán, Ctrl+Shift+{CoordsKey} souřadnice</size>", text);
+            GUILayout.Label($"<size={OverlayStyles.FontSize - 3}>Ctrl+Shift+{PlanKey} plán, Ctrl+Shift+{CoordsKey} souřadnice</size>", styles.Text);
             GUI.DragWindow();
         }
 
@@ -326,29 +358,5 @@ namespace OniBridge.UI
             }
         }
 
-        /// <summary>Plocha v políčkách → obdélník na obrazovce (GUI má počátek vlevo nahoře).</summary>
-        private static Rect ToScreen(PlanSpot spot)
-        {
-            Vector2 min = Camera.main.WorldToScreenPoint(new Vector3(spot.X, spot.Y));
-            Vector2 max = Camera.main.WorldToScreenPoint(new Vector3(spot.X + spot.Width, spot.Y + spot.Height));
-            return Rect.MinMaxRect(min.x, Screen.height - max.y, max.x, Screen.height - min.y);
-        }
-
-        private static Vector2 MousePosition() =>
-            new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
-
-        /// <summary>Styly jdou vytvořit jen uvnitř OnGUI.</summary>
-        private void EnsureStyles()
-        {
-            if (window != null)
-                return;
-            background = new Texture2D(1, 1);
-            background.SetPixel(0, 0, PanelColor);
-            background.Apply();
-            window = new GUIStyle(GUI.skin.window) { fontSize = FontSize, fontStyle = FontStyle.Bold };
-            window.normal.background = window.onNormal.background = background;
-            text = new GUIStyle(GUI.skin.label) { fontSize = FontSize, wordWrap = true, richText = true };
-            tagStyle = new GUIStyle(GUI.skin.label) { fontSize = FontSize, wordWrap = false, padding = new RectOffset(4, 4, 1, 1) };
-        }
     }
 }

@@ -80,6 +80,23 @@ Pořadí změněno 2026-12-29: lidé a výzkum před mapou, pomohou hned se zač
   Stejné druhy jsou i vrstvy `map_region`. Sousední nespojené kusy vrací jako `touching_not_connected`.
 - Ověřit: výroba, spotřeba a limit jednoho okruhu sedí s překryvem ve hře; screenshot je čitelný.
 
+## Task 6b – Oblasti, místnosti a kontrola návrhu
+
+Důvod: první návrh záchodů šel postavit, ale mycí box byl mimo cestu a místnost se neřešila.
+
+- Soubory: `src/UI/ZoneOverlay.cs`, `src/Plans/ZoneStore.cs`, `src/Patches/ZoneInputPatch.cs`, `src/Queries/RoomsQuery.cs`.
+- Rozhraní: `list_zones()`, `list_rooms(region=None)`, `room_types()`; `show_plan` má povinné `checks`
+  (místo, chůze, místnost, prostředí, mikroby, zásobování), hráč je vidí v panelu plánu.
+- Vrstva je po načtení skrytá a pod menu hry se nekreslí.
+- Ověřit: vyznačit, pojmenovat a smazat oblast; psaní jména neovládá hru; oblast přežije načtení; `list_rooms` sedí s překryvem.
+
+## Task 6c – Chat ve hře
+
+- Okno ve hře → fronta v modu → skript na pozadí → `claude -p` se vstupem a výstupem `stream-json`, jeden proces na rozhovor.
+- Povolené jen nástroje `oni`, žádné soubory ani příkazy. Zásahy dál jen po „ano“ v chatu a se zapnutým přepínačem.
+- Odpovědi ve hře 1 až 3 věty (co je hotové, na co si dát pozor, otázka), podrobnosti až na dotaz.
+- Předem ověřit v dokumentaci: počítání limitu v tomto režimu, formát `stream-json`, omezení nástrojů.
+
 ## Task 7 – Kopání a stavba z plánu
 
 - Zadání kroku plánu na jedno potvrzení (`BuildingDef.TryPlace`, `DigTool.PlaceDig`, priorita). Stejný přepínač jako task 4.

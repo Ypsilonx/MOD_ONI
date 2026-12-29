@@ -18,6 +18,8 @@ namespace OniBridge.Plans
         public static BuildPlan Parse(JObject args, int world)
         {
             var plan = new BuildPlan { Title = Args.Text(args, "title"), WorldId = world, Source = args };
+            if (args["checks"] is JArray checks) // starší uložený plán je nemá
+                plan.Checks.AddRange(checks.Where(c => c.Type == JTokenType.String).Select(c => (string)c));
             foreach (var stepJson in Objects(args, "steps"))
             {
                 var step = new PlanStep { Title = Args.Text(stepJson, "title"), Text = Args.OptionalText(stepJson, "text") };

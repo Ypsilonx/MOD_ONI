@@ -13,7 +13,7 @@ namespace OniBridge.Patches
         /// <returns>true = původní metoda se nemá volat.</returns>
         public static bool Swallow(KButtonEvent e, params global::Action[] actions)
         {
-            if (!PlanOverlay.IsMouseOverPanel)
+            if (!PlanOverlay.IsMouseOverPanel && !ZoneOverlay.IsMouseOverPanel)
                 return false;
             foreach (var action in actions)
                 if (e.TryConsume(action))

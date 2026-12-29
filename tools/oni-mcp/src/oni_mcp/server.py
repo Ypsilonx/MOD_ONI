@@ -182,6 +182,31 @@ def screenshot() -> Image:
 
 
 @mcp.tool()
+def list_zones() -> dict[str, Any]:
+    """Oblasti, které hráč ve hře vyznačil a pojmenoval (např. "koupelna"), a co v nich stojí.
+
+    Zavolej před každým návrhem stavby. Je-li pro ni oblast, drž se jí; když se tam návrh nevejde, řekni to.
+    Bez oblasti nejdřív navrhni místo slovy a kresli až po souhlasu, nebo požádej o vyznačení.
+    """
+    return call("list_zones")
+
+
+@mcp.tool()
+def list_rooms(region: Region | None = None) -> dict[str, Any]:
+    """Uzavřené místnosti: druh, velikost, budovy a co jim chybí k dalším druhům (almost).
+
+    Otevřený nebo příliš velký prostor místnost není a v seznamu chybí.
+    """
+    return call("list_rooms", region=region.model_dump() if region else None)
+
+
+@mcp.tool()
+def room_types() -> dict[str, Any]:
+    """Podmínky a přínos všech druhů místností přímo ze hry. Nespoléhej na paměť, mění se mezi verzemi."""
+    return call("room_types")
+
+
+@mcp.tool()
 def learn_skill(duplicant: str, skill_id: str) -> dict[str, Any]:
     """MĚNÍ KOLONII, nejde běžně vrátit: utratí bod dupliňáka za dovednost. Jen po souhlasu hráče.
 
@@ -245,8 +270,35 @@ class PlanStep(BaseModel):
     items: list[PlanItem]
 
 
+class PlanChecks(BaseModel):
+    """Kontrola návrhu, kterou uvidí hráč. Ke každému bodu jedna věta s tím, co jsi zjistil ze hry.
+
+    Netýká-li se bod stavby, napiš proč. Co ověřit nejde, přiznej.
+    """
+
+    zone: str = Field(description="Oblast od hráče, které se návrh drží, nebo kde místo schválil.")
+    movement: str = Field(
+        description="Přístup a pořadí chůze: kudy dupliňák vejde a vyjde. Umyvadlo se použije jen cestou kolem něj "
+        "v povoleném směru, patří tedy mezi vchod a záchody."
+    )
+    room: str = Field(description="Druh místnosti a její podmínky podle room_types včetně velikosti a dveří.")
+    environment: str = Field(description="Plyny, kapaliny, teplota a teplo budov.")
+    germs: str = Field(description="Kde vznikají mikroby a kam se dostanou.")
+    supply: str = Field(description="Proud včetně limitu drátů, suroviny a kam jde odpad a přebytek.")
+
+
+CHECK_LABELS = {
+    "zone": "Místo",
+    "movement": "Chůze",
+    "room": "Místnost",
+    "environment": "Prostředí",
+    "germs": "Mikroby",
+    "supply": "Zásobování",
+}
+
+
 @mcp.tool()
-def show_plan(title: str, steps: list[PlanStep]) -> dict[str, Any]:
+def show_plan(title: str, steps: list[PlanStep], checks: PlanChecks) -> dict[str, Any]:
     """Nakreslí ve hře plán stavby po krocích (blueprint) a najede kamerou na první krok.
 
     Nic nestaví. Nahradí předchozí plán, nejvýš 200 míst. Ukládá se pro každou kolonii. Hra průběžně sleduje, co už stojí.
@@ -255,7 +307,12 @@ def show_plan(title: str, steps: list[PlanStep]) -> dict[str, Any]:
     Blocked je v pořádku, když věc závisí na dřívějším kroku (např. chybí podlaha, která se teprve postaví).
     Překryv položek plánu mezi sebou se nekontroluje.
     """
-    return call("show_plan", title=title, steps=[s.model_dump(exclude_none=True) for s in steps])
+    return call(
+        "show_plan",
+        title=title,
+        steps=[s.model_dump(exclude_none=True) for s in steps],
+        checks=[f"{label}: {getattr(checks, key)}" for key, label in CHECK_LABELS.items()],
+    )
 
 
 @mcp.tool()

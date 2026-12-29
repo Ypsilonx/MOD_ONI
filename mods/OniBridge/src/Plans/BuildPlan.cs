@@ -82,6 +82,8 @@ namespace OniBridge.Plans
         /// <summary>Zadání, ze kterého plán vznikl; to se ukládá.</summary>
         public JObject Source;
         public List<PlanStep> Steps = new List<PlanStep>();
+        /// <summary>Co Claude při návrhu ověřil (přístup, místnost, teplo…), pro hráče.</summary>
+        public List<string> Checks = new List<string>();
         /// <summary>Index kroku, na kterém hráč je.</summary>
         public int Current;
 

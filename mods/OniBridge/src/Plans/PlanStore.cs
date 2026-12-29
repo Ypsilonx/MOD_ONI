@@ -11,37 +11,20 @@ namespace OniBridge.Plans
     /// </summary>
     internal static class PlanStore
     {
-        /// <summary>Soubor načtené kolonie; GUID zůstává stejný ve všech jejích savech.</summary>
-        private static string FilePath => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OniBridge", "plans",
-            SaveLoader.Instance.GameInfo.colonyGuid + ".json");
+        private const string Kind = "plans";
 
         /// <summary>Uloží plán, null uložený plán smaže. Chyba zápisu plán ve hře nezruší, jen se zaloguje.</summary>
         public static void Save(BuildPlan plan)
         {
-            try
-            {
-                string file = FilePath;
-                if (plan == null)
-                {
-                    if (File.Exists(file))
-                        File.Delete(file);
-                    return;
-                }
-                Directory.CreateDirectory(Path.GetDirectoryName(file));
-                var json = new JObject { ["world"] = plan.WorldId, ["current"] = plan.Current, ["plan"] = plan.Source };
-                File.WriteAllText(file, json.ToString(Formatting.Indented));
-            }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                Debug.LogWarning($"{OniBridgeMod.LogPrefix} Plán se nepodařilo uložit: {e.Message}");
-            }
+            var json = plan == null ? null
+                : new JObject { ["world"] = plan.WorldId, ["current"] = plan.Current, ["plan"] = plan.Source };
+            ColonyFile.Write(Kind, json?.ToString(Formatting.Indented));
         }
 
         /// <summary>Načte uložený plán kolonie, null = žádný není nebo nejde použít (důvod je v logu, soubor zůstane).</summary>
         public static BuildPlan Load()
         {
-            string file = FilePath;
+            string file = ColonyFile.Path(Kind);
             if (!File.Exists(file))
                 return null;
             try
