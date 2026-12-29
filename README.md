@@ -106,6 +106,7 @@ mods/PyCPU.Scripting/     IronPython host, nasazuje se do PyCPU\lib\
 tests/                    xUnit testy Python hostu
 tools/DllStripper/        ořezání Microsoft.Dynamic.dll o typy, které by hru shodily
 tools/ModCheck/           kontrola modů proti nové verzi hry: dotnet run --project tools\ModCheck
+tools/player-log.ps1      výpis našich modů a chyb z Player.log: pwsh tools\player-log.ps1
 tools/package.ps1         zipy pro Releases: pwsh tools\package.ps1 → dist\<Mod>-<verze>.zip
 docs/                     návrh a plán PyCPU
 ```

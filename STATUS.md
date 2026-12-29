@@ -30,6 +30,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 - Příprava na GitHub (2026-11-02): MIT licence, README s badges, lokální cesty v `Directory.Build.user.props`,
   historie přepsaná bez cest (filter-repo), `tools/package.ps1` → zipy. PyCPU vydáno jako 0.9.0 (pre-release).
 - PyCPU 1.0.0 (editor ve hře, vlastní skript pro každé CPU) vydáno 2026-12-29 na GitHubu jako release `v2026.12`.
+- Filtr `Player.log` 2026-12-29: `tools/player-log.ps1`, ověřený na skutečném logu a na umělém s výjimkami.
 
 - Kompatibilita s buildem 766861 (hra 2026-12-09, poslední spuštění bylo na 744825) ověřena **staticky** 2026-12-24:
   build bez chyb a varování, testy 34 + 23, reference, cíle patchů a textová ID sedí. Ve hře 2026-12-28: všechny tři mody se načtou, `Player.log` bez výjimek.
@@ -59,7 +60,6 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 1. PyCPU: varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
 2. Po updatu hry spustit `tools/ModCheck` (uložená verze pro porovnání: 766861).
-3. Nástroj do `tools/`: filtr Player.log.
 
 ## Otevřené otázky / slepé uličky
 
