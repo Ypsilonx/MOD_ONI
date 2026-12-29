@@ -39,6 +39,16 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 ## Rozpracováno
 
+- **OniBridge** (most hra ⇄ Claude Code přes MCP, spec `docs/specs/onibridge.md`, plán `docs/plans/2026-12-29-onibridge.md`):
+  task 1 (stav hry, kontrola místa) odpovídá nad živou hrou 2026-12-29 i při pauze a s aktivním terminálem, log bez výjimek;
+  shodu pěti míst s myší uživatel zatím nepotvrdil. Task 2 (plán stavby po krocích ve hře) napsaný a nasazený,
+  zkušební plán se ve hře zobrazil a uživateli
+  vyhovuje. Čeká na ověření: tlačítko „Zobrazit plán“, souřadnice nahoře, změna barvy po zadání stavby, klik na panel.
+  Napsané 2026-12-29, nasazené, neověřené: červené kolize ve všech krocích a uložení plánu pro každou kolonii.
+  Task 3 (čtení kolonie) ověřený ve hře 2026-12-29. Task 4 (zásahy: dovednosti, priority, výzkum, režimy, `src/Actions/`)
+  funguje nad živou hrou 2026-12-29 (bez povolení hra odmítla, s povolením prošla dovednost, priority a výzkum);
+  `set_schedule` a přežití změn po uložení a načtení zatím neověřené.
+  Kolonie Idyllic Pit má vypnutý hlad, morálku i stres a zapnuté Fast Workers: radit podle `game_settings`.
 - PyCPU podle `docs/plans/2026-10-29-pycpu.md`: task 6 (revize kódu) hotový 2026-12-28, opravy nasazené,
   rekurze a přejmenování ověřené ve hře 2026-12-28. Opraveno: pád při rekurzi (limit 25 úrovní, `PythonBackend.MaxRecursion`) a storage
   obsahujícím sám sebe, storage po chybě skriptu, staré výstupy po Restartu a úpravě, opakování po chybě souboru, data a nan/inf ve storage.
@@ -58,8 +68,9 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 ## Další krok
 
-1. PyCPU: varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
-2. Po updatu hry spustit `tools/ModCheck` (uložená verze pro porovnání: 766861).
+1. OniBridge: ověřit task 2 (ukázkový plán), task 5 (mapa a budovy).
+2. PyCPU: varování „not added to plan screen subcategory“ (BuildingTuning) zatím neřešeno.
+3. Po updatu hry spustit `tools/ModCheck` (uložená verze pro porovnání: 766861).
 
 ## Otevřené otázky / slepé uličky
 

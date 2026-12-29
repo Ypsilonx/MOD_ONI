@@ -6,7 +6,8 @@
     lokální kopie ve hře zůstane nedotčená. Každý zip obsahuje složku <ModName>\ k rozbalení
     do mods\Local\. Výsledek: dist\<ModName>-<verze>.zip.
 .PARAMETER Mod
-    Názvy modů k zabalení (složky v mods\ s mod\mod.yaml). Bez parametru všechny.
+    Názvy modů k zabalení (složky v mods\ s mod\mod.yaml). Bez parametru všechny kromě OniBridge
+    (ten se zatím nevydává, viz docs\specs\onibridge.md).
 .OUTPUTS
     Cesty k vytvořeným zipům.
 .EXAMPLE
@@ -27,7 +28,7 @@ $stage = Join-Path $dist 'stage'
 
 $mods = Get-ChildItem (Join-Path $root 'mods') -Directory |
     Where-Object { Test-Path (Join-Path $_.FullName 'mod\mod.yaml') } |
-    Where-Object { -not $Mod -or $_.Name -in $Mod }
+    Where-Object { $Mod ? $_.Name -in $Mod : $_.Name -ne 'OniBridge' }
 if (-not $mods) { throw "Žádný mod k zabalení (zadáno: $Mod)." }
 
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }

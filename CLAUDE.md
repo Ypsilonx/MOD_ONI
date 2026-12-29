@@ -5,6 +5,8 @@ Vlastní mody do hry Oxygen Not Included (C#, Harmony), každý v `mods/<ModName
 - **PyCPU**: programovatelné IO zařízení se skripty v Pythonu (IronPython), ve vývoji, viz `docs/specs/pycpu.md`.
 - **BuildAdvisor**: rádce staveb podle výzkumu a zásob kolonie, ve vývoji, viz `docs/specs/buildadvisor.md`.
   Logika bez hry v `mods/BuildAdvisor.Core/` (DLL v kořeni modu, jen YamlDotNet ze hry).
+- **OniBridge**: HTTP most v běžící hře (127.0.0.1:8109, `ONIBRIDGE_PORT`) pro MCP server `tools/oni-mcp/`, ve vývoji,
+  viz `docs/specs/onibridge.md`. Zatím jen čte a nevydává se.
 
 Velikost: M. Doména: skill `oni-mod` (struktura, ověřování ve hře, body napojení, pasti). Tento projekt je
 pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skillu, sem jen projektové věci.
@@ -16,6 +18,7 @@ pro skill referenční implementace: nový obecný poznatek o ONI zapsat do skil
 - **Po každém commitu spustit `dotnet build`**, ať je kopie ve hře aktuální. Hra čte jen tuhle kopii.
 - Testy bez hry: `dotnet test tests\PyCPU.Scripting.Tests` (Python host PyCPU),
   `dotnet test tests\BuildAdvisor.Core.Tests` (logika rádce; net8.0, protože YamlDotNet ze hry na net48 padá).
+- MCP server: `uv sync` a `uv run pytest` v `tools\oni-mcp`; registrace `claude mcp add -s local oni -- <repo>\tools\oni-mcp\.venv\Scripts\oni-mcp.exe`.
 - **Po updatu hry:** `dotnet run --project tools\ModCheck` (odkazy, patche a textová ID proti nové verzi, bez spuštění hry).
   Po ověření ve hře uložit verzi pro příští porovnání: `… -- --save-baseline` (kopie DLL hry, mimo git).
 - Po ověření ve hře: `pwsh tools\player-log.ps1` (načtení modů, chyby, řádky `[<Mod>]`; `-Prev`, `-Mod`, `-ProblemsOnly`).
