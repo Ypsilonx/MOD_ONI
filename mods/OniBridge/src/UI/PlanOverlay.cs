@@ -66,7 +66,7 @@ namespace OniBridge.UI
         /// <summary>Je myš nad panelem plánu nebo některým tlačítkem mostu? Pak klik nepatří hře.</summary>
         public static bool IsMouseOverPanel =>
             Current != null && (ActionsButtonRect.Contains(MousePosition())
-                || (Current.IsPlanHere && (Current.planVisible ? Current.panel : ShowButtonRect).Contains(MousePosition())));
+                || (Current.IsPlanShown ? Current.panel : ShowButtonRect).Contains(MousePosition()));
 
         /// <summary>Je plán pro asteroid, na který se hráč dívá? Jinde se nekreslí.</summary>
         private bool IsPlanHere =>
@@ -174,8 +174,18 @@ namespace OniBridge.UI
             DrawActionsButton();
             if (IsPlanShown)
                 panel = GUILayout.Window(WindowId, panel, DrawPanel, Plan.Title, window, GUILayout.Width(PanelWidth));
-            else if (IsPlanHere && GUI.Button(ShowButtonRect, "Zobrazit plán"))
+            else
+                DrawShowButton();
+        }
+
+        /// <summary>Vrátí skrytý plán. Bez plánu zůstává vidět zašedlé, ať je jasné, že se jen není co zobrazit.</summary>
+        private void DrawShowButton()
+        {
+            GUI.enabled = IsPlanHere;
+            string label = IsPlanHere ? "Zobrazit plán" : Plan == null ? "Žádný plán" : "Plán je jinde";
+            if (GUI.Button(ShowButtonRect, label))
                 pending = () => planVisible = true;
+            GUI.enabled = true;
         }
 
         /// <summary>Přepínač zásahů; zapnutý je výrazně oranžový, ať se na něj nezapomene.</summary>

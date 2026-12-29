@@ -29,7 +29,7 @@ namespace OniBridge.Queries
                 food = Food(world.worldInventory),
                 materials_kg = Materials(world.worldInventory),
                 buildings = Components.BuildingCompletes.Items
-                    .Where(b => b.GetMyWorldId() == world.id)
+                    .Where(b => PlacementRules.IsCellVisible(b.GetCell(), world.id)) // neodkryté ruiny neprozrazovat
                     .GroupBy(b => b.Def)
                     .OrderByDescending(g => g.Count())
                     .Select(g => new { id = g.Key.PrefabID, name = Names.Clean(g.Key.Name), count = g.Count() })

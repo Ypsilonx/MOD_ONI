@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using OniBridge.Actions;
@@ -31,6 +32,11 @@ namespace OniBridge.Http
             ["list_duplicants"] = DuplicantsQuery.Run,
             ["list_schedules"] = SchedulesQuery.Run,
             ["research_status"] = ResearchQuery.Run,
+            ["map_region"] = MapQuery.Run,
+            ["list_buildings"] = BuildingsQuery.List,
+            ["building_info"] = BuildingsQuery.Info,
+            ["networks"] = NetworksQuery.Run,
+            ["screenshot"] = ScreenshotQuery.Run,
             ["learn_skill"] = DuplicantActions.LearnSkill,
             ["set_job_priority"] = DuplicantActions.SetJobPriority,
             ["set_research"] = ColonyActions.SetResearch,
@@ -148,7 +154,13 @@ namespace OniBridge.Http
                 throw new BridgeException($"Neznámý nástroj: {request.HttpMethod} {path}");
             }
             JObject args = ReadArgs(request);
-            return queue.Run(() => tool(args), QueryTimeout);
+            object result = queue.Run(() => tool(args), QueryTimeout);
+            // Nástroj, který potřebuje dokončit snímek (screenshot), vrací úlohu; čeká se tady, ne na hlavním vlákně.
+            if (!(result is Task<object> task))
+                return result;
+            if (Task.WaitAny(new Task[] { task }, QueryTimeout) < 0)
+                throw new BridgeException("Hra nedokončila snímek včas (nejspíš je minimalizovaná).");
+            return task.GetAwaiter().GetResult();
         }
 
         /// <summary>Načte JSON tělo; prázdné tělo = žádné parametry.</summary>

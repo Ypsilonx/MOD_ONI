@@ -1,8 +1,9 @@
 """Nástroje MCP nad běžící hrou: čtení stavu, kreslení plánu a hráčem povolené zásahy."""
 
+import base64
 from typing import Any, Literal
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Image, MCPServer
 from pydantic import BaseModel, Field
 
 from oni_mcp.client import call
@@ -76,6 +77,108 @@ def list_schedules() -> dict[str, Any]:
 def research_status() -> dict[str, Any]:
     """Běžící výzkum, fronta, hotové technologie a co jde začít zkoumat (cena, co odemkne)."""
     return call("research_status")
+
+
+class Region(BaseModel):
+    """Výřez mapy v políčkách, x a y je levý dolní roh."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+
+
+@mcp.tool()
+def map_region(
+    x: int,
+    y: int,
+    w: int,
+    h: int,
+    layer: Literal[
+        "elements",
+        "buildings",
+        "temperature",
+        "pressure",
+        "reachable",
+        "power",
+        "liquid",
+        "gas",
+        "solid",
+        "logic",
+    ] = "elements",
+    scale: int = 1,
+) -> dict[str, Any]:
+    """Výřez aktivního asteroidu jako mřížka znaků s legendou. "?" = neodkryto.
+
+    První řádek je nejvyšší (začíná na top_y), každý další je o scale níž; znak i v řádku začíná na x + i * scale.
+    Legenda platí jen pro tuto odpověď. Nejvýš 96×96 znaků: pro přehled celého asteroidu použij scale 4 až 8,
+    pak detail se scale 1. Rozměry asteroidu a pozici tiskárny vrací game_status.
+
+    Args:
+        x: Levý okraj.
+        y: Spodní okraj.
+        w: Šířka v políčkách.
+        h: Výška v políčkách.
+        layer: elements prvky s hmotností a teplotou, buildings budovy, temperature, pressure tlak plynu,
+            reachable kam dupliňáci dojdou; power, liquid, gas, solid, logic = dráty, trubky, dopravníky
+            a automatizace, písmeno je síť se stejným id jako v networks.
+        scale: Kolik políček má strana jednoho znaku (1-16), znak ukazuje to nejčastější.
+    """
+    return call("map_region", x=x, y=y, w=w, h=h, layer=layer, scale=scale)
+
+
+@mcp.tool()
+def list_buildings(
+    filter: str | None = None, region: Region | None = None, limit: int = 100
+) -> dict[str, Any]:
+    """Odkryté budovy: pozice kotevního políčka, materiál, teplota, provoz a stavové hlášky hry.
+
+    Dlaždice, žebříky, dráty, potrubí a kulisy ruin (Prop…) vrací jen s filtrem, který jim odpovídá.
+
+    Args:
+        filter: Část ID nebo českého názvu.
+        region: Jen budovy s kotevním políčkem ve výřezu.
+        limit: Nejvýš 300; total říká, kolik jich je celkem.
+    """
+    return call(
+        "list_buildings", filter=filter, region=region.model_dump() if region else None, limit=limit
+    )
+
+
+@mcp.tool()
+def building_info(building_id: str) -> dict[str, Any]:
+    """Vlastnosti typu budovy: plocha a porty jako posun od kotevního políčka, spotřeba, teplo, materiály.
+
+    Platí pro základní orientaci, u otočené budovy se posuny otáčejí s ní.
+    """
+    return call("building_info", building_id=building_id)
+
+
+@mcp.tool()
+def networks(
+    kind: Literal["power", "liquid", "gas", "solid", "logic"], region: Region | None = None
+) -> dict[str, Any]:
+    """Sítě drátů a trubek: připojené budovy, odběr a limit okruhu, obsah trubek a místa, kde něco nenavazuje.
+
+    touching_not_connected = sousední kusy bez spoje. Hra je sama nespojí, hráč musí táhnout přes oba;
+    může to ale být i záměr. Po každé stavbě drátů nebo trubek tím ověř, že jsou opravdu propojené:
+    plan_status hlídá jen to, že kusy stojí. can_overload = při plném odběru se dráty poškodí.
+    ports_without_connection nezahrnuje vedlejší přípojky a automatizaci. id sítí se přestavbou mění.
+
+    Args:
+        kind: power dráty, liquid a gas trubky, solid dopravníky, logic automatizace.
+        region: Jen sítě, které do výřezu zasahují.
+    """
+    return call("networks", kind=kind, region=region.model_dump() if region else None)
+
+
+@mcp.tool()
+def screenshot() -> Image:
+    """Snímek toho, co má hráč právě na obrazovce hry, včetně rozhraní a zapnutého překryvu.
+
+    Na čísla a polohy použij ostatní nástroje, snímek je na vzhled a na „co to tu vidím“.
+    """
+    return Image(data=base64.b64decode(call("screenshot")["jpg_base64"]), format="jpeg")
 
 
 @mcp.tool()

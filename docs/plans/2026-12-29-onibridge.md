@@ -65,18 +65,19 @@ Pořadí změněno 2026-12-29: lidé a výzkum před mapou, pomohou hned se zač
 
 ## Task 5 – Mapa a budovy
 
-- Soubory: `src/Queries/MapQuery.cs`, `src/Queries/WorldScope.cs` (aktivní asteroid, odkrytost), `server.py`.
-- Rozhraní: `map_region(x, y, w, h, layer, world=None)` → `{ x, y, w, h, rows[], legend }`; `rows[0]` = nejvyšší řádek.
-  Vrstvy `elements`, `temperature`, `mass`, `reachable`. Limit 64×64, neodkryté = `?`.
+- Soubory: `src/Queries/MapQuery.cs`, `src/Queries/Region.cs` (výřez oříznutý na aktivní asteroid), `BuildingsQuery.cs`, `server.py`.
+- Rozhraní: `map_region(x, y, w, h, layer, scale=1)` → `{ x, y, w, h, scale, top_y, rows[], legend }`; `rows[0]` = nejvyšší řádek.
+  Vrstvy `elements`, `buildings`, `temperature`, `pressure`, `reachable`. Limit 96×96 znaků, neodkryté = `?`.
   (Hranice asteroidu a pozice tiskárny jsou v `game_status` už od tasku 1.)
 - Ověřit: výřez kolem tiskárny odpovídá hře (prvky, teplota ve 3 políčkách) a neodkryté oblasti se nevrací.
-- Navíc `list_buildings(filter=None, region=None, limit=200)` a `building_info(building_id)` (`BuildingsQuery.cs`, `BuildingInfoQuery.cs`);
+- Navíc `list_buildings(filter=None, region=None, limit=100)` a `building_info(building_id)`;
   při oříznutí seznamu vrátit celkový počet.
 
 ## Task 6 – Sítě a screenshot
 
-- Soubory: `src/Queries/NetworksQuery.cs`, `src/Queries/ScreenshotQuery.cs`, `server.py`.
+- Soubory: `src/Queries/NetworkKind.cs`, `NetworksQuery.cs`, `src/Queries/ScreenshotQuery.cs`, `server.py`.
 - Rozhraní: `networks(kind, region=None)`, `kind` = `power` / `liquid` / `gas` / `solid` / `logic`; `screenshot()` → obrázek.
+  Stejné druhy jsou i vrstvy `map_region`. Sousední nespojené kusy vrací jako `touching_not_connected`.
 - Ověřit: výroba, spotřeba a limit jednoho okruhu sedí s překryvem ve hře; screenshot je čitelný.
 
 ## Task 7 – Kopání a stavba z plánu
