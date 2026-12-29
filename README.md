@@ -14,8 +14,8 @@ Fungují v základní hře i v DLC Spaced Out. Texty ve hře jsou česky.
 
 | Mod | Verze | Co dělá |
 |---|---|---|
-| [**PyCPU**](#pycpu) | 1.0.0 | automatizační budova řízená vlastním skriptem v Pythonu |
-| [**Infinite Generator**](#infinite-generator) | 1.2.0 | generátor elektřiny bez vstupů s nastavitelným výkonem |
+| [**PyCPU**](#pycpu) | 1.0.1 | automatizační budova řízená vlastním skriptem v Pythonu |
+| [**Infinite Generator**](#infinite-generator) | 1.2.1 | generátor elektřiny bez vstupů s nastavitelným výkonem |
 
 ---
 
