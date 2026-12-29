@@ -10,10 +10,11 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 ## Hotovo
 
 - Repo pro víc modů se společným buildem a nasazením, skill `oni-mod`, MIT licence, `tools/package.ps1` (zipy pro GitHub).
-- InfiniteGenerator 1.2.0: hotový, odložený (hra má vlastní DEV generátor).
+- InfiniteGenerator: hotový, odložený (hra má vlastní DEV generátor).
 - **PyCPU 1.0.0** vydáno 2026-12-29 (release `v2026.12`): všech 6 tasků plánu i editor ve hře, revize kódu hotové,
   ověřeno ve hře. Bez stopy v logu zůstalo jen uložení do knihovny z editoru a rozdělení sdíleného skriptu při načtení starého savu.
-- PyCPU a InfiniteGenerator: varování „not added to plan screen subcategory“ opravené, ověřeno ve hře 2026-12-29 (zatím nevydáno).
+- PyCPU a InfiniteGenerator: varování „not added to plan screen subcategory“ opravené, ověřeno ve hře 2026-12-29.
+  Opravné vydání **PyCPU 1.0.1 + InfiniteGenerator 1.2.1** připravené: zipy v `dist/`, zbývá push a release na GitHubu.
 - `tools/player-log.ps1`: filtr `Player.log`.
 - Kompatibilita s buildem 766861 ověřená staticky (2026-12-24) i ve hře (2026-12-28).
   Rizika do budoucna: hra přechází z YamlDotNet na VYaml (BuildAdvisor.Core používá YamlDotNet ze hry),
@@ -24,7 +25,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 - **OniBridge** (most hra ⇄ Claude Code přes MCP, spec `docs/specs/onibridge.md`, plán `docs/plans/2026-12-29-onibridge.md`):
   **odložený 2026-12-29 na přání uživatele, použitelný.** Tasky 1 až 6b fungují nad živou hrou.
   Neověřené: konec bez `ObjectDisposedException` v logu při ukončení hry (opraveno 2026-12-29, `BridgeServer.AcceptLoop`), `set_schedule`, přežití zásahů a oblastí po načtení savu, červené kolize v mapě, klik na panel neprojde do světa.
-  Známá vada: přepínač „Claude: smí měnit“ není oranžový, `GUI.backgroundColor` se na tmavém tlačítku ztratí (`PlanOverlay.DrawActionsButton`).
+  Přepínač „Claude: smí měnit“: oranžová barva opravená 2026-12-29 (`OverlayStyles.SolidButton`), ve hře zatím neověřeno.
   Kolonie Idyllic Pit: vypnutý hlad, morálka i stres, zapnuté Fast Workers (radit podle `game_settings`). Ve hře je nakreslený
   plán „Koupelna a čistírna“ (8 kroků), nepostavený; před krokem 8 zkontrolovat `networks` liquid a chlór u zásobníku.
 - **BuildAdvisor** (rádce staveb, plán `docs/plans/2026-11-08-buildadvisor.md`): **pozastavený 2026-11-08** (uživatel zváží další využití).
@@ -35,7 +36,7 @@ vedle savu, editace ve VS Code. Spec: `docs/specs/pycpu.md`.
 
 ## Další krok
 
-1. OniBridge (až se k němu uživatel vrátí): opravit barvu přepínače v `mods/OniBridge/src/UI/PlanOverlay.cs`, pak task 6c z plánu (chat ve hře přes skript a `claude -p`), začít ověřením limitů a `stream-json` v dokumentaci.
+1. OniBridge (až se k němu uživatel vrátí): ověřit ve hře oranžový přepínač a ukončení bez výjimky v logu, pak task 6c z plánu (chat ve hře přes skript a `claude -p`), začít ověřením limitů a `stream-json` v dokumentaci.
 2. Po updatu hry spustit `tools/ModCheck` (uložená verze pro porovnání: 766861).
 
 ## Otevřené otázky / slepé uličky

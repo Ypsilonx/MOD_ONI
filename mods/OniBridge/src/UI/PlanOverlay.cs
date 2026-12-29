@@ -224,7 +224,8 @@ namespace OniBridge.UI
             var before = GUI.backgroundColor;
             if (ActionsAllowed)
                 GUI.backgroundColor = BlockedColor;
-            if (GUI.Button(ActionsButtonRect, ActionsAllowed ? "Claude: smí měnit" : "Claude: jen čte"))
+            string label = ActionsAllowed ? "Claude: smí měnit" : "Claude: jen čte";
+            if (GUI.Button(ActionsButtonRect, label, ActionsAllowed ? styles.SolidButton : GUI.skin.button))
                 pending = () => ActionsAllowed = !ActionsAllowed;
             GUI.backgroundColor = before;
         }

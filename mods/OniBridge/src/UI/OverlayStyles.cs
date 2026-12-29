@@ -12,6 +12,8 @@ namespace OniBridge.UI
         // ---
 
         public readonly GUIStyle Window, Text, Tag;
+        /// <summary>Plné tlačítko, barvu mu dá <c>GUI.backgroundColor</c> (běžné tlačítko je tmavé a barva se na něm ztratí).</summary>
+        public readonly GUIStyle SolidButton;
         private readonly Texture2D background;
 
         public OverlayStyles()
@@ -23,6 +25,12 @@ namespace OniBridge.UI
             Window.normal.background = Window.onNormal.background = background;
             Text = new GUIStyle(GUI.skin.label) { fontSize = FontSize, wordWrap = true, richText = true };
             Tag = new GUIStyle(GUI.skin.label) { fontSize = FontSize, wordWrap = false, padding = new RectOffset(4, 4, 1, 1) };
+            SolidButton = new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
+            foreach (var state in new[] { SolidButton.normal, SolidButton.hover, SolidButton.active, SolidButton.focused })
+            {
+                state.background = Texture2D.whiteTexture;
+                state.textColor = Color.black;
+            }
         }
 
         /// <summary>Uvolní texturu, je to nativní objekt a vrstva vzniká při každém načtení savu.</summary>
