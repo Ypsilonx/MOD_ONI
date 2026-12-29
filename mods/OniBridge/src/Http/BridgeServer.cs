@@ -84,6 +84,11 @@ namespace OniBridge.Http
                 {
                     context = listener.GetContext();
                 }
+                catch (ObjectDisposedException)
+                {
+                    // Stop() při ukončení hry; IsListening přitom může ještě vracet true.
+                    return;
+                }
                 catch (Exception) when (!listener.IsListening)
                 {
                     return;
